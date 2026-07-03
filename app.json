@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Companion",
+    "slug": "companion-passenger",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "companion",
+    "userInterfaceStyle": "dark",
+    "primaryColor": "#A4FF00",
+    "sdkVersion": "51.0.0",
+    "ios": {
+      "supportsTabletMode": true,
+      "bundleIdentifier": "com.companion.passenger"
+    },
+    "android": {
+      "package": "com.companion.passenger",
+      "adaptiveIcon": {
+        "backgroundColor": "#1F1F1F",
+        "foregroundImage": "./assets/images/icon.png"
+      }
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "splash": {
+      "image": "./assets/images/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1F1F1F"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Companion to access your photos",
+          "cameraPermission": "Allow Companion to access your camera"
+        }
+      ],
+      "expo-font",
+      "expo-secure-store"
+    ],
+    "experiments": {},
+    "extra": {
+      "eas": {
+        "projectId": "companion-passenger"
+      }
+    }
+  }
+}
