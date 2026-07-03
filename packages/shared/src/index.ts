@@ -8,9 +8,13 @@ export type {
   RideOffer,
   RidePreferences,
   DriverReview,
+  DriverDocument,
+  Admin,
   TripStatus,
   RideOfferStatus,
   RideStatus,
+  DocumentType,
+  DocumentStatus,
 } from './supabase/types';
 
 // Fare utilities

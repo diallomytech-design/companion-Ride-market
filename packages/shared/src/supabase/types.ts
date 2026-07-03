@@ -117,3 +117,25 @@ export interface DriverReview {
   text: string | null;
   created_at: string;
 }
+
+export type DocumentType = 'license' | 'insurance' | 'vehicle_registration' | 'selfie';
+export type DocumentStatus = 'pending' | 'approved' | 'rejected';
+
+export interface DriverDocument {
+  id: string;
+  driver_id: string;
+  doc_type: DocumentType;
+  storage_path: string;
+  status: DocumentStatus;
+  rejection_reason: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Admin {
+  user_id: string;
+  role: 'reviewer' | 'superadmin';
+  created_at: string;
+}
