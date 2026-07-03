@@ -1,0 +1,105 @@
+import React from 'react';
+import Link from 'next/link';
+import { createServerSupabase } from '@/lib/supabase/server';
+import { requireAdmin } from '@/lib/supabase/admin-guard';
+
+async function getRides() {
+  await requireAdmin();
+  const supabase = await createServerSupabase();
+
+  const { data, error } = await supabase
+    .from('rides')
+    .select('id, from_location, to_location, departure_time, seats_available, price_per_seat, status, drivers(first_name, last_name)')
+    .order('departure_time', { ascending: false })
+    .limit(50);
+
+  if (error) throw error;
+  return data || [];
+}
+
+export default async function RidesPage() {
+  const rides = await getRides();
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active':
+        return 'bg-green-100 text-green-800';
+      case 'completed':
+        return 'bg-blue-100 text-blue-800';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Rides & Offers</h1>
+              <p className="text-gray-600 mt-1">Monitor active rides and bookings</p>
+            </div>
+            <Link href="/drivers">
+              <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                ← Back to Dashboard
+              </button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {rides.length === 0 ? (
+          <div className="bg-white rounded-lg shadow p-8 text-center">
+            <p className="text-gray-500">No rides found</p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg shadow overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b">
+                <tr>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Route</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Driver</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Departure</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Seats</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Price</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {rides.map((ride: any) => (
+                  <tr key={ride.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4">
+                      <p className="font-medium text-gray-900">{ride.from_location}</p>
+                      <p className="text-sm text-gray-600">→ {ride.to_location}</p>
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">
+                      {ride.drivers?.first_name} {ride.drivers?.last_name}
+                    </td>
+                    <td className="px-6 py-4 text-gray-600 text-sm">
+                      {new Date(ride.departure_time).toLocaleString()}
+                    </td>
+                    <td className="px-6 py-4 text-gray-600">{ride.seats_available}</td>
+                    <td className="px-6 py-4 font-semibold text-gray-900">
+                      ${ride.price_per_seat.toFixed(2)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(ride.status)}`}>
+                        {ride.status.toUpperCase()}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
