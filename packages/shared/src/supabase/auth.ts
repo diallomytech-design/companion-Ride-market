@@ -5,11 +5,11 @@ export const signUp = async (email: string, password: string, firstName: string,
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
+      phone,
       options: {
         data: {
           first_name: firstName,
           last_name: lastName,
-          phone,
         },
       },
     });
