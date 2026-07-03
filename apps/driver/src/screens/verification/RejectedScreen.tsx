@@ -84,7 +84,7 @@ export function RejectedScreen({ navigation }: any) {
         quality: 0.8,
       });
 
-      if (!result.cancelled && result.assets?.[0]) {
+      if (!result.canceled && result.assets?.[0]) {
         setSelectedDocumentType(docType);
         setSelectedImageUri(result.assets[0].uri);
       }
