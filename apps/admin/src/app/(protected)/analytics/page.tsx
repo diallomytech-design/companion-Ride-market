@@ -1,11 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
-import { createServerSupabase } from '@/lib/supabase/server';
+import { createServiceRoleSupabase } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/supabase/admin-guard';
 
 async function getAnalytics() {
   await requireAdmin();
-  const supabase = await createServerSupabase();
+  const supabase = createServiceRoleSupabase();
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
