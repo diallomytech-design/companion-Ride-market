@@ -1,99 +1,174 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { requireAdmin } from '@/lib/supabase/admin-guard';
 
-export default async function DriversPage() {
-  const { serviceClient } = await requireAdmin();
+interface Driver {
+  id: string;
+  user_id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  vehicle_type: string;
+  license_plate: string;
+  verified: boolean;
+}
 
-  const { data: drivers, error } = await serviceClient
-    .from('drivers')
-    .select('id, user_id, vehicle_type, license_plate, verified, users(first_name, last_name, email)')
-    .eq('verified', false)
-    .order('created_at', { ascending: false });
+export default function DriversPage() {
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (error) {
-    return (
-      <main className="min-h-screen bg-gray-50">
-        <div className="bg-white border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-6 py-8">
-            <Link href="/">
-              <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
-                ← Back to Dashboard
-              </button>
-            </Link>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-red-800">Error loading drivers: {error.message}</p>
-          </div>
-        </div>
-      </main>
-    );
-  }
+  useEffect(() => {
+    const fetchDrivers = async () => {
+      try {
+        const res = await fetch('/api/drivers/pending', { credentials: 'include' });
+        const data = await res.json();
+        
+        if (res.ok && Array.isArray(data)) {
+          setDrivers(data);
+        } else if (res.ok) {
+          setDrivers([]);
+        } else {
+          setError(data.error || 'Failed to fetch drivers');
+        }
+      } catch (err) {
+        console.error('Error fetching drivers:', err);
+        setError('Failed to fetch drivers');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDrivers();
+  }, []);
+
+  const pendingCount = Array.isArray(drivers) ? drivers.filter((d: Driver) => !d.verified).length : 0;
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Driver Verification</h1>
-              <p className="text-gray-600 mt-1">Review and approve pending driver documents</p>
-            </div>
-            <Link href="/">
-              <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
-                ← Back to Dashboard
-              </button>
-            </Link>
-          </div>
+    <main>
+      <div style={{ marginBottom: '24px' }}>
+        <h1 style={{ fontSize: '28px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>Driver Management</h1>
+        <p style={{ fontSize: '14px', color: '#64748b' }}>Review and verify pending driver applications</p>
+      </div>
+
+      {error && (
+        <div style={{
+          backgroundColor: '#fee2e2',
+          border: '1px solid #fca5a5',
+          color: '#991b1b',
+          padding: '12px',
+          borderRadius: '8px',
+          marginBottom: '16px',
+          fontSize: '14px',
+        }}>
+          {error}
+        </div>
+      )}
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+        gap: '16px',
+        marginBottom: '24px',
+      }}>
+        <div style={{
+          backgroundColor: 'white',
+          padding: '16px',
+          borderRadius: '8px',
+          borderLeft: '4px solid #f59e0b',
+        }}>
+          <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>Pending Review</div>
+          <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a' }}>{loading ? '-' : pendingCount}</div>
+        </div>
+        <div style={{
+          backgroundColor: 'white',
+          padding: '16px',
+          borderRadius: '8px',
+          borderLeft: '4px solid #10b981',
+        }}>
+          <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>Total Drivers</div>
+          <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a' }}>{loading ? '-' : drivers.length}</div>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {!drivers || drivers.length === 0 ? (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <p className="text-gray-500 mb-4">✓ No pending driver verifications</p>
-            <p className="text-sm text-gray-400">All drivers have been verified or are currently under review</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <div className="px-6 py-4 bg-red-50 border-b border-red-200">
-              <p className="text-red-800 font-medium">⚠ {drivers.length} pending verification{drivers.length !== 1 ? 's' : ''}</p>
-            </div>
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Driver Name</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Vehicle</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">License Plate</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
+      <div style={{
+        backgroundColor: 'white',
+        borderRadius: '12px',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+        overflow: 'hidden',
+      }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+            <tr>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Name</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Email</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Vehicle</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Status</th>
+              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
+                  Loading...
+                </td>
+              </tr>
+            ) : !Array.isArray(drivers) || drivers.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
+                  No drivers found
+                </td>
+              </tr>
+            ) : (
+              drivers.map((driver: Driver) => (
+                <tr key={driver.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                  <td style={{ padding: '16px', fontSize: '14px', color: '#0f172a', fontWeight: '500' }}>
+                    {driver.first_name} {driver.last_name}
+                  </td>
+                  <td style={{ padding: '16px', fontSize: '14px', color: '#64748b' }}>{driver.email}</td>
+                  <td style={{ padding: '16px', fontSize: '14px', color: '#64748b' }}>
+                    {driver.vehicle_type} • {driver.license_plate}
+                  </td>
+                  <td style={{ padding: '16px' }}>
+                    <span style={{
+                      display: 'inline-block',
+                      padding: '4px 12px',
+                      borderRadius: '20px',
+                      fontSize: '12px',
+                      fontWeight: '600',
+                      backgroundColor: driver.verified ? '#d1fae5' : '#fef3c7',
+                      color: driver.verified ? '#065f46' : '#92400e',
+                    }}>
+                      {driver.verified ? '✓ Verified' : '⏳ Pending'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '16px' }}>
+                    <Link href={`/drivers/${driver.id}`}>
+                      <button style={{
+                        padding: '8px 16px',
+                        backgroundColor: '#a1f000',
+                        color: '#0f172a',
+                        border: 'none',
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        fontWeight: '600',
+                        fontSize: '12px',
+                        transition: 'background-color 0.2s',
+                      }}
+                        onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#84cc16')}
+                        onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#a1f000')}
+                      >
+                        Review
+                      </button>
+                    </Link>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y">
-                {drivers.map((driver: any) => (
-                  <tr key={driver.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">
-                      {driver.users?.first_name} {driver.users?.last_name}
-                    </td>
-                    <td className="px-6 py-4 text-gray-600">{driver.users?.email}</td>
-                    <td className="px-6 py-4 text-gray-600 capitalize">{driver.vehicle_type}</td>
-                    <td className="px-6 py-4 text-gray-600 font-mono">{driver.license_plate}</td>
-                    <td className="px-6 py-4">
-                      <Link href={`/drivers/${driver.id}`}>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">
-                          Review Documents →
-                        </button>
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
     </main>
   );

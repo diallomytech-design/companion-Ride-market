@@ -39,8 +39,8 @@ export default function DriverDetailPage() {
         console.log('[PAGE] Fetching from URL:', driverUrl);
 
         const [driverRes, docsRes] = await Promise.all([
-          fetch(driverUrl),
-          fetch(`/api/drivers/${driverId}/documents`),
+          fetch(driverUrl, { credentials: 'include' }),
+          fetch(`/api/drivers/${driverId}/documents`, { credentials: 'include' }),
         ]);
 
         console.log('[PAGE] Driver response status:', driverRes.status);

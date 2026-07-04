@@ -1,4 +1,4 @@
-import { requireAdmin } from '@/lib/supabase/admin-guard';
+import { requireAdmin, UnauthorizedError, ForbiddenError } from '@/lib/supabase/admin-guard';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(
@@ -35,9 +35,25 @@ export async function POST(
     return NextResponse.json({ driver: data });
   } catch (error) {
     console.error('Error rejecting driver:', error);
+
+    // Return proper HTTP status codes for auth errors
+    if (error instanceof UnauthorizedError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 401 }
+      );
+    }
+
+    if (error instanceof ForbiddenError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Failed to reject' },
-      { status: 401 }
+      { status: 500 }
     );
   }
 }

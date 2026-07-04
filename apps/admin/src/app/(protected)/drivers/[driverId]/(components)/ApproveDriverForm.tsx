@@ -17,6 +17,7 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
       const response = await fetch(`/api/drivers/${driverId}/approve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -47,6 +48,7 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rejectionReason }),
+        credentials: 'include',
       });
 
       if (!response.ok) {
