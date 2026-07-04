@@ -128,6 +128,12 @@ export default async function DashboardPage() {
             href="/analytics"
             icon="📈"
           />
+          <NavCard
+            title="Admin Management"
+            description="Create and manage admin accounts with different roles"
+            href="/admin"
+            icon="👨‍💼"
+          />
         </div>
       </div>
     </main>
