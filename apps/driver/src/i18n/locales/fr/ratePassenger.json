@@ -1,0 +1,33 @@
+{
+  "title": "Comment était votre passager ?",
+  "defaultInitial": "P",
+  "rateThisPassenger": "Évaluez ce passager",
+  "stars": {
+    "1": "Médiocre",
+    "2": "Correct",
+    "3": "Bien",
+    "4": "Très bien",
+    "5": "Excellent"
+  },
+  "shareFeedback": "Partagez votre avis (facultatif)",
+  "reviewPlaceholder": "Parlez-nous de ce passager...",
+  "charCount": "{{count}}/300",
+  "suggestions": {
+    "respectful": "Respectueux",
+    "onTime": "Ponctuel",
+    "leftCarClean": "A laissé la voiture propre",
+    "friendly": "Sympathique"
+  },
+  "submitReview": "Envoyer l'évaluation",
+  "alerts": {
+    "ratingRequiredTitle": "Note requise",
+    "ratingRequiredMessage": "Veuillez sélectionner une note en étoiles",
+    "missingTripTitle": "Erreur",
+    "missingTripMessage": "Informations de trajet manquantes. Veuillez réessayer.",
+    "submitErrorFallback": "Échec de l'envoi de l'évaluation. Veuillez réessayer.",
+    "reviewSubmittedTitle": "✓ Évaluation envoyée",
+    "reviewSubmittedMessage_one": "Vous avez donné à {{name}} {{count}} étoile",
+    "reviewSubmittedMessage_other": "Vous avez donné à {{name}} {{count}} étoiles",
+    "ok": "OK"
+  }
+}

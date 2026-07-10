@@ -1,0 +1,13 @@
+{
+  "back": "← Back",
+  "headerTitle": "Live Tracking",
+  "mapView": "Map View",
+  "live": "🔴 Live",
+  "currentLocation": "Current Location",
+  "destination": "Destination",
+  "tripDetails": "TRIP DETAILS",
+  "eta": "ETA",
+  "distance": "Distance",
+  "safetyMonitored": "Trip is safe and monitored",
+  "shareWithContacts": "Share your trip with emergency contacts"
+}

@@ -1,0 +1,16 @@
+{
+  "conversations": {
+    "headerTitle": "Messages",
+    "errorFallback": "Failed to load conversations",
+    "defaultDriverName": "Driver",
+    "emptyHeading": "No messages yet",
+    "emptySubtext": "Message your driver from an upcoming trip's details"
+  },
+  "chat": {
+    "participantRole": "Driver",
+    "emptyGreeting": "Say hello to {{name}}",
+    "inputPlaceholder": "Type a message...",
+    "errorTitle": "Error",
+    "sendErrorFallback": "Failed to send message"
+  }
+}

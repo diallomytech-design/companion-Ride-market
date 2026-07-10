@@ -9,6 +9,7 @@ import {
   Alert,
   Image,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { useSessionStore } from '@/store/session.store';
@@ -18,6 +19,7 @@ type OnboardingStep = 'welcome' | 'profile' | 'identity' | 'verification' | 'rea
 
 export function OnboardingScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('onboarding');
   const completeOnboarding = useSessionStore((s) => s.completeOnboarding);
   const [currentStep, setCurrentStep] = useState<OnboardingStep>('welcome');
   const [profileData, setProfileData] = useState({
@@ -35,7 +37,7 @@ export function OnboardingScreen({ navigation }: any) {
   const handleProfileImagePick = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Camera roll access is required');
+      Alert.alert(t('alerts.permissionNeeded.title'), t('alerts.permissionNeeded.message'));
       return;
     }
 
@@ -54,7 +56,7 @@ export function OnboardingScreen({ navigation }: any) {
   const handleIDImagePick = async (side: 'front' | 'back') => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Camera roll access is required');
+      Alert.alert(t('alerts.permissionNeeded.title'), t('alerts.permissionNeeded.message'));
       return;
     }
 
@@ -76,13 +78,13 @@ export function OnboardingScreen({ navigation }: any) {
       setCurrentStep('profile');
     } else if (currentStep === 'profile') {
       if (!profileData.firstName || !profileData.lastName || !profileData.phone) {
-        Alert.alert('Complete Profile', 'Please fill in all fields');
+        Alert.alert(t('alerts.completeProfile.title'), t('alerts.completeProfile.message'));
         return;
       }
       setCurrentStep('identity');
     } else if (currentStep === 'identity') {
       if (!idData.idFront || !idData.idBack) {
-        Alert.alert('Verify Identity', 'Please upload both ID images');
+        Alert.alert(t('alerts.verifyIdentity.title'), t('alerts.verifyIdentity.message'));
         return;
       }
       setCurrentStep('verification');
@@ -92,22 +94,22 @@ export function OnboardingScreen({ navigation }: any) {
       try {
         await completeOnboarding();
       } catch (error) {
-        Alert.alert('Error', 'Failed to complete onboarding');
+        Alert.alert(t('alerts.error.title'), t('alerts.error.message'));
         return;
       }
     }
   };
 
   const handleSkip = () => {
-    Alert.alert('Skip Onboarding?', 'You can complete this later in Settings', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('alerts.skipOnboarding.title'), t('alerts.skipOnboarding.message'), [
+      { text: t('alerts.skipOnboarding.cancel'), style: 'cancel' },
       {
-        text: 'Skip',
+        text: t('alerts.skipOnboarding.skip'),
         onPress: async () => {
           try {
             await completeOnboarding();
           } catch (error) {
-            Alert.alert('Error', 'Failed to complete onboarding');
+            Alert.alert(t('alerts.error.title'), t('alerts.error.message'));
           }
         },
       },
@@ -148,21 +150,21 @@ export function OnboardingScreen({ navigation }: any) {
           <View style={styles.content}>
             <View style={styles.logoContainer}>
               <Image
-                source={require('@/../assets/images/logo.png')}
+                source={require('../../../assets/images/logo.png')}
                 style={styles.logoImageWelcome}
                 resizeMode="contain"
               />
             </View>
             <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-              Your trusted rideshare platform for sustainable, affordable travel
+              {t('welcome.subtitle')}
             </Text>
 
             <View style={styles.featuresContainer}>
               {[
-                { icon: '🔒', title: 'Verified Drivers', desc: 'Every driver is verified & screened' },
-                { icon: '💰', title: 'Best Prices', desc: 'Save up to 75% vs regular taxi' },
-                { icon: '⭐', title: 'Safe & Reliable', desc: 'Real ratings & driver reviews' },
-                { icon: '🌱', title: 'Eco-Friendly', desc: 'Reduce your carbon footprint' },
+                { icon: '🔒', title: t('welcome.features.verifiedDrivers.title'), desc: t('welcome.features.verifiedDrivers.desc') },
+                { icon: '💰', title: t('welcome.features.bestPrices.title'), desc: t('welcome.features.bestPrices.desc') },
+                { icon: '⭐', title: t('welcome.features.safeReliable.title'), desc: t('welcome.features.safeReliable.desc') },
+                { icon: '🌱', title: t('welcome.features.ecoFriendly.title'), desc: t('welcome.features.ecoFriendly.desc') },
               ].map((feature, index) => (
                 <View
                   key={index}
@@ -188,10 +190,10 @@ export function OnboardingScreen({ navigation }: any) {
         {currentStep === 'profile' && (
           <View style={styles.content}>
             <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-              Complete Your Profile
+              {t('profile.title')}
             </Text>
             <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-              Help us personalize your experience
+              {t('profile.subtitle')}
             </Text>
 
             {/* Profile Image */}
@@ -208,7 +210,7 @@ export function OnboardingScreen({ navigation }: any) {
                 <View style={styles.profileImagePlaceholder}>
                   <Text style={styles.profileImageIcon}>📷</Text>
                   <Text style={[styles.profileImageText, { color: '#1F1F1F' }]}>
-                    Add Photo
+                    {t('profile.addPhoto')}
                   </Text>
                 </View>
               )}
@@ -217,7 +219,7 @@ export function OnboardingScreen({ navigation }: any) {
             {/* Form Fields */}
             <View style={styles.formGroup}>
               <Text style={[styles.label, { color: theme.colors.textPrimary }]}>
-                First Name
+                {t('profile.firstName')}
               </Text>
               <TextInput
                 style={[
@@ -228,7 +230,7 @@ export function OnboardingScreen({ navigation }: any) {
                     borderColor: theme.colors.border,
                   },
                 ]}
-                placeholder="Enter first name"
+                placeholder={t('profile.firstNamePlaceholder')}
                 placeholderTextColor={theme.colors.textHint}
                 value={profileData.firstName}
                 onChangeText={(text) =>
@@ -239,7 +241,7 @@ export function OnboardingScreen({ navigation }: any) {
 
             <View style={styles.formGroup}>
               <Text style={[styles.label, { color: theme.colors.textPrimary }]}>
-                Last Name
+                {t('profile.lastName')}
               </Text>
               <TextInput
                 style={[
@@ -250,7 +252,7 @@ export function OnboardingScreen({ navigation }: any) {
                     borderColor: theme.colors.border,
                   },
                 ]}
-                placeholder="Enter last name"
+                placeholder={t('profile.lastNamePlaceholder')}
                 placeholderTextColor={theme.colors.textHint}
                 value={profileData.lastName}
                 onChangeText={(text) =>
@@ -261,7 +263,7 @@ export function OnboardingScreen({ navigation }: any) {
 
             <View style={styles.formGroup}>
               <Text style={[styles.label, { color: theme.colors.textPrimary }]}>
-                Phone Number
+                {t('profile.phone')}
               </Text>
               <TextInput
                 style={[
@@ -272,7 +274,7 @@ export function OnboardingScreen({ navigation }: any) {
                     borderColor: theme.colors.border,
                   },
                 ]}
-                placeholder="(555) 123-4567"
+                placeholder={t('profile.phonePlaceholder')}
                 placeholderTextColor={theme.colors.textHint}
                 keyboardType="phone-pad"
                 value={profileData.phone}
@@ -288,16 +290,16 @@ export function OnboardingScreen({ navigation }: any) {
         {currentStep === 'identity' && (
           <View style={styles.content}>
             <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-              Verify Your Identity
+              {t('identity.title')}
             </Text>
             <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-              Upload a clear photo of your ID for verification
+              {t('identity.subtitle')}
             </Text>
 
             {/* ID Front */}
             <View style={styles.idSection}>
               <Text style={[styles.idLabel, { color: theme.colors.textPrimary }]}>
-                📄 ID Front
+                {t('identity.idFront')}
               </Text>
               <TouchableOpacity
                 style={[
@@ -315,7 +317,7 @@ export function OnboardingScreen({ navigation }: any) {
                   <View style={styles.idPlaceholder}>
                     <Text style={styles.idPlaceholderIcon}>📸</Text>
                     <Text style={[styles.idPlaceholderText, { color: theme.colors.textSecondary }]}>
-                      Tap to upload
+                      {t('identity.tapToUpload')}
                     </Text>
                   </View>
                 )}
@@ -325,7 +327,7 @@ export function OnboardingScreen({ navigation }: any) {
             {/* ID Back */}
             <View style={styles.idSection}>
               <Text style={[styles.idLabel, { color: theme.colors.textPrimary }]}>
-                📄 ID Back
+                {t('identity.idBack')}
               </Text>
               <TouchableOpacity
                 style={[
@@ -343,7 +345,7 @@ export function OnboardingScreen({ navigation }: any) {
                   <View style={styles.idPlaceholder}>
                     <Text style={styles.idPlaceholderIcon}>📸</Text>
                     <Text style={[styles.idPlaceholderText, { color: theme.colors.textSecondary }]}>
-                      Tap to upload
+                      {t('identity.tapToUpload')}
                     </Text>
                   </View>
                 )}
@@ -362,7 +364,7 @@ export function OnboardingScreen({ navigation }: any) {
             >
               <Text style={styles.infoIcon}>🔒</Text>
               <Text style={[styles.infoText, { color: theme.colors.textPrimary }]}>
-                Your ID is encrypted and secured. We never share it with third parties.
+                {t('identity.infoText')}
               </Text>
             </View>
           </View>
@@ -374,18 +376,18 @@ export function OnboardingScreen({ navigation }: any) {
             <View style={styles.verificationContainer}>
               <Text style={styles.verificationIcon}>⏳</Text>
               <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-                Verifying Your Identity
+                {t('verification.title')}
               </Text>
               <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                This usually takes 2-3 minutes
+                {t('verification.subtitle')}
               </Text>
             </View>
 
             <View style={styles.checklistContainer}>
               {[
-                { icon: '✓', text: 'Photo uploaded', completed: true },
-                { icon: '✓', text: 'ID verified', completed: true },
-                { icon: '⏳', text: 'Background check', completed: false },
+                { icon: '✓', text: t('verification.checklist.photoUploaded'), completed: true },
+                { icon: '✓', text: t('verification.checklist.idVerified'), completed: true },
+                { icon: '⏳', text: t('verification.checklist.backgroundCheck'), completed: false },
               ].map((item, index) => (
                 <View key={index} style={styles.checklistItem}>
                   <Text
@@ -421,7 +423,7 @@ export function OnboardingScreen({ navigation }: any) {
             >
               <Text style={styles.infoIcon}>✓</Text>
               <Text style={[styles.infoText, { color: theme.colors.textPrimary }]}>
-                Your verification is almost complete. We'll notify you when ready!
+                {t('verification.infoText')}
               </Text>
             </View>
           </View>
@@ -433,19 +435,19 @@ export function OnboardingScreen({ navigation }: any) {
             <View style={styles.readyContainer}>
               <Text style={styles.readyIcon}>🎉</Text>
               <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-                You're All Set!
+                {t('ready.title')}
               </Text>
               <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                Your profile is complete and verified
+                {t('ready.subtitle')}
               </Text>
             </View>
 
             <View style={styles.readyFeatures}>
               {[
-                '🚗 Book rides instantly',
-                '💰 Access best deals',
-                '⭐ Rate drivers & trips',
-                '💬 Message drivers',
+                t('ready.features.bookRides'),
+                t('ready.features.bestDeals'),
+                t('ready.features.rateDrivers'),
+                t('ready.features.messageDrivers'),
               ].map((feature, index) => (
                 <View
                   key={index}
@@ -468,10 +470,10 @@ export function OnboardingScreen({ navigation }: any) {
               <Text style={styles.promoIcon}>🎁</Text>
               <View>
                 <Text style={[styles.promoTitle, { color: theme.colors.lime }]}>
-                  First Ride Free
+                  {t('ready.promoTitle')}
                 </Text>
                 <Text style={[styles.promoText, { color: theme.colors.textPrimary }]}>
-                  Use code: WELCOME25 for $25 credit
+                  {t('ready.promoText')}
                 </Text>
               </View>
             </View>
@@ -485,7 +487,7 @@ export function OnboardingScreen({ navigation }: any) {
       <View style={[styles.actionContainer, { backgroundColor: theme.colors.background }]}>
         <TouchableOpacity onPress={handleSkip} style={styles.skipButton}>
           <Text style={[styles.skipButtonText, { color: theme.colors.textSecondary }]}>
-            Skip for now
+            {t('skipForNow')}
           </Text>
         </TouchableOpacity>
 
@@ -494,7 +496,7 @@ export function OnboardingScreen({ navigation }: any) {
           onPress={handleNext}
         >
           <Text style={[styles.nextButtonText, { color: '#1F1F1F' }]}>
-            {currentStep === 'ready' ? 'Start Riding' : 'Next'}
+            {currentStep === 'ready' ? t('ready.startRiding') : t('next')}
           </Text>
         </TouchableOpacity>
       </View>

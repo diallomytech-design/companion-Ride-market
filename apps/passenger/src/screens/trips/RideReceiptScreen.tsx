@@ -8,6 +8,7 @@ import {
   Alert,
   Share,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -39,6 +40,7 @@ interface RideReceipt {
 
 export function RideReceiptScreen({ navigation, route }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('rideReceipt');
   const [expenseCategory, setExpenseCategory] = useState<'personal' | 'business' | 'uncategorized'>('uncategorized');
 
   const receipt: RideReceipt = {
@@ -68,11 +70,11 @@ export function RideReceiptScreen({ navigation, route }: any) {
   };
 
   const handleDownloadInvoice = () => {
-    Alert.alert('Download Invoice', 'Invoice will be downloaded as PDF', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('alerts.downloadTitle'), t('alerts.downloadMessage'), [
+      { text: t('alerts.cancel'), style: 'cancel' },
       {
-        text: 'Download',
-        onPress: () => Alert.alert('Success', 'Invoice downloaded to Files'),
+        text: t('alerts.download'),
+        onPress: () => Alert.alert(t('alerts.successTitle'), t('alerts.successMessage')),
       },
     ]);
   };
@@ -80,17 +82,29 @@ export function RideReceiptScreen({ navigation, route }: any) {
   const handleShareReceipt = async () => {
     try {
       await Share.share({
-        message: `Check out my Companion ride receipt!\n\n${receipt.from} → ${receipt.to}\n$${receipt.total.toFixed(2)}\nDate: ${receipt.date}`,
-        title: 'Ride Receipt',
+        message: t('alerts.shareText', {
+          from: receipt.from,
+          to: receipt.to,
+          total: receipt.total.toFixed(2),
+          date: receipt.date,
+        }),
+        title: t('alerts.shareTitle'),
       });
     } catch (error) {
-      Alert.alert('Error', 'Could not share receipt');
+      Alert.alert(t('alerts.shareErrorTitle'), t('alerts.shareErrorMessage'));
     }
   };
 
+  const categoryLabel = (category: 'personal' | 'business' | 'uncategorized') =>
+    category === 'personal'
+      ? t('expenseCategory.personal')
+      : category === 'business'
+        ? t('expenseCategory.business')
+        : t('expenseCategory.other');
+
   const handleCategoryChange = (category: 'personal' | 'business' | 'uncategorized') => {
     setExpenseCategory(category);
-    Alert.alert('Category Updated', `This ride is now marked as ${category}`);
+    Alert.alert(t('alerts.categoryUpdatedTitle'), t('alerts.categoryUpdatedMessage', { category: categoryLabel(category) }));
   };
 
   return (
@@ -109,11 +123,11 @@ export function RideReceiptScreen({ navigation, route }: any) {
         >
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Receipt
+            {t('headerTitle')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
@@ -141,7 +155,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
                 { backgroundColor: theme.colors.lime + '20', borderColor: theme.colors.lime },
               ]}
             >
-              <Text style={[styles.statusText, { color: theme.colors.lime }]}>✓ Completed</Text>
+              <Text style={[styles.statusText, { color: theme.colors.lime }]}>{t('statusCompleted')}</Text>
             </View>
           </View>
 
@@ -158,7 +172,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.routeLabel, { color: theme.colors.textSecondary }]}>
-                  Pickup
+                  {t('pickup')}
                 </Text>
                 <Text style={[styles.routePlace, { color: theme.colors.textPrimary }]}>
                   {receipt.from}
@@ -184,7 +198,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.routeLabel, { color: theme.colors.textSecondary }]}>
-                  Dropoff
+                  {t('dropoff')}
                 </Text>
                 <Text style={[styles.routePlace, { color: theme.colors.textPrimary }]}>
                   {receipt.to}
@@ -204,12 +218,12 @@ export function RideReceiptScreen({ navigation, route }: any) {
           {/* Trip Details */}
           <View style={styles.detailsSection}>
             <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-              TRIP DETAILS
+              {t('tripDetails')}
             </Text>
 
             <View style={styles.detailRow}>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                Duration
+                {t('duration')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
                 {receipt.duration}
@@ -218,7 +232,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
 
             <View style={styles.detailRow}>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                Distance
+                {t('distance')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
                 {receipt.distance}
@@ -227,7 +241,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
 
             <View style={styles.detailRow}>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                Vehicle
+                {t('vehicle')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
                 {receipt.vehicleType} • {receipt.licensePlate}
@@ -246,7 +260,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
           {/* Driver Info */}
           <View style={styles.driverSection}>
             <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-              DRIVER
+              {t('driver')}
             </Text>
 
             <View style={styles.driverCard}>
@@ -283,12 +297,12 @@ export function RideReceiptScreen({ navigation, route }: any) {
           {/* Fare Breakdown */}
           <View style={styles.fareSection}>
             <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-              FARE BREAKDOWN
+              {t('fareBreakdown')}
             </Text>
 
             <View style={styles.fareRow}>
               <Text style={[styles.fareLabel, { color: theme.colors.textSecondary }]}>
-                Base fare
+                {t('baseFare')}
               </Text>
               <Text style={[styles.fareValue, { color: theme.colors.textPrimary }]}>
                 ${receipt.baseFare.toFixed(2)}
@@ -297,7 +311,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
 
             <View style={styles.fareRow}>
               <Text style={[styles.fareLabel, { color: theme.colors.textSecondary }]}>
-                Distance ({receipt.distance})
+                {t('distanceWithValue', { distance: receipt.distance })}
               </Text>
               <Text style={[styles.fareValue, { color: theme.colors.textPrimary }]}>
                 ${receipt.distanceFare.toFixed(2)}
@@ -306,7 +320,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
 
             <View style={styles.fareRow}>
               <Text style={[styles.fareLabel, { color: theme.colors.textSecondary }]}>
-                Time ({receipt.duration})
+                {t('timeWithValue', { duration: receipt.duration })}
               </Text>
               <Text style={[styles.fareValue, { color: theme.colors.textPrimary }]}>
                 ${receipt.timeFare.toFixed(2)}
@@ -316,7 +330,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
             {receipt.surgeFare > 0 && (
               <View style={styles.fareRow}>
                 <Text style={[styles.fareLabel, { color: theme.colors.error }]}>
-                  Surge charge
+                  {t('surgeCharge')}
                 </Text>
                 <Text style={[styles.fareValue, { color: theme.colors.error }]}>
                   ${receipt.surgeFare.toFixed(2)}
@@ -327,7 +341,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
             {receipt.discount > 0 && (
               <View style={styles.fareRow}>
                 <Text style={[styles.fareLabel, { color: theme.colors.lime }]}>
-                  Discount
+                  {t('discount')}
                 </Text>
                 <Text style={[styles.fareValue, { color: theme.colors.lime }]}>
                   -${receipt.discount.toFixed(2)}
@@ -337,7 +351,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
 
             <View style={styles.fareRow}>
               <Text style={[styles.fareLabel, { color: theme.colors.textSecondary }]}>
-                Tax
+                {t('tax')}
               </Text>
               <Text style={[styles.fareValue, { color: theme.colors.textPrimary }]}>
                 ${receipt.tax.toFixed(2)}
@@ -350,7 +364,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
                 { backgroundColor: theme.colors.lime + '10', borderColor: theme.colors.lime },
               ]}
             >
-              <Text style={[styles.totalLabel, { color: theme.colors.lime }]}>TOTAL</Text>
+              <Text style={[styles.totalLabel, { color: theme.colors.lime }]}>{t('total')}</Text>
               <Text style={[styles.totalValue, { color: theme.colors.lime }]}>
                 ${receipt.total.toFixed(2)}
               </Text>
@@ -369,7 +383,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
           <View style={styles.footerSection}>
             <View style={styles.footerRow}>
               <Text style={[styles.footerLabel, { color: theme.colors.textSecondary }]}>
-                Payment method
+                {t('paymentMethod')}
               </Text>
               <Text style={[styles.footerValue, { color: theme.colors.textPrimary }]}>
                 {receipt.paymentMethod}
@@ -378,7 +392,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
 
             <View style={styles.footerRow}>
               <Text style={[styles.footerLabel, { color: theme.colors.textSecondary }]}>
-                Environmental impact
+                {t('environmentalImpact')}
               </Text>
               <Text style={[styles.footerValue, { color: theme.colors.success }]}>
                 🌱 {receipt.carbonFootprint}
@@ -390,7 +404,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
         {/* Expense Category */}
         <View style={styles.categorySection}>
           <Text style={[styles.categoryTitle, { color: theme.colors.textPrimary }]}>
-            Expense Category
+            {t('expenseCategory.title')}
           </Text>
           <View style={styles.categoryButtons}>
             <TouchableOpacity
@@ -416,7 +430,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
                     : { color: theme.colors.textSecondary },
                 ]}
               >
-                👤 Personal
+                {t('expenseCategory.personal')}
               </Text>
             </TouchableOpacity>
 
@@ -443,7 +457,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
                     : { color: theme.colors.textSecondary },
                 ]}
               >
-                💼 Business
+                {t('expenseCategory.business')}
               </Text>
             </TouchableOpacity>
 
@@ -470,7 +484,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
                     : { color: theme.colors.textSecondary },
                 ]}
               >
-                ❓ Other
+                {t('expenseCategory.other')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -486,7 +500,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
             onPress={handleShareReceipt}
           >
             <Text style={[styles.actionButtonText, { color: theme.colors.textPrimary }]}>
-              📤 Share
+              {t('share')}
             </Text>
           </TouchableOpacity>
 
@@ -498,7 +512,7 @@ export function RideReceiptScreen({ navigation, route }: any) {
             onPress={handleDownloadInvoice}
           >
             <Text style={[styles.actionButtonText, { color: '#1F1F1F', fontWeight: '700' }]}>
-              📥 Download PDF
+              {t('downloadPdf')}
             </Text>
           </TouchableOpacity>
         </View>

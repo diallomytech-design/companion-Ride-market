@@ -1,0 +1,31 @@
+{
+  "headerTitle": "Incoming Offers",
+  "pendingCount_one": "{{count}} pending request",
+  "pendingCount_other": "{{count}} pending requests",
+  "toastNewOfferFrom": "New offer from {{name}}!",
+  "toastNewOffersCount_one": "{{count}} new ride offer!",
+  "toastNewOffersCount_other": "{{count}} new ride offers!",
+  "errorLoadOffers": "Failed to load offers",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Retry",
+  "emptyTitle": "No Incoming Offers",
+  "emptySubtitle": "When passengers book your rides, offers will appear here",
+  "driverRequests": {
+    "tabLabel": "Requests",
+    "defaultPassengerName": "Passenger",
+    "seat_one": "{{count}} seat",
+    "seat_other": "{{count}} seats",
+    "maxPricePerSeat": "Max Price Per Seat",
+    "privateBadge": "🔒 Private ride — you'll be paid for every seat",
+    "postRide": "Post a Ride for This",
+    "confirmSeats": "Confirm seats in your car",
+    "youEarn": "You'll earn",
+    "accept": "Accept",
+    "reject": "Reject",
+    "acceptedTitle": "Ride Posted!",
+    "acceptedMessage": "You've accepted this request and posted the ride — the passenger has been notified.",
+    "acceptError": "Failed to accept this request. Please try again.",
+    "emptyTitle": "No Open Requests",
+    "emptySubtitle": "When a passenger requests a ride on a route with no matches, it'll appear here"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Ce trajet pourrait être enregistré",
+  "body": "Pour votre sécurité, l'audio de ce trajet peut être enregistré. L'enregistrement est chiffré et personne ne peut l'écouter sauf en cas de signalement de sécurité. La loi de Pennsylvanie exige que vous et votre passager acceptiez tous les deux avant que l'enregistrement puisse commencer.",
+  "legalNote": "Ceci s'applique car votre trajet concerne la Pennsylvanie. Si vous refusez, ce trajet ne sera pas enregistré.",
+  "allow": "Autoriser l'enregistrement",
+  "decline": "Ne pas enregistrer",
+  "errors": {
+    "respondFailed": "Échec de l'enregistrement de votre réponse. Veuillez réessayer."
+  }
+}

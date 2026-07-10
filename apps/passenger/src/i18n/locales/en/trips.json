@@ -1,0 +1,66 @@
+{
+  "headerTitle": "My Trips",
+  "tripCount_one": "{{count}} trip total",
+  "tripCount_other": "{{count}} trips total",
+  "timeTBD": "Time TBD",
+  "defaultDriverName": "Driver",
+  "status": {
+    "ongoing": "🚗 Ongoing",
+    "confirmed": "📍 Confirmed",
+    "completed": "✓ Completed",
+    "cancelled": "✕ Cancelled",
+    "pending": "⏳ Pending"
+  },
+  "cancellationReasonPrefix": "Reason: {{reason}}",
+  "totalPaid": "Total Paid",
+  "youRated": "You rated: {{stars}}",
+  "cancelTrip": "Cancel Trip",
+  "rateTrip": "⭐ Rate Trip",
+  "removeFromHistory": "Remove from history",
+  "sectionUpcoming": "Upcoming",
+  "sectionPast": "Past",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Retry",
+  "emptyTitle": "No Trips Yet",
+  "emptySubtitle": "Book a ride to see it here",
+  "findARide": "🔍 Find a Ride",
+  "removeTripAlert": {
+    "title": "Remove Trip",
+    "message": "Remove this trip from your history? This won't affect the driver's records.",
+    "cancel": "Cancel",
+    "confirm": "Remove"
+  },
+  "errors": {
+    "loadTrips": "Failed to load trips",
+    "cancelTrip": "Failed to cancel trip",
+    "removeTrip": "Failed to remove trip"
+  },
+  "myRequests": {
+    "tabLabel": "Requests",
+    "maxPrice": "Max Price",
+    "seats_one": "{{count}} seat",
+    "seats_other": "{{count}} seats",
+    "cancelRequest": "Cancel Request",
+    "viewRide": "🔍 Find This Ride",
+    "completeBooking": "💳 Complete Your Booking",
+    "privateBadge": "🔒 Private",
+    "emptyTitle": "No Ride Requests",
+    "emptySubtitle": "When a search comes up empty, you can request a ride and we'll notify you when a driver posts one",
+    "status": {
+      "open": "🔎 Open",
+      "fulfilled": "✓ Fulfilled",
+      "cancelled": "✕ Cancelled",
+      "expired": "⏱ Expired"
+    },
+    "cancelAlert": {
+      "title": "Cancel Request",
+      "message": "Cancel this ride request? Drivers will no longer be able to see it.",
+      "dismiss": "Keep It",
+      "confirm": "Cancel Request"
+    },
+    "errors": {
+      "cancelFailed": "Failed to cancel ride request",
+      "rideUnavailable": "This ride is no longer available. Please search again."
+    }
+  }
+}

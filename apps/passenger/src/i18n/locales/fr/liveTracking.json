@@ -1,0 +1,13 @@
+{
+  "back": "← Retour",
+  "headerTitle": "Suivi en direct",
+  "mapView": "Vue de la carte",
+  "live": "🔴 En direct",
+  "currentLocation": "Position actuelle",
+  "destination": "Destination",
+  "tripDetails": "DÉTAILS DU TRAJET",
+  "eta": "Arrivée estimée",
+  "distance": "Distance",
+  "safetyMonitored": "Le trajet est sécurisé et surveillé",
+  "shareWithContacts": "Partagez votre trajet avec vos contacts d'urgence"
+}

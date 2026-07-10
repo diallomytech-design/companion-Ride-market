@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,183 +7,104 @@ import {
   TouchableOpacity,
   FlatList,
   Alert,
-  TextInput,
+  ActivityIndicator,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { listActivePromotions, type Promotion } from '@companion/shared';
 
-interface PromoCode {
-  id: string;
-  code: string;
-  description: string;
-  discount: string;
-  minRide: number;
-  expiresIn: string;
-  isActive: boolean;
-  usageLimit: number;
-  used: number;
+function formatDiscount(promo: Promotion) {
+  return promo.discount_kind === 'percent' ? `${promo.discount_value}%` : `$${promo.discount_value}`;
 }
 
-const PROMO_CODES: PromoCode[] = [
-  {
-    id: '1',
-    code: 'SUMMER25',
-    description: '25% off all rides this summer',
-    discount: '25%',
-    minRide: 15,
-    expiresIn: '30 days',
-    isActive: true,
-    usageLimit: 5,
-    used: 2,
-  },
-  {
-    id: '2',
-    code: 'WELCOME15',
-    description: 'Welcome bonus - $15 off first ride',
-    discount: '$15',
-    minRide: 0,
-    expiresIn: '7 days',
-    isActive: true,
-    usageLimit: 1,
-    used: 0,
-  },
-  {
-    id: '3',
-    code: 'TRAVEL50',
-    description: 'Get $50 in credits on your 5th trip',
-    discount: '$50',
-    minRide: 100,
-    expiresIn: '60 days',
-    isActive: false,
-    usageLimit: 1,
-    used: 0,
-  },
-  {
-    id: '4',
-    code: 'FRIDAY20',
-    description: '20% off every Friday',
-    discount: '20%',
-    minRide: 20,
-    expiresIn: '90 days',
-    isActive: true,
-    usageLimit: 8,
-    used: 3,
-  },
-];
+function formatExpiry(expiresAt: string | null, t: TFunction) {
+  if (!expiresAt) return t('noExpiration');
+  const days = Math.ceil((new Date(expiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  if (days <= 0) return t('expiresToday');
+  return t('daysLeft', { count: days });
+}
 
 export function PromoCodesScreen({ navigation }: any) {
   const theme = useTheme();
-  const [promoCode, setPromoCode] = useState('');
-  const [appliedCodes, setAppliedCodes] = useState<string[]>([]);
+  const { t } = useTranslation('promoCodes');
+  const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleApplyCode = () => {
-    if (!promoCode.trim()) {
-      Alert.alert('Error', 'Please enter a promo code');
-      return;
+  const loadPromotions = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    const { data, error: fetchError } = await listActivePromotions();
+    if (fetchError) {
+      setError((fetchError as any)?.message || t('errorFallback'));
+    } else {
+      setPromotions((data || []) as Promotion[]);
     }
+    setIsLoading(false);
+  }, [t]);
 
-    const code = promoCode.toUpperCase();
-    const found = PROMO_CODES.find((p) => p.code === code && p.isActive);
+  useFocusEffect(
+    useCallback(() => {
+      loadPromotions();
+    }, [loadPromotions])
+  );
 
-    if (!found) {
-      Alert.alert('Invalid Code', 'This promo code is invalid or expired');
-      return;
-    }
-
-    if (found.used >= found.usageLimit) {
-      Alert.alert('Limit Reached', 'You have reached the usage limit for this code');
-      return;
-    }
-
-    if (appliedCodes.includes(code)) {
-      Alert.alert('Already Applied', 'This code is already applied');
-      return;
-    }
-
-    setAppliedCodes([...appliedCodes, code]);
-    setPromoCode('');
-    Alert.alert('Success', `Promo code ${code} applied! ${found.description}`);
-  };
-
-  const handleRemoveCode = (code: string) => {
-    setAppliedCodes(appliedCodes.filter((c) => c !== code));
-  };
-
-  const renderPromoCode = ({ item }: { item: PromoCode }) => (
+  const renderPromoCode = ({ item }: { item: Promotion }) => (
     <View
       style={[
         styles.promoCard,
         {
           backgroundColor: theme.colors.surface,
-          borderColor: item.isActive ? theme.colors.lime : theme.colors.border,
+          borderColor: theme.colors.lime,
           borderLeftWidth: 4,
         },
       ]}
     >
       <View style={styles.promoHeader}>
-        <View style={styles.codeSection}>
-          <Text style={[styles.promoCode, { color: theme.colors.lime }]}>
-            {item.code}
-          </Text>
-          {!item.isActive && (
-            <View style={[styles.expiredBadge, { backgroundColor: theme.colors.error }]}>
-              <Text style={styles.expiredBadgeText}>Expired</Text>
-            </View>
-          )}
-        </View>
+        <Text style={[styles.promoCode, { color: theme.colors.lime }]}>{item.code}</Text>
         <View style={styles.discountBadge}>
           <Text style={[styles.discountAmount, { color: theme.colors.lime }]}>
-            {item.discount}
+            {formatDiscount(item)}
           </Text>
         </View>
       </View>
 
       <Text style={[styles.promoDescription, { color: theme.colors.textPrimary }]}>
-        {item.description}
+        {item.title}
       </Text>
 
       <View style={styles.promoDetails}>
         <View style={styles.detailItem}>
-          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-            Min. Ride
-          </Text>
+          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>{t('minRide')}</Text>
           <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
-            ${item.minRide}
+            {item.min_ride_price ? `$${item.min_ride_price}` : t('none')}
           </Text>
         </View>
         <View style={styles.detailItem}>
-          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-            Expires In
-          </Text>
+          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>{t('expires')}</Text>
           <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
-            {item.expiresIn}
+            {formatExpiry(item.expires_at, t)}
           </Text>
         </View>
         <View style={styles.detailItem}>
-          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-            Uses Left
-          </Text>
+          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>{t('usesLeft')}</Text>
           <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
-            {item.usageLimit - item.used}/{item.usageLimit}
+            {item.usage_limit ? `${Math.max(item.usage_limit - item.usage_count, 0)}/${item.usage_limit}` : t('unlimited')}
           </Text>
         </View>
       </View>
 
-      {item.isActive && (
-        <TouchableOpacity
-          style={[styles.applyButton, { backgroundColor: theme.colors.lime }]}
-          onPress={() => {
-            if (!appliedCodes.includes(item.code)) {
-              handleApplyCode();
-              setPromoCode(item.code);
-            }
-          }}
-        >
-          <Text style={[styles.applyButtonText, { color: '#1F1F1F' }]}>
-            {appliedCodes.includes(item.code) ? '✓ Applied' : 'Apply Code'}
-          </Text>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity
+        style={[styles.applyButton, { backgroundColor: theme.colors.lime }]}
+        onPress={() =>
+          Alert.alert(item.code, t('viewDetailsMessage'))
+        }
+      >
+        <Text style={[styles.applyButtonText, { color: '#1F1F1F' }]}>{t('viewDetails')}</Text>
+      </TouchableOpacity>
     </View>
   );
 
@@ -194,99 +115,40 @@ export function PromoCodesScreen({ navigation }: any) {
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
       >
-        {/* Header */}
         <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
-            </Text>
+            <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>{t('back')}</Text>
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Promo Codes
-          </Text>
+          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>{t('title')}</Text>
           <View style={{ width: 50 }} />
         </View>
 
-        {/* Apply Code Section */}
-        <View style={styles.applySection}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-            HAVE A PROMO CODE?
-          </Text>
-          <View
-            style={[
-              styles.inputContainer,
-              {
-                backgroundColor: theme.colors.surface,
-                borderColor: theme.colors.border,
-              },
-            ]}
-          >
-            <TextInput
-              style={[
-                styles.promoInput,
-                { color: theme.colors.textPrimary },
-              ]}
-              placeholder="Enter promo code"
-              placeholderTextColor={theme.colors.textHint}
-              value={promoCode}
-              onChangeText={setPromoCode}
-              autoCapitalize="characters"
-            />
-            <TouchableOpacity
-              style={[styles.applyInputButton, { backgroundColor: theme.colors.lime }]}
-              onPress={handleApplyCode}
-            >
-              <Text style={styles.applyInputButtonText}>+</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <Text style={[styles.hint, { color: theme.colors.textSecondary }]}>
+          {t('hint')}
+        </Text>
 
-        {/* Applied Codes */}
-        {appliedCodes.length > 0 && (
-          <View style={styles.appliedSection}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-              APPLIED CODES
-            </Text>
-            <View style={styles.appliedCodesList}>
-              {appliedCodes.map((code) => (
-                <View
-                  key={code}
-                  style={[
-                    styles.appliedCodeItem,
-                    {
-                      backgroundColor: theme.colors.lime + '20',
-                      borderColor: theme.colors.lime + '50',
-                    },
-                  ]}
-                >
-                  <Text style={[styles.appliedCode, { color: theme.colors.lime }]}>
-                    ✓ {code}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveCode(code)}
-                  >
-                    <Text style={[styles.removeCode, { color: theme.colors.error }]}>
-                      ✕
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* Available Codes */}
         <View style={styles.availableSection}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-            AVAILABLE OFFERS
+            {t('availableOffers')}
           </Text>
-          <FlatList
-            data={PROMO_CODES}
-            keyExtractor={(item) => item.id}
-            renderItem={renderPromoCode}
-            scrollEnabled={false}
-            contentContainerStyle={styles.listContainer}
-          />
+
+          {isLoading && promotions.length === 0 ? (
+            <ActivityIndicator color={theme.colors.lime} style={{ marginTop: 20 }} />
+          ) : error ? (
+            <Text style={[styles.errorText, { color: theme.colors.error }]}>{error}</Text>
+          ) : promotions.length === 0 ? (
+            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+              {t('emptyText')}
+            </Text>
+          ) : (
+            <FlatList
+              data={promotions}
+              keyExtractor={(item) => item.id}
+              renderItem={renderPromoCode}
+              scrollEnabled={false}
+              contentContainerStyle={styles.listContainer}
+            />
+          )}
         </View>
 
         <View style={styles.bottomSpacer} />
@@ -315,9 +177,11 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
   },
-  applySection: {
+  hint: {
+    fontSize: 13,
+    lineHeight: 18,
     paddingHorizontal: 16,
-    paddingVertical: 20,
+    paddingTop: 16,
   },
   sectionTitle: {
     fontSize: 11,
@@ -325,58 +189,17 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     marginBottom: 12,
   },
-  inputContainer: {
-    flexDirection: 'row',
-    borderRadius: 12,
-    borderWidth: 1,
-    overflow: 'hidden',
-    alignItems: 'center',
-  },
-  promoInput: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  applyInputButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  applyInputButtonText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1F1F1F',
-  },
-  appliedSection: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  appliedCodesList: {
-    gap: 8,
-  },
-  appliedCodeItem: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  appliedCode: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  removeCode: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
   availableSection: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 20,
+  },
+  errorText: {
+    fontSize: 13,
+    marginTop: 8,
+  },
+  emptyText: {
+    fontSize: 13,
+    marginTop: 8,
   },
   listContainer: {
     gap: 12,
@@ -393,25 +216,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 12,
   },
-  codeSection: {
-    flex: 1,
-    gap: 8,
-  },
   promoCode: {
     fontSize: 16,
     fontWeight: '700',
     letterSpacing: 1,
-  },
-  expiredBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-  },
-  expiredBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
   discountBadge: {
     alignItems: 'center',

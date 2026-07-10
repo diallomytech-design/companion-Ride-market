@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,76 +10,46 @@ import {
   TextInput,
   FlatList,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { MonthlyCalendar } from '@/components/MonthlyCalendar';
+import { getCompletedTripCount, getUpcomingRides, searchSupportedCities } from '@companion/shared';
 
-interface Ride {
+// Raw shape returned by getUpcomingRides: a `rides` row joined with its
+// driver (drivers row + linked users row). Real column names.
+interface RawUpcomingRide {
   id: string;
-  from: string;
-  to: string;
-  time: string;
-  price: number;
-  rating: number;
-  color: string;
-  icon: string;
+  from_location: string;
+  to_location: string;
+  departure_time: string;
+  price_per_seat: number;
+  driver: {
+    rating: number;
+    user: { first_name: string | null } | null;
+  } | null;
 }
 
-interface PopularRoute {
-  id: string;
-  from: string;
-  to: string;
-  price: number;
-  tag: string;
-  color: string;
+// Suggested quick-fill routes within our launch markets — not a claim of
+// real "popularity" data, just a shortcut like a recent-searches list.
+const SUGGESTED_ROUTES = [
+  { from: 'New York', to: 'Philadelphia', color: '#1A1A1A' },
+  { from: 'Philadelphia', to: 'New Jersey', color: '#00B4D8' },
+  { from: 'New Jersey', to: 'New York', color: '#2D6A4F' },
+];
+
+function formatTime(dateString: string) {
+  return new Date(dateString).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
-
-const LEAVING_SOON: Ride[] = [
-  {
-    id: '1',
-    from: 'Philadelphia',
-    to: 'Baltimore',
-    time: '11:00 AM',
-    price: 28,
-    rating: 5.0,
-    color: '#007A7A',
-    icon: '📍',
-  },
-  {
-    id: '2',
-    from: 'New York',
-    to: 'Philadelphia',
-    time: '12:30 PM',
-    price: 38,
-    rating: 4.9,
-    color: '#A0483D',
-    icon: '📍',
-  },
-  {
-    id: '3',
-    from: 'Washington DC',
-    to: 'Baltimore',
-    time: '1:00 PM',
-    price: 22,
-    rating: 4.8,
-    color: '#5C3D8F',
-    icon: '📍',
-  },
-];
-
-const POPULAR_ROUTES: PopularRoute[] = [
-  { id: '1', from: 'New York', to: 'Philadelphia', price: 38, tag: 'Most Popular', color: '#1A1A1A' },
-  { id: '2', from: 'Philadelphia', to: 'New Jersey', price: 22, tag: 'Northeast Corridor', color: '#00B4D8' },
-  { id: '3', from: 'New Jersey', to: 'New York', price: 18, tag: 'Quick Commute', color: '#2D6A4F' },
-];
-
-const AVAILABLE_CITIES = ['Philadelphia', 'New York', 'New Jersey'];
 
 export function HomeScreen({ navigation }: any) {
   const theme = useTheme();
-  const { avatarUri, firstName } = useSessionStore();
+  const { t } = useTranslation('home');
+  const { avatarUri, firstName, userId, createdAt } = useSessionStore();
   const [fromCity, setFromCity] = useState('');
   const [toCity, setToCity] = useState('');
   const [fromSuggestions, setFromSuggestions] = useState<string[]>([]);
@@ -91,12 +61,37 @@ export function HomeScreen({ navigation }: any) {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [datePickerDate, setDatePickerDate] = useState(new Date(2026, 6, 3));
 
+  const [tripCount, setTripCount] = useState(0);
+  const memberSinceYear = createdAt ? new Date(createdAt).getFullYear() : null;
+  const [upcomingRides, setUpcomingRides] = useState<RawUpcomingRide[]>([]);
+  const [isLoadingRides, setIsLoadingRides] = useState(true);
+
+  const loadHomeData = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const [countResponse, ridesResponse] = await Promise.all([
+        getCompletedTripCount(userId),
+        getUpcomingRides(5),
+      ]);
+      setTripCount(countResponse.count);
+      setUpcomingRides((ridesResponse.data || []) as unknown as RawUpcomingRide[]);
+    } catch (err) {
+      console.error('Failed to load home data:', err);
+    } finally {
+      setIsLoadingRides(false);
+    }
+  }, [userId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadHomeData();
+    }, [loadHomeData])
+  );
+
   const handleFromCityChange = (text: string) => {
     setFromCity(text);
     if (text.trim()) {
-      const filtered = AVAILABLE_CITIES.filter((city) =>
-        city.toLowerCase().includes(text.toLowerCase())
-      );
+      const filtered = searchSupportedCities(text).map((c) => `${c.city}, ${c.state}`);
       setFromSuggestions(filtered);
       setShowFromSuggestions(filtered.length > 0);
     } else {
@@ -108,9 +103,7 @@ export function HomeScreen({ navigation }: any) {
   const handleToCityChange = (text: string) => {
     setToCity(text);
     if (text.trim()) {
-      const filtered = AVAILABLE_CITIES.filter((city) =>
-        city.toLowerCase().includes(text.toLowerCase())
-      );
+      const filtered = searchSupportedCities(text).map((c) => `${c.city}, ${c.state}`);
       setToSuggestions(filtered);
       setShowToSuggestions(filtered.length > 0);
     } else {
@@ -143,22 +136,18 @@ export function HomeScreen({ navigation }: any) {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    const name = firstName || 'Traveler';
-    if (hour < 12) return `Good morning, ${name}`;
-    if (hour < 17) return `Good afternoon, ${name}`;
-    return `Good evening, ${name}`;
+    const name = firstName || t('greeting.defaultName');
+    if (hour < 12) return t('greeting.morning', { name });
+    if (hour < 17) return t('greeting.afternoon', { name });
+    return t('greeting.evening', { name });
   };
 
   const handleSearch = () => {
     if (!fromCity.trim() || !toCity.trim()) {
-      Alert.alert('Error', 'Please enter both cities');
+      Alert.alert(t('error', { ns: 'common' }), t('errorBothCities'));
       return;
     }
     navigation.navigate('SearchTab', { screen: 'SearchResults', params: { from: fromCity, to: toCity } });
-  };
-
-  const handlePostRequest = () => {
-    Alert.alert('Post Request', 'Drivers heading your way can accept');
   };
 
   const handleNotifications = () => {
@@ -181,14 +170,14 @@ export function HomeScreen({ navigation }: any) {
           <View style={styles.logoSection}>
             <View style={[styles.logoBadge, { backgroundColor: theme.colors.lime }]}>
               <Image
-                source={require('@/../assets/images/logo.png')}
+                source={require('../../../assets/images/logo.png')}
                 style={styles.roundLogoImage}
                 resizeMode="contain"
               />
             </View>
             <View>
               <Text style={[styles.appName, { color: theme.colors.textPrimary }]}>Companion</Text>
-              <Text style={[styles.appTagline, { color: theme.colors.textSecondary }]}>Ride Together</Text>
+              <Text style={[styles.appTagline, { color: theme.colors.textSecondary }]}>{t('tagline')}</Text>
             </View>
           </View>
           <View style={styles.headerRight}>
@@ -203,7 +192,7 @@ export function HomeScreen({ navigation }: any) {
                 />
               ) : (
                 <View style={[styles.avatar, { backgroundColor: theme.colors.lime, borderColor: theme.colors.lime }]}>
-                  <Text style={styles.avatarText}>{firstName?.charAt(0) || 'U'}</Text>
+                  <Text style={styles.avatarText}>{firstName?.charAt(0) || t('defaultAvatarInitial')}</Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -220,26 +209,25 @@ export function HomeScreen({ navigation }: any) {
         {/* Stats Row */}
         <View style={styles.statsRow}>
           <Text style={[styles.statItem, { color: theme.colors.textSecondary }]}>
-            🚗 0 trips
+            🚗 {t('stats.trips', { count: tripCount })}
           </Text>
-          <Text style={[styles.statItem, { color: theme.colors.textSecondary }]}>
-            ⭐ 4.9
-          </Text>
-          <Text style={[styles.statItem, { color: theme.colors.textSecondary }]}>
-            📅 Since 2026
-          </Text>
+          {memberSinceYear != null && (
+            <Text style={[styles.statItem, { color: theme.colors.textSecondary }]}>
+              📅 {t('stats.since', { year: memberSinceYear })}
+            </Text>
+          )}
         </View>
 
         {/* Search Card - Premium Design */}
         <View style={[styles.searchCard, { backgroundColor: '#1A1A1A' }]}>
           {/* From Section */}
           <View style={styles.locationSection}>
-            <Text style={styles.locationLabel}>Leaving from</Text>
+            <Text style={styles.locationLabel}>{t('search.leavingFrom')}</Text>
             <View style={[styles.inputRow, { backgroundColor: '#2A2A2A' }]}>
               <Text style={styles.locationIcon}>📍</Text>
               <TextInput
                 style={[styles.searchInput, { color: '#FFFFFF' }]}
-                placeholder="Enter pickup location"
+                placeholder={t('search.pickupPlaceholder')}
                 placeholderTextColor="#888888"
                 value={fromCity}
                 onChangeText={handleFromCityChange}
@@ -271,12 +259,12 @@ export function HomeScreen({ navigation }: any) {
 
           {/* To Section */}
           <View style={styles.locationSection}>
-            <Text style={styles.locationLabel}>Going to</Text>
+            <Text style={styles.locationLabel}>{t('search.goingTo')}</Text>
             <View style={[styles.inputRow, { backgroundColor: '#2A2A2A' }]}>
               <Text style={styles.locationIcon}>🎯</Text>
               <TextInput
                 style={[styles.searchInput, { color: '#FFFFFF' }]}
-                placeholder="Enter destination"
+                placeholder={t('search.destinationPlaceholder')}
                 placeholderTextColor="#888888"
                 value={toCity}
                 onChangeText={handleToCityChange}
@@ -309,13 +297,13 @@ export function HomeScreen({ navigation }: any) {
               style={[styles.dateSection, { backgroundColor: '#2A2A2A', borderRadius: 12, padding: 12 }]}
               onPress={() => setShowDatePicker(true)}
             >
-              <Text style={[styles.label, { color: '#AAAAAA' }]}>Date</Text>
+              <Text style={[styles.label, { color: '#AAAAAA' }]}>{t('search.date')}</Text>
               <Text style={[styles.dateValue, { color: '#FFFFFF' }]}>
                 {selectedDate}
               </Text>
             </TouchableOpacity>
             <View style={[styles.seatsSection, { backgroundColor: '#2A2A2A', borderRadius: 12, padding: 12 }]}>
-              <Text style={[styles.label, { color: '#AAAAAA' }]}>Seats</Text>
+              <Text style={[styles.label, { color: '#AAAAAA' }]}>{t('search.seats')}</Text>
               <View style={styles.seatsControl}>
                 <TouchableOpacity
                   onPress={() => seats > 1 && setSeats(seats - 1)}
@@ -343,74 +331,38 @@ export function HomeScreen({ navigation }: any) {
             activeOpacity={0.85}
           >
             <Text style={[styles.findRidesBtnText, { color: '#1F1F1F' }]}>
-              🔍 Find Rides
+              {t('search.findRides')}
             </Text>
           </TouchableOpacity>
         </View>
 
-        {/* Post Request Card */}
-        <TouchableOpacity
-          onPress={handlePostRequest}
-          activeOpacity={0.7}
-          style={[styles.postCard, { backgroundColor: theme.colors.lime }]}
-        >
-          <View style={styles.postCardContent}>
-            <Text style={styles.postIcon}>📢</Text>
-            <View style={styles.postTextSection}>
-              <Text style={[styles.postTitle, { color: '#1F1F1F' }]}>
-                Need a ride? Post a request
-              </Text>
-              <Text style={[styles.postSubtitle, { color: '#1F1F1F' }]}>
-                Drivers heading your way can accept
-              </Text>
-            </View>
-          </View>
-          <Text style={styles.postArrow}>›</Text>
-        </TouchableOpacity>
-
-        {/* Quick Actions - 2x2 Grid */}
+        {/* Quick Actions */}
         <View style={styles.quickActionsGrid}>
           <TouchableOpacity
             onPress={() => navigation.navigate('SearchTab', { screen: 'SearchResults', params: { from: fromCity, to: toCity } })}
-            style={[styles.quickActionBtn, { backgroundColor: theme.colors.lime + '25' }]}
+            style={[styles.quickActionBtn, { backgroundColor: theme.colors.lime + '25', width: '48%' }]}
           >
             <Text style={styles.quickActionIcon}>🔍</Text>
-            <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>Search</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handlePostRequest}
-            style={[styles.quickActionBtn, { backgroundColor: theme.colors.lime + '25' }]}
-          >
-            <Text style={styles.quickActionIcon}>📢</Text>
-            <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>Request</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => Alert.alert('My Requests')}
-            style={[styles.quickActionBtn, { backgroundColor: theme.colors.lime + '25' }]}
-          >
-            <Text style={styles.quickActionIcon}>📋</Text>
-            <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>My Requests</Text>
+            <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>{t('quickActions.search')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => navigation.navigate('MessagesTab', { screen: 'Messages' })}
-            style={[styles.quickActionBtn, { backgroundColor: theme.colors.lime + '25' }]}
+            style={[styles.quickActionBtn, { backgroundColor: theme.colors.lime + '25', width: '48%' }]}
           >
             <Text style={styles.quickActionIcon}>💬</Text>
-            <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>Messages</Text>
+            <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>{t('quickActions.messages')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Your Next Trip */}
         <View style={styles.sectionContainer}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-            Your Next Trip
+            {t('nextTrip.title')}
           </Text>
           <View style={[styles.emptyState, { backgroundColor: theme.colors.border }]}>
             <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-              No upcoming trips scheduled
+              {t('nextTrip.empty')}
             </Text>
           </View>
         </View>
@@ -419,75 +371,85 @@ export function HomeScreen({ navigation }: any) {
         <View style={styles.sectionContainer}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-              Leaving Soon
+              {t('leavingSoon.title')}
             </Text>
             <TouchableOpacity>
-              <Text style={[styles.viewAll, { color: theme.colors.lime }]}>View all</Text>
+              <Text style={[styles.viewAll, { color: theme.colors.lime }]}>{t('leavingSoon.viewAll')}</Text>
             </TouchableOpacity>
           </View>
 
-          <FlatList
-            data={LEAVING_SOON}
-            keyExtractor={(item) => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            scrollEventThrottle={16}
-            contentContainerStyle={styles.ridesList}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                onPress={() => Alert.alert(item.from, `→ ${item.to} - $${item.price}/seat`)}
-                style={[styles.rideCard, { backgroundColor: theme.colors.surface }]}
-              >
-                <View style={[styles.rideColorBar, { backgroundColor: item.color }]}>
-                  <Text style={styles.rideIcon}>{item.icon}</Text>
-                </View>
-                <View style={styles.rideInfo}>
-                  <Text style={[styles.rideRoute, { color: theme.colors.textPrimary }]}>
-                    {item.from}
-                  </Text>
-                  <Text style={[styles.rideArrow, { color: theme.colors.textSecondary }]}>↓</Text>
-                  <Text style={[styles.rideRoute, { color: theme.colors.textPrimary }]}>
-                    {item.to}
-                  </Text>
-                </View>
-                <View style={styles.rideDetails}>
-                  <Text style={[styles.rideTime, { color: theme.colors.textSecondary }]}>
-                    {item.time}
-                  </Text>
-                  <View style={styles.rideRating}>
-                    <Text style={styles.ratingStar}>⭐</Text>
-                    <Text style={[styles.ratingValue, { color: theme.colors.textSecondary }]}>
-                      {item.rating}
+          {isLoadingRides ? (
+            <ActivityIndicator color={theme.colors.lime} style={{ marginVertical: 20 }} />
+          ) : upcomingRides.length === 0 ? (
+            <View style={[styles.emptyState, { backgroundColor: theme.colors.border }]}>
+              <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+                {t('leavingSoon.empty')}
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              data={upcomingRides}
+              keyExtractor={(item) => item.id}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              scrollEventThrottle={16}
+              contentContainerStyle={styles.ridesList}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('SearchTab', {
+                    screen: 'SearchResults',
+                    params: { from: item.from_location, to: item.to_location },
+                  })}
+                  style={[styles.rideCard, { backgroundColor: theme.colors.surface }]}
+                >
+                  <View style={[styles.rideColorBar, { backgroundColor: theme.colors.lime }]}>
+                    <Text style={styles.rideIcon}>📍</Text>
+                  </View>
+                  <View style={styles.rideInfo}>
+                    <Text style={[styles.rideRoute, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+                      {item.from_location}
+                    </Text>
+                    <Text style={[styles.rideArrow, { color: theme.colors.textSecondary }]}>↓</Text>
+                    <Text style={[styles.rideRoute, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+                      {item.to_location}
                     </Text>
                   </View>
-                </View>
-                <View style={[styles.priceTag, { backgroundColor: theme.colors.lime }]}>
-                  <Text style={[styles.priceText, { color: '#1F1F1F' }]}>
-                    ${item.price}
-                  </Text>
-                  <Text style={[styles.priceLabel, { color: '#1F1F1F' }]}>
-                    /seat
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )}
-          />
+                  <View style={styles.rideDetails}>
+                    <Text style={[styles.rideTime, { color: theme.colors.textSecondary }]}>
+                      {formatTime(item.departure_time)}
+                    </Text>
+                    {item.driver?.rating != null && (
+                      <View style={styles.rideRating}>
+                        <Text style={styles.ratingStar}>⭐</Text>
+                        <Text style={[styles.ratingValue, { color: theme.colors.textSecondary }]}>
+                          {item.driver.rating.toFixed(1)}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                  <View style={[styles.priceTag, { backgroundColor: theme.colors.lime }]}>
+                    <Text style={[styles.priceText, { color: '#1F1F1F' }]}>
+                      ${item.price_per_seat}
+                    </Text>
+                    <Text style={[styles.priceLabel, { color: '#1F1F1F' }]}>
+                      {t('leavingSoon.perSeat')}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              )}
+            />
+          )}
         </View>
 
-        {/* Popular Routes */}
+        {/* Suggested Routes */}
         <View style={styles.sectionContainer}>
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-              Popular Routes
-            </Text>
-            <TouchableOpacity>
-              <Text style={[styles.viewAll, { color: theme.colors.lime }]}>View all</Text>
-            </TouchableOpacity>
-          </View>
+          <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+            {t('suggestedRoutes')}
+          </Text>
 
           <FlatList
-            data={POPULAR_ROUTES}
-            keyExtractor={(item) => item.id}
+            data={SUGGESTED_ROUTES}
+            keyExtractor={(item) => `${item.from}-${item.to}`}
             horizontal
             showsHorizontalScrollIndicator={false}
             scrollEventThrottle={16}
@@ -502,16 +464,8 @@ export function HomeScreen({ navigation }: any) {
               >
                 <View style={styles.routeOverlay} />
                 <View style={styles.routeContent}>
-                  <Text style={[styles.routeTag, { color: theme.colors.lime }]}>
-                    {item.tag}
-                  </Text>
                   <Text style={styles.routeFrom}>{item.from}</Text>
                   <Text style={styles.routeTo}>{item.to}</Text>
-                  <View style={[styles.routePrice, { backgroundColor: theme.colors.lime }]}>
-                    <Text style={[styles.routePriceText, { color: '#1F1F1F' }]}>
-                      from ${item.price}
-                    </Text>
-                  </View>
                 </View>
                 <Text style={styles.routeArrow}>→</Text>
               </TouchableOpacity>
@@ -521,16 +475,16 @@ export function HomeScreen({ navigation }: any) {
 
         {/* Earn Money Driving */}
         <TouchableOpacity
-          onPress={() => Alert.alert('Become a Driver', 'Feature coming soon!')}
+          onPress={() => Alert.alert(t('earnCard.alertTitle'), t('earnCard.alertMessage'))}
           style={[styles.earnCard, { backgroundColor: theme.colors.lime }]}
           activeOpacity={0.85}
         >
           <View>
             <Text style={[styles.earnTitle, { color: '#1F1F1F' }]}>
-              🚗 Earn money driving
+              {t('earnCard.title')}
             </Text>
             <Text style={[styles.earnSubtitle, { color: '#1F1F1F' }]}>
-              Share your ride, split the cost
+              {t('earnCard.subtitle')}
             </Text>
           </View>
           <Text style={styles.earnArrow}>›</Text>
@@ -557,7 +511,7 @@ export function HomeScreen({ navigation }: any) {
               onPress={() => setShowDatePicker(false)}
               style={[styles.modalCloseButton, { backgroundColor: theme.colors.lime }]}
             >
-              <Text style={[styles.modalCloseButtonText, { color: '#1F1F1F' }]}>Close</Text>
+              <Text style={[styles.modalCloseButtonText, { color: '#1F1F1F' }]}>{t('close')}</Text>
             </TouchableOpacity>
           </View>
         </View>

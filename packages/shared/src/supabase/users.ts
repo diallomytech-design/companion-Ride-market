@@ -34,15 +34,37 @@ export const updateUserProfile = async (userId: string, updates: Partial<User>) 
   }
 };
 
-export const uploadProfilePicture = async (userId: string, fileUri: string) => {
+export const updatePushToken = async (userId: string, token: string) => {
   try {
-    const fileName = `${userId}-${Date.now()}.jpg`;
-    const fileData = await fetch(fileUri);
-    const blob = await fileData.blob();
+    const { error } = await supabase
+      .from('users')
+      .update({ expo_push_token: token })
+      .eq('id', userId);
+
+    if (error) throw error;
+    return { error: null };
+  } catch (error) {
+    console.error('Update push token error:', error);
+    return { error };
+  }
+};
+
+// Takes already-decoded file content (an ArrayBuffer), not a raw file:// URI.
+// Reading the file itself requires a native module (expo-file-system), which
+// belongs in each app rather than this shared, native-module-free package
+// (see the per-app `imageToArrayBuffer` helpers) - and passing an ArrayBuffer
+// directly, rather than a React Native Blob from `fetch(uri).blob()`, avoids
+// a well-known RN/Supabase interop bug where the blob's content doesn't
+// survive the hand-off to the storage upload's own fetch call and Supabase
+// rejects it with "StorageApiError: No content provided" even though the
+// blob looks non-empty locally.
+export const uploadProfilePicture = async (userId: string, fileData: ArrayBuffer, contentType = 'image/jpeg') => {
+  try {
+    const fileName = `${userId}/avatar-${Date.now()}.jpg`;
 
     const { error: uploadError } = await supabase.storage
       .from('profile-pictures')
-      .upload(fileName, blob, { upsert: true });
+      .upload(fileName, fileData, { upsert: true, contentType });
 
     if (uploadError) throw uploadError;
 

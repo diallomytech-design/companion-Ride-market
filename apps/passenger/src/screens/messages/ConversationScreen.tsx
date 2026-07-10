@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,238 +8,200 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  Image,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
-
-interface Message {
-  id: string;
-  senderId: string;
-  senderName: string;
-  text: string;
-  timestamp: string;
-  isOwn: boolean;
-}
-
-interface Conversation {
-  id: string;
-  participantName: string;
-  participantImage: string;
-  participantRating: number;
-  tripId: string;
-  isDriver: boolean;
-}
-
-const MOCK_MESSAGES: Message[] = [
-  {
-    id: '1',
-    senderId: '1',
-    senderName: 'Sarah M.',
-    text: 'Hi! I\'m the driver for your trip tomorrow',
-    timestamp: '2:10 PM',
-    isOwn: false,
-  },
-  {
-    id: '2',
-    senderId: 'you',
-    senderName: 'You',
-    text: 'Great! What time will you arrive?',
-    timestamp: '2:12 PM',
-    isOwn: true,
-  },
-  {
-    id: '3',
-    senderId: '1',
-    senderName: 'Sarah M.',
-    text: 'I\'ll pick you up at 2:30 PM at Starbucks',
-    timestamp: '2:13 PM',
-    isOwn: false,
-  },
-  {
-    id: '4',
-    senderId: 'you',
-    senderName: 'You',
-    text: 'Perfect! See you then 👍',
-    timestamp: '2:15 PM',
-    isOwn: true,
-  },
-  {
-    id: '5',
-    senderId: '1',
-    senderName: 'Sarah M.',
-    text: 'See you at 2:30 PM at Starbucks!',
-    timestamp: '2:20 PM',
-    isOwn: false,
-  },
-];
+import { Avatar } from '@/components/Avatar';
+import { useSessionStore } from '@/store/session.store';
+import { getMessages, sendMessage, markMessagesRead, getTripParticipantProfile, supabase, type Message } from '@companion/shared';
+import { translateErrorMessage } from '@/i18n';
 
 export function ConversationScreen({ navigation, route }: any) {
   const theme = useTheme();
-  const conversation: Conversation = route?.params?.conversation || {};
-  const [messages, setMessages] = useState(MOCK_MESSAGES);
-  const [messageText, setMessageText] = useState('');
-  const flatListRef = useRef<FlatList>(null);
-
-  useEffect(() => {
-    // Scroll to bottom when messages update
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-  }, [messages]);
-
-  const handleSendMessage = () => {
-    if (!messageText.trim()) return;
-
-    const newMessage: Message = {
-      id: `${messages.length + 1}`,
-      senderId: 'you',
-      senderName: 'You',
-      text: messageText,
-      timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-      isOwn: true,
-    };
-
-    setMessages([...messages, newMessage]);
-    setMessageText('');
-
-    // Simulate response
-    setTimeout(() => {
-      const responses = [
-        'Got it!',
-        'Sounds good!',
-        'See you soon!',
-        'Thanks for letting me know',
-        'Perfect!',
-      ];
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-
-      const replyMessage: Message = {
-        id: `${messages.length + 2}`,
-        senderId: '1',
-        senderName: conversation.participantName,
-        text: randomResponse,
-        timestamp: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-        isOwn: false,
-      };
-
-      setMessages((prev) => [...prev, replyMessage]);
-    }, 1500);
+  const { t } = useTranslation('chat');
+  const insets = useSafeAreaInsets();
+  const userId = useSessionStore((s) => s.userId);
+  const { tripId, participantName: initialName, participantAvatar: initialAvatar } = route.params as {
+    tripId: string;
+    participantName: string;
+    participantAvatar: string | null;
   };
 
-  const renderMessage = ({ item }: { item: Message }) => (
-    <View
-      style={[
-        styles.messageContainer,
-        item.isOwn ? styles.ownMessageContainer : styles.otherMessageContainer,
-      ]}
-    >
-      {!item.isOwn && (
-        <Image
-          source={{ uri: conversation.participantImage }}
-          style={styles.messageAvatar}
-        />
-      )}
+  // The nav params above are a one-time snapshot from whenever this screen
+  // was opened. If the other participant changes their name/photo while
+  // this chat is already open, that snapshot goes stale - so we refresh it
+  // from the DB whenever the screen (re)gains focus.
+  const [participantName, setParticipantName] = useState(initialName);
+  const [participantAvatar, setParticipantAvatar] = useState(initialAvatar);
 
-      <View
-        style={[
-          styles.messageBubble,
-          {
-            backgroundColor: item.isOwn ? theme.colors.lime : theme.colors.surface,
-            borderColor: theme.colors.border,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            styles.messageText,
-            {
-              color: item.isOwn ? '#1F1F1F' : theme.colors.textPrimary,
-            },
-          ]}
-        >
-          {item.text}
-        </Text>
-        <Text
-          style={[
-            styles.messageTime,
-            {
-              color: item.isOwn ? '#1F1F1F' : theme.colors.textSecondary,
-            },
-          ]}
-        >
-          {item.timestamp}
-        </Text>
-      </View>
-    </View>
+  useFocusEffect(
+    useCallback(() => {
+      getTripParticipantProfile(tripId).then(({ data }) => {
+        if (!data) return;
+        const freshName = [data.first_name, data.last_name].filter(Boolean).join(' ') || initialName;
+        setParticipantName(freshName);
+        setParticipantAvatar(data.avatar_url ?? null);
+      });
+    }, [tripId, initialName])
   );
+
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [messageText, setMessageText] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const flatListRef = useRef<FlatList>(null);
+
+  const loadMessages = useCallback(async () => {
+    const response = await getMessages(tripId);
+    if (response.data) setMessages(response.data as unknown as Message[]);
+    setIsLoading(false);
+  }, [tripId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadMessages();
+      if (userId) markMessagesRead(tripId, userId);
+    }, [loadMessages, tripId, userId])
+  );
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`chat-${tripId}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `trip_id=eq.${tripId}` },
+        (payload) => {
+          const incoming = payload.new as Message;
+          setMessages((prev) => (prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]));
+          if (userId && incoming.sender_id !== userId) {
+            markMessagesRead(tripId, userId);
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [tripId, userId]);
+
+  const handleSendMessage = async () => {
+    const body = messageText.trim();
+    if (!body || isSending) return;
+    setIsSending(true);
+    setMessageText('');
+    const response = await sendMessage(tripId, body);
+    setIsSending(false);
+    if (response.error) {
+      const message = (response.error as any)?.message;
+      Alert.alert(t('chat.errorTitle'), message ? translateErrorMessage(message) : t('chat.sendErrorFallback'));
+      setMessageText(body);
+      return;
+    }
+    if (response.data) {
+      setMessages((prev) => (prev.some((m) => m.id === response.data.id) ? prev : [...prev, response.data]));
+    }
+  };
+
+  const formatTime = (dateString: string) =>
+    new Date(dateString).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+  const renderMessage = ({ item }: { item: Message }) => {
+    const isOwn = item.sender_id === userId;
+    return (
+      <View style={[styles.messageContainer, isOwn ? styles.ownMessageContainer : styles.otherMessageContainer]}>
+        {!isOwn && <Avatar imageUri={participantAvatar} name={participantName} size={32} />}
+
+        <View
+          style={[
+            styles.messageBubble,
+            { backgroundColor: isOwn ? theme.colors.lime : theme.colors.surface, borderColor: theme.colors.border },
+          ]}
+        >
+          <Text style={[styles.messageText, { color: isOwn ? '#1F1F1F' : theme.colors.textPrimary }]}>
+            {item.body}
+          </Text>
+          <Text style={[styles.messageTime, { color: isOwn ? '#1F1F1F' : theme.colors.textSecondary }]}>
+            {formatTime(item.created_at)}
+          </Text>
+        </View>
+      </View>
+    );
+  };
 
   return (
     <ScreenContainer edges={['top']}>
-      {/* Header */}
       <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>← Back</Text>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>←</Text>
         </TouchableOpacity>
+
+        <Avatar imageUri={participantAvatar} name={participantName} size={44} showBorder />
 
         <View style={styles.headerInfo}>
-          <Text style={[styles.participantName, { color: theme.colors.textPrimary }]}>
-            {conversation.participantName}
+          <Text style={[styles.participantName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+            {participantName}
           </Text>
-          <View style={styles.ratingRow}>
-            <Text style={styles.ratingStar}>⭐</Text>
-            <Text style={[styles.ratingText, { color: theme.colors.textSecondary }]}>
-              {conversation.participantRating}
-            </Text>
-          </View>
+          <Text style={[styles.participantSubtitle, { color: theme.colors.textSecondary }]} numberOfLines={1}>
+            {t('chat.participantRole')}
+          </Text>
         </View>
-
-        <TouchableOpacity
-          style={[styles.callButton, { backgroundColor: theme.colors.lime }]}
-          onPress={() => alert('Calling ' + conversation.participantName)}
-        >
-          <Text style={styles.callIcon}>☎️</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* Messages */}
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        keyExtractor={(item) => item.id}
-        renderItem={renderMessage}
-        contentContainerStyle={styles.messagesList}
-        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-      />
+      {isLoading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={theme.colors.lime} />
+        </View>
+      ) : (
+        <FlatList
+          ref={flatListRef}
+          data={messages}
+          keyExtractor={(item) => item.id}
+          renderItem={renderMessage}
+          contentContainerStyle={styles.messagesList}
+          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
+          ListEmptyComponent={
+            <View style={styles.centerContainer}>
+              <Text style={[styles.emptyIcon, { color: theme.colors.lime }]}>💬</Text>
+              <Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>
+                {t('chat.emptyGreeting', { name: participantName })}
+              </Text>
+            </View>
+          }
+        />
+      )}
 
-      {/* Message Input */}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={[styles.inputContainer, { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }]}
+        style={[
+          styles.inputContainer,
+          { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border, paddingBottom: Math.max(insets.bottom, 12) },
+        ]}
       >
         <TextInput
           style={[
             styles.messageInput,
-            {
-              backgroundColor: theme.colors.surface,
-              color: theme.colors.textPrimary,
-              borderColor: theme.colors.border,
-            },
+            { backgroundColor: theme.colors.surface, color: theme.colors.textPrimary, borderColor: theme.colors.border },
           ]}
-          placeholder="Type a message..."
+          placeholder={t('chat.inputPlaceholder')}
           placeholderTextColor={theme.colors.textHint}
           value={messageText}
           onChangeText={setMessageText}
           multiline
-          maxLength={500}
+          maxLength={2000}
         />
 
         <TouchableOpacity
-          style={[styles.sendButton, { backgroundColor: theme.colors.lime }]}
+          style={[styles.sendButton, { backgroundColor: theme.colors.lime, opacity: messageText.trim() && !isSending ? 1 : 0.5 }]}
           onPress={handleSendMessage}
-          disabled={!messageText.trim()}
+          disabled={!messageText.trim() || isSending}
         >
-          <Text style={styles.sendIcon}>📤</Text>
+          <Text style={styles.sendIcon}>➤</Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>
     </ScreenContainer>
@@ -256,47 +218,44 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   backButton: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
   },
   headerInfo: {
     flex: 1,
   },
   participantName: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
-    marginBottom: 2,
+    flexShrink: 1,
   },
-  ratingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  ratingStar: {
+  participantSubtitle: {
     fontSize: 12,
+    marginTop: 1,
   },
-  ratingText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  callButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  centerContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: 60,
   },
-  callIcon: {
-    fontSize: 18,
+  emptyIcon: {
+    fontSize: 48,
+    marginBottom: 12,
+  },
+  emptyText: {
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   messagesList: {
     paddingVertical: 16,
     paddingHorizontal: 16,
-    gap: 12,
+    flexGrow: 1,
   },
   messageContainer: {
     flexDirection: 'row',
-    marginBottom: 8,
+    marginBottom: 10,
   },
   ownMessageContainer: {
     justifyContent: 'flex-end',
@@ -304,13 +263,6 @@ const styles = StyleSheet.create({
   otherMessageContainer: {
     justifyContent: 'flex-start',
     gap: 8,
-  },
-  messageAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#A4FF00',
   },
   messageBubble: {
     maxWidth: '80%',
@@ -321,11 +273,12 @@ const styles = StyleSheet.create({
   },
   messageText: {
     fontSize: 14,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   messageTime: {
     fontSize: 11,
     marginTop: 4,
+    alignSelf: 'flex-end',
   },
   inputContainer: {
     flexDirection: 'row',
@@ -336,21 +289,23 @@ const styles = StyleSheet.create({
   },
   messageInput: {
     flex: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    borderRadius: 20,
+    paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
     maxHeight: 100,
     borderWidth: 1,
   },
   sendButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sendIcon: {
-    fontSize: 18,
+    fontSize: 16,
+    color: '#1F1F1F',
+    fontWeight: '700',
   },
 });

@@ -1,0 +1,47 @@
+{
+  "tagline": "Voyagez ensemble",
+  "greeting": {
+    "morning": "Bonjour, {{name}}",
+    "afternoon": "Bon après-midi, {{name}}",
+    "evening": "Bonsoir, {{name}}",
+    "defaultName": "Voyageur"
+  },
+  "stats": {
+    "trips_one": "{{count}} trajet",
+    "trips_other": "{{count}} trajets",
+    "since": "Depuis {{year}}"
+  },
+  "search": {
+    "leavingFrom": "Départ",
+    "pickupPlaceholder": "Indiquez le lieu de départ",
+    "goingTo": "Destination",
+    "destinationPlaceholder": "Indiquez la destination",
+    "date": "Date",
+    "seats": "Places",
+    "findRides": "🔍 Trouver des trajets"
+  },
+  "quickActions": {
+    "search": "Rechercher",
+    "messages": "Messages"
+  },
+  "nextTrip": {
+    "title": "Votre prochain trajet",
+    "empty": "Aucun trajet à venir programmé"
+  },
+  "leavingSoon": {
+    "title": "Départs imminents",
+    "viewAll": "Tout voir",
+    "empty": "Aucun trajet ne part bientôt",
+    "perSeat": "/place"
+  },
+  "suggestedRoutes": "Trajets suggérés",
+  "earnCard": {
+    "title": "🚗 Gagnez de l'argent en conduisant",
+    "subtitle": "Partagez votre trajet, partagez les frais",
+    "alertTitle": "Devenir chauffeur",
+    "alertMessage": "Fonctionnalité bientôt disponible !"
+  },
+  "errorBothCities": "Veuillez indiquer les deux villes",
+  "close": "Fermer",
+  "defaultAvatarInitial": "U"
+}

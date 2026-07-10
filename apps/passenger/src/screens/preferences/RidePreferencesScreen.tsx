@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,9 +6,13 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { getRidePreferences, updateRidePreferences } from '@companion/shared';
 
 interface RidePreferences {
   musicPreference: 'off' | 'soft' | 'normal' | 'loud';
@@ -34,29 +38,78 @@ const defaultPreferences: RidePreferences = {
   alongsideOtherPassengers: true,
 };
 
-export function RidePreferencesScreen({ navigation, route }: any) {
+export function RidePreferencesScreen({ navigation }: any) {
   const theme = useTheme();
-  const initialPrefs = route.params?.preferences || defaultPreferences;
-  const [preferences, setPreferences] = useState<RidePreferences>(initialPrefs);
+  const { t } = useTranslation('ridePreferences');
+  const userId = useSessionStore((s) => s.userId);
+  const [preferences, setPreferences] = useState<RidePreferences>(defaultPreferences);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState(false);
 
-  const handleSavePreferences = () => {
-    setSavedMessage(true);
-    setTimeout(() => setSavedMessage(false), 2000);
-    Alert.alert('✓ Preferences Saved', 'Your ride preferences have been updated.');
+  useEffect(() => {
+    const load = async () => {
+      if (!userId) return;
+      try {
+        const response = await getRidePreferences(userId);
+        if (response.data) {
+          setPreferences({
+            musicPreference: response.data.music_preference as RidePreferences['musicPreference'],
+            temperaturePreference: response.data.temperature_preference as RidePreferences['temperaturePreference'],
+            conversationLevel: response.data.conversation_level as RidePreferences['conversationLevel'],
+            windowPreference: response.data.window_preference as RidePreferences['windowPreference'],
+            routePreference: response.data.route_preference as RidePreferences['routePreference'],
+            smokingPolicy: response.data.smoking_policy as RidePreferences['smokingPolicy'],
+            petFriendly: response.data.pet_friendly,
+            foodAndDrinks: response.data.food_and_drinks,
+            alongsideOtherPassengers: response.data.alongside_other_passengers,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to load ride preferences:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    load();
+  }, [userId]);
+
+  const handleSavePreferences = async () => {
+    if (!userId) return;
+    setIsSaving(true);
+    try {
+      const response = await updateRidePreferences(userId, {
+        music_preference: preferences.musicPreference,
+        temperature_preference: preferences.temperaturePreference,
+        conversation_level: preferences.conversationLevel,
+        window_preference: preferences.windowPreference,
+        route_preference: preferences.routePreference,
+        smoking_policy: preferences.smokingPolicy,
+        pet_friendly: preferences.petFriendly,
+        food_and_drinks: preferences.foodAndDrinks,
+        alongside_other_passengers: preferences.alongsideOtherPassengers,
+      });
+      if (response.error) throw response.error;
+      setSavedMessage(true);
+      setTimeout(() => setSavedMessage(false), 2000);
+    } catch (err: any) {
+      Alert.alert(t('errors.genericTitle'), err?.message || t('errors.saveFailed'));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleResetToDefault = () => {
     Alert.alert(
-      'Reset Preferences',
-      'Are you sure you want to reset to default preferences?',
+      t('resetAlert.title'),
+      t('resetAlert.message'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('resetAlert.cancel'), style: 'cancel' },
         {
-          text: 'Reset',
+          text: t('resetAlert.reset'),
           onPress: () => {
             setPreferences(defaultPreferences);
-            Alert.alert('Reset Complete', 'Preferences have been reset to defaults.');
+            Alert.alert(t('resetCompleteAlert.title'), t('resetCompleteAlert.message'));
           },
         },
       ]
@@ -169,6 +222,16 @@ export function RidePreferencesScreen({ navigation, route }: any) {
     </TouchableOpacity>
   );
 
+  if (isLoading) {
+    return (
+      <ScreenContainer edges={['top', 'bottom']}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={theme.colors.lime} />
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer edges={['top', 'bottom']}>
       <ScrollView
@@ -179,10 +242,10 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Text style={[styles.backButtonText, { color: theme.colors.lime }]}>← Back</Text>
+            <Text style={[styles.backButtonText, { color: theme.colors.lime }]}>{t('back')}</Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Ride Preferences
+            {t('title')}
           </Text>
           <View style={styles.spacer} />
         </View>
@@ -199,34 +262,34 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         >
           <Text style={styles.infoIcon}>💡</Text>
           <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-            Personalize your ride experience. Drivers will see your preferences and match their style.
+            {t('infoBanner')}
           </Text>
         </View>
 
         {/* Music Preference */}
         <PreferenceSection
           icon="🎵"
-          title="Music Preference"
-          description="Control the vibe of your ride"
+          title={t('music.title')}
+          description={t('music.desc')}
         >
           <View style={styles.optionsGrid}>
             <OptionButton
-              label="Off"
+              label={t('music.off')}
               isSelected={preferences.musicPreference === 'off'}
               onPress={() => setPreferences({ ...preferences, musicPreference: 'off' })}
             />
             <OptionButton
-              label="Soft"
+              label={t('music.soft')}
               isSelected={preferences.musicPreference === 'soft'}
               onPress={() => setPreferences({ ...preferences, musicPreference: 'soft' })}
             />
             <OptionButton
-              label="Normal"
+              label={t('music.normal')}
               isSelected={preferences.musicPreference === 'normal'}
               onPress={() => setPreferences({ ...preferences, musicPreference: 'normal' })}
             />
             <OptionButton
-              label="Loud"
+              label={t('music.loud')}
               isSelected={preferences.musicPreference === 'loud'}
               onPress={() => setPreferences({ ...preferences, musicPreference: 'loud' })}
             />
@@ -236,26 +299,26 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Temperature Preference */}
         <PreferenceSection
           icon="🌡️"
-          title="Temperature"
-          description="Set your comfort level"
+          title={t('temperature.title')}
+          description={t('temperature.desc')}
         >
           <View style={styles.optionsRow}>
             <OptionButton
-              label="❄️ Cold"
+              label={t('temperature.cold')}
               isSelected={preferences.temperaturePreference === 'cold'}
               onPress={() =>
                 setPreferences({ ...preferences, temperaturePreference: 'cold' })
               }
             />
             <OptionButton
-              label="😊 Normal"
+              label={t('temperature.normal')}
               isSelected={preferences.temperaturePreference === 'normal'}
               onPress={() =>
                 setPreferences({ ...preferences, temperaturePreference: 'normal' })
               }
             />
             <OptionButton
-              label="🔥 Warm"
+              label={t('temperature.warm')}
               isSelected={preferences.temperaturePreference === 'warm'}
               onPress={() =>
                 setPreferences({ ...preferences, temperaturePreference: 'warm' })
@@ -267,26 +330,26 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Conversation Level */}
         <PreferenceSection
           icon="💬"
-          title="Conversation Level"
-          description="How chatty do you want your driver?"
+          title={t('conversation.title')}
+          description={t('conversation.desc')}
         >
           <View style={styles.optionsGrid}>
             <OptionButton
-              label="Quiet"
+              label={t('conversation.quiet')}
               isSelected={preferences.conversationLevel === 'quiet'}
               onPress={() =>
                 setPreferences({ ...preferences, conversationLevel: 'quiet' })
               }
             />
             <OptionButton
-              label="Normal"
+              label={t('conversation.normal')}
               isSelected={preferences.conversationLevel === 'normal'}
               onPress={() =>
                 setPreferences({ ...preferences, conversationLevel: 'normal' })
               }
             />
             <OptionButton
-              label="Chatty"
+              label={t('conversation.chatty')}
               isSelected={preferences.conversationLevel === 'chatty'}
               onPress={() =>
                 setPreferences({ ...preferences, conversationLevel: 'chatty' })
@@ -298,26 +361,26 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Window Preference */}
         <PreferenceSection
           icon="🪟"
-          title="Window"
-          description="Fresh air preference"
+          title={t('window.title')}
+          description={t('window.desc')}
         >
           <View style={styles.optionsGrid}>
             <OptionButton
-              label="Closed"
+              label={t('window.closed')}
               isSelected={preferences.windowPreference === 'closed'}
               onPress={() =>
                 setPreferences({ ...preferences, windowPreference: 'closed' })
               }
             />
             <OptionButton
-              label="Slightly Open"
+              label={t('window.slightlyOpen')}
               isSelected={preferences.windowPreference === 'slightly_open'}
               onPress={() =>
                 setPreferences({ ...preferences, windowPreference: 'slightly_open' })
               }
             />
             <OptionButton
-              label="Open"
+              label={t('window.open')}
               isSelected={preferences.windowPreference === 'open'}
               onPress={() =>
                 setPreferences({ ...preferences, windowPreference: 'open' })
@@ -329,17 +392,17 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Route Preference */}
         <PreferenceSection
           icon="🗺️"
-          title="Route Preference"
-          description="How do you like to travel?"
+          title={t('route.title')}
+          description={t('route.desc')}
         >
           <View style={styles.optionsRow}>
             <OptionButton
-              label="⚡ Fastest"
+              label={t('route.fastest')}
               isSelected={preferences.routePreference === 'fastest'}
               onPress={() => setPreferences({ ...preferences, routePreference: 'fastest' })}
             />
             <OptionButton
-              label="🌳 Scenic"
+              label={t('route.scenic')}
               isSelected={preferences.routePreference === 'scenic'}
               onPress={() => setPreferences({ ...preferences, routePreference: 'scenic' })}
             />
@@ -349,26 +412,26 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Smoking Policy */}
         <PreferenceSection
           icon="🚭"
-          title="Smoking Policy"
-          description="Your preference about smoking"
+          title={t('smoking.title')}
+          description={t('smoking.desc')}
         >
           <View style={styles.optionsGrid}>
             <OptionButton
-              label="No Smoking"
+              label={t('smoking.noSmoking')}
               isSelected={preferences.smokingPolicy === 'no_smoking'}
               onPress={() =>
                 setPreferences({ ...preferences, smokingPolicy: 'no_smoking' })
               }
             />
             <OptionButton
-              label="OK Outside"
+              label={t('smoking.okOutside')}
               isSelected={preferences.smokingPolicy === 'ok_if_outside'}
               onPress={() =>
                 setPreferences({ ...preferences, smokingPolicy: 'ok_if_outside' })
               }
             />
             <OptionButton
-              label="OK Anytime"
+              label={t('smoking.okAnytime')}
               isSelected={preferences.smokingPolicy === 'ok_anytime'}
               onPress={() =>
                 setPreferences({ ...preferences, smokingPolicy: 'ok_anytime' })
@@ -380,15 +443,15 @@ export function RidePreferencesScreen({ navigation, route }: any) {
         {/* Toggle Options */}
         <View style={styles.togglesSection}>
           <ToggleButton
-            label="Pet Friendly"
-            description="I have or am comfortable with pets"
+            label={t('toggles.petFriendly.label')}
+            description={t('toggles.petFriendly.desc')}
             value={preferences.petFriendly}
             onToggle={(value) => setPreferences({ ...preferences, petFriendly: value })}
           />
 
           <ToggleButton
-            label="Food & Drinks"
-            description="Drivers can offer snacks or drinks"
+            label={t('toggles.foodAndDrinks.label')}
+            description={t('toggles.foodAndDrinks.desc')}
             value={preferences.foodAndDrinks}
             onToggle={(value) =>
               setPreferences({ ...preferences, foodAndDrinks: value })
@@ -396,8 +459,8 @@ export function RidePreferencesScreen({ navigation, route }: any) {
           />
 
           <ToggleButton
-            label="Share Ride with Others"
-            description="I'm comfortable sharing with other passengers"
+            label={t('toggles.shareRide.label')}
+            description={t('toggles.shareRide.desc')}
             value={preferences.alongsideOtherPassengers}
             onToggle={(value) =>
               setPreferences({ ...preferences, alongsideOtherPassengers: value })
@@ -417,7 +480,7 @@ export function RidePreferencesScreen({ navigation, route }: any) {
             onPress={handleResetToDefault}
           >
             <Text style={[styles.buttonText, { color: theme.colors.textSecondary }]}>
-              Reset to Default
+              {t('resetToDefault')}
             </Text>
           </TouchableOpacity>
 
@@ -426,13 +489,19 @@ export function RidePreferencesScreen({ navigation, route }: any) {
               styles.button,
               {
                 backgroundColor: theme.colors.lime,
+                opacity: isSaving ? 0.6 : 1,
               },
             ]}
             onPress={handleSavePreferences}
+            disabled={isSaving}
           >
-            <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>
-              💾 Save Preferences
-            </Text>
+            {isSaving ? (
+              <ActivityIndicator size="small" color="#1F1F1F" />
+            ) : (
+              <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>
+                {t('savePreferences')}
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
 
@@ -447,7 +516,7 @@ export function RidePreferencesScreen({ navigation, route }: any) {
             ]}
           >
             <Text style={[styles.successText, { color: theme.colors.lime }]}>
-              ✓ Preferences saved successfully!
+              {t('savedSuccess')}
             </Text>
           </View>
         )}
@@ -461,6 +530,11 @@ export function RidePreferencesScreen({ navigation, route }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',

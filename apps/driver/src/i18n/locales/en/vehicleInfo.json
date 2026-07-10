@@ -1,0 +1,24 @@
+{
+  "title": "Vehicle Information",
+  "subtitle": "Tell us about your vehicle",
+  "vehicleType": "Vehicle Type",
+  "licensePlate": "License Plate",
+  "licensePlatePlaceholder": "ABC 1234",
+  "yearsDriving": "Years Driving",
+  "vehiclePhoto": "Vehicle Photo",
+  "addVehiclePhoto": "📷 Add vehicle photo",
+  "continueToDocuments": "Continue to Documents",
+  "errors": {
+    "missingFields": "Please fill in all required fields",
+    "missingPhoto": "Please select a vehicle photo",
+    "notAuthenticated": "User not authenticated",
+    "profileCreateFailed": "Failed to create driver profile",
+    "submitFallback": "Failed to create profile. Please try again."
+  },
+  "alerts": {
+    "permissionTitle": "Permission Needed",
+    "permissionMessage": "We need access to your photos to upload your vehicle image.",
+    "errorTitle": "Error",
+    "pickImageFallback": "Failed to pick image"
+  }
+}

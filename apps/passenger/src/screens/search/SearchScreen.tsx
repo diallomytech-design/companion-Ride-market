@@ -5,15 +5,17 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { MonthlyCalendar } from '@/components/MonthlyCalendar';
+import { CityAutocompleteInput } from '@/components/CityAutocompleteInput';
 
 export function SearchScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('search');
   const [fromCity, setFromCity] = useState('');
   const [toCity, setToCity] = useState('');
   const [selectedDate, setSelectedDate] = useState('3 Thu Jul');
@@ -34,15 +36,15 @@ export function SearchScreen({ navigation }: any) {
 
   const handleSearch = () => {
     if (!fromCity.trim()) {
-      Alert.alert('Missing Info', 'Please enter your departure city');
+      Alert.alert(t('alerts.missingInfoTitle'), t('alerts.missingDeparture'));
       return;
     }
     if (!toCity.trim()) {
-      Alert.alert('Missing Info', 'Please enter your destination city');
+      Alert.alert(t('alerts.missingInfoTitle'), t('alerts.missingDestination'));
       return;
     }
     if (fromCity.trim().toLowerCase() === toCity.trim().toLowerCase()) {
-      Alert.alert('Same Location', 'Departure and arrival cities must be different');
+      Alert.alert(t('alerts.sameLocationTitle'), t('alerts.sameLocationMessage'));
       return;
     }
 
@@ -75,24 +77,22 @@ export function SearchScreen({ navigation }: any) {
         {/* Header */}
         <View style={styles.header}>
           <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-            Find a Ride
+            {t('title')}
           </Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            Enter your trip details
+            {t('subtitle')}
           </Text>
         </View>
 
         {/* Search Card */}
         <View style={[styles.searchCard, { backgroundColor: theme.colors.surface }]}>
           {/* From Input */}
-          <View style={styles.inputRow}>
-            <Text style={{ color: theme.colors.lime, fontSize: 18 }}>📍</Text>
-            <TextInput
-              style={[styles.searchInput, { color: theme.colors.textPrimary }]}
-              placeholder="Leaving from..."
-              placeholderTextColor={theme.colors.textHint}
+          <View style={{ marginBottom: 12 }}>
+            <CityAutocompleteInput
               value={fromCity}
               onChangeText={setFromCity}
+              placeholder={t('leavingFromPlaceholder')}
+              iconColor={theme.colors.lime}
             />
           </View>
 
@@ -109,14 +109,12 @@ export function SearchScreen({ navigation }: any) {
           </View>
 
           {/* To Input */}
-          <View style={styles.inputRow}>
-            <Text style={{ color: '#FF6B6B', fontSize: 18 }}>📍</Text>
-            <TextInput
-              style={[styles.searchInput, { color: theme.colors.textPrimary }]}
-              placeholder="Going to..."
-              placeholderTextColor={theme.colors.textHint}
+          <View style={{ marginBottom: 12 }}>
+            <CityAutocompleteInput
               value={toCity}
               onChangeText={setToCity}
+              placeholder={t('goingToPlaceholder')}
+              iconColor="#FF6B6B"
             />
           </View>
 
@@ -129,7 +127,7 @@ export function SearchScreen({ navigation }: any) {
             onPress={() => setShowCalendar(true)}
           >
             <Text style={{ color: theme.colors.textSecondary, fontSize: 16 }}>📅</Text>
-            <Text style={[styles.dateLabel, { color: theme.colors.textSecondary }]}>Date</Text>
+            <Text style={[styles.dateLabel, { color: theme.colors.textSecondary }]}>{t('date')}</Text>
             <Text style={[styles.dateValue, { color: theme.colors.textPrimary }]}>
               {selectedDate}
             </Text>
@@ -142,7 +140,7 @@ export function SearchScreen({ navigation }: any) {
             activeOpacity={0.85}
           >
             <Text style={[styles.searchButtonText, { color: '#1F1F1F' }]}>
-              🔍 Search Rides
+              {t('searchButton')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -151,7 +149,7 @@ export function SearchScreen({ navigation }: any) {
         {recentSearches.length > 0 && (
           <View style={styles.recentSearchesSection}>
             <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-              Recent Searches
+              {t('recentSearches')}
             </Text>
 
             {recentSearches.map((search, index) => (
@@ -180,7 +178,7 @@ export function SearchScreen({ navigation }: any) {
         {/* Popular Routes */}
         <View style={styles.popularRoutesSection}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-            Popular Routes
+            {t('popularRoutes')}
           </Text>
 
           <TouchableOpacity
@@ -196,7 +194,7 @@ export function SearchScreen({ navigation }: any) {
                 New York → Philadelphia
               </Text>
               <Text style={[styles.routeInfo, { color: theme.colors.textSecondary }]}>
-                ~2h • from $35
+                {t('routeInfo', { hours: 2, price: 35 })}
               </Text>
             </View>
           </TouchableOpacity>
@@ -214,7 +212,7 @@ export function SearchScreen({ navigation }: any) {
                 Washington DC → Baltimore
               </Text>
               <Text style={[styles.routeInfo, { color: theme.colors.textSecondary }]}>
-                ~1h • from $22
+                {t('routeInfo', { hours: 1, price: 22 })}
               </Text>
             </View>
           </TouchableOpacity>
@@ -232,7 +230,7 @@ export function SearchScreen({ navigation }: any) {
                 Boston → New York
               </Text>
               <Text style={[styles.routeInfo, { color: theme.colors.textSecondary }]}>
-                ~4h • from $45
+                {t('routeInfo', { hours: 4, price: 45 })}
               </Text>
             </View>
           </TouchableOpacity>
@@ -254,7 +252,7 @@ export function SearchScreen({ navigation }: any) {
               onPress={() => setShowCalendar(false)}
               style={[styles.modalCloseButton, { backgroundColor: theme.colors.lime }]}
             >
-              <Text style={[styles.modalCloseButtonText, { color: '#1F1F1F' }]}>Close</Text>
+              <Text style={[styles.modalCloseButtonText, { color: '#1F1F1F' }]}>{t('close')}</Text>
             </TouchableOpacity>
           </View>
         </View>

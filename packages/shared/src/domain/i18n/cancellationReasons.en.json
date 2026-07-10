@@ -1,0 +1,20 @@
+{
+  "cancellationReasons": {
+    "other": "Other",
+    "passenger": {
+      "changeOfPlans": "Change of plans",
+      "betterPrice": "Found a better price or alternative",
+      "departureTime": "Departure time no longer works for me",
+      "driverUnresponsive": "Driver was unresponsive",
+      "bookedByMistake": "Booked by mistake",
+      "safetyConcern": "Safety or comfort concern"
+    },
+    "driver": {
+      "vehicleIssue": "Vehicle issue (breakdown or maintenance)",
+      "personalEmergency": "Personal emergency",
+      "passengerUnresponsive": "Passenger was unresponsive",
+      "routeConflict": "Route or schedule conflict",
+      "safetyConcern": "Safety or comfort concern"
+    }
+  }
+}

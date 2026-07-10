@@ -1,92 +1,120 @@
-import React from 'react';
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { createServiceRoleSupabase } from '@/lib/supabase/server';
-import { requireAdmin } from '@/lib/supabase/admin-guard';
+import { Plus, Trash2 } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
-async function getAdmins() {
-  await requireAdmin();
-  const supabase = createServiceRoleSupabase();
-
-  const { data, error } = await supabase
-    .from('admins')
-    .select('user_id, role, created_at, users(email)')
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-  return data || [];
+interface Admin {
+  user_id: string;
+  role: string;
+  created_at: string;
+  users?: { email: string; first_name: string; last_name: string };
 }
 
-export default async function AdminManagementPage() {
-  const admins = await getAdmins();
+export default function AdminManagementPage() {
+  const [admins, setAdmins] = useState<Admin[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const loadAdmins = () => {
+    setLoading(true);
+    fetch('/api/admin/list')
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) return setError(data.error || 'Failed to fetch admins');
+        setAdmins(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setError('Failed to fetch admins'))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadAdmins();
+  }, []);
+
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+  const handleRemove = async (userId: string) => {
+    if (!confirm('Remove admin access for this user?')) return;
+    setBusyId(userId);
+    try {
+      const res = await fetch(`/api/admin/list?userId=${userId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok) {
+        setAdmins((prev) => prev.filter((a) => a.user_id !== userId));
+      } else {
+        alert(data.error || 'Failed to remove admin');
+      }
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Admin Management</h1>
-              <p className="text-gray-600 mt-1">Create and manage admin accounts</p>
-            </div>
-            <Link href="/">
-              <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
-                ← Back to Dashboard
-              </button>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Create Admin Card */}
-        <div className="bg-white rounded-lg shadow p-6 mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Create New Admin</h2>
+    <main>
+      <PageHeader
+        title="Admins"
+        subtitle={`${admins.length} admin accounts`}
+        action={
           <Link href="/admin/create-admin">
-            <button className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
-              + Create Admin Account
-            </button>
+            <Button className="gap-1.5">
+              <Plus className="h-4 w-4" />
+              Invite Admin
+            </Button>
           </Link>
-        </div>
+        }
+      />
 
-        {/* Admins List */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="px-6 py-4 bg-gray-50 border-b">
-            <h2 className="text-lg font-semibold text-gray-900">Active Admins ({admins.length})</h2>
-          </div>
+      {error && <p className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
 
-          {admins.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">
-              No admins found
-            </div>
-          ) : (
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Role</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Created</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {admins.map((admin: any) => (
-                  <tr key={admin.user_id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-gray-900 font-medium">{admin.users?.email || 'N/A'}</td>
-                    <td className="px-6 py-4">
-                      <span className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
-                        {admin.role}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-gray-600 text-sm">
-                      {new Date(admin.created_at).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+      <div className="rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Admin</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Invited</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">Loading...</TableCell></TableRow>
+            ) : admins.length === 0 ? (
+              <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No admins found</TableCell></TableRow>
+            ) : (
+              admins.map((admin) => (
+                <TableRow key={admin.user_id}>
+                  <TableCell>
+                    <div className="font-medium text-foreground">
+                      {admin.users?.first_name || admin.users?.last_name
+                        ? `${admin.users.first_name || ''} ${admin.users.last_name || ''}`.trim()
+                        : 'Unnamed admin'}
+                    </div>
+                    <div className="text-xs text-muted-foreground">{admin.users?.email || 'N/A'}</div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={admin.role === 'superadmin' ? 'default' : 'secondary'} className="capitalize">
+                      {admin.role}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{formatDate(admin.created_at)}</TableCell>
+                  <TableCell>
+                    <Button variant="ghost" size="icon" disabled={busyId === admin.user_id} onClick={() => handleRemove(admin.user_id)}>
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
     </main>
   );

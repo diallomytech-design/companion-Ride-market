@@ -1,0 +1,28 @@
+{
+  "title": "Téléverser les documents",
+  "subtitle": "Nous devons vérifier votre identité et votre véhicule avant que vous puissiez commencer à conduire",
+  "descriptions": {
+    "license": "Photo nette du recto de votre permis de conduire",
+    "insurance": "Certificat ou police d'assurance valide",
+    "vehicle_registration": "Document d'immatriculation de votre véhicule",
+    "selfie": "Photo de vous tenant votre permis"
+  },
+  "changePhoto": "Changer la photo",
+  "uploadPhoto": "Téléverser la photo",
+  "submitForReview": "Soumettre pour examen",
+  "errors": {
+    "missingDocument": "Veuillez téléverser : {{label}}",
+    "missingDriverId": "Identifiant chauffeur introuvable",
+    "missingSpecificDocument": "{{label}} manquant",
+    "uploadFailedWithReason": "Échec du téléversement de {{label}} : {{reason}}",
+    "uploadNoData": "Le téléversement de {{label}} n'a renvoyé aucune donnée",
+    "uploadIncomplete": "Le téléversement des documents ne s'est pas terminé correctement",
+    "submitFallback": "Échec du téléversement des documents. Veuillez réessayer."
+  },
+  "alerts": {
+    "permissionTitle": "Autorisation requise",
+    "permissionMessage": "Nous avons besoin d'accéder à vos photos pour téléverser des documents.",
+    "errorTitle": "Erreur",
+    "pickImageFallback": "Échec de la sélection de l'image"
+  }
+}

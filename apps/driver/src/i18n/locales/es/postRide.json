@@ -1,0 +1,41 @@
+{
+  "title": "Publicar un viaje",
+  "subtitle": "Comparta su viaje y gane dinero",
+  "sectionWhere": "Dónde",
+  "sectionWhen": "Cuándo",
+  "sectionPriceSeats": "Precio y asientos",
+  "sectionVehicle": "Su vehículo",
+  "sectionComfort": "Nivel de confort",
+  "sectionAmenities": "Comodidades",
+  "postButton": "Publicar viaje",
+  "errorMissingRoute": "Ingrese su origen y destino",
+  "errorSameRoute": "El origen y el destino deben ser diferentes",
+  "errorInvalidPrice": "Ingrese un precio por asiento válido",
+  "errorMissingDriverId": "No se encontró el ID del conductor",
+  "errorFallback": "Error al publicar el viaje. Inténtelo de nuevo.",
+  "successTitle": "Éxito",
+  "successMessage": "¡Viaje publicado! Los pasajeros ya pueden verlo y reservarlo.",
+  "route": {
+    "leavingFrom": "Saliendo de...",
+    "goingTo": "Con destino a..."
+  },
+  "dateTime": {
+    "departure": "Salida",
+    "estimatedArrival": "Llegada estimada",
+    "close": "Cerrar",
+    "done": "Listo"
+  },
+  "pricing": {
+    "perSeatSuffix": "/asiento"
+  },
+  "vehicle": {
+    "loading": "Cargando vehículo...",
+    "noVehicle": "Ningún vehículo registrado",
+    "plate": "Placa {{plate}}"
+  },
+  "comfortLevel": {
+    "economy": "Económico",
+    "comfort": "Confort",
+    "premium": "Premium"
+  }
+}

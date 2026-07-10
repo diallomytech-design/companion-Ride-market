@@ -1,0 +1,47 @@
+{
+  "back": "← Retour",
+  "title": "Lieux enregistrés",
+  "infoText": "Enregistrez vos lieux fréquents pour réserver plus rapidement",
+  "emptyText": "Aucun lieu enregistré",
+  "emptySubtext": "Ajoutez votre domicile, votre travail ou vos lieux favoris",
+  "addNewPlace": "Ajouter un lieu",
+  "labels": {
+    "home": "Domicile",
+    "work": "Travail",
+    "momsHouse": "Maison de maman"
+  },
+  "addPlaceAlert": {
+    "title": "Ajouter un lieu",
+    "message": "Ajoutez un lieu enregistré",
+    "home": "Domicile",
+    "work": "Travail",
+    "favorite": "Favori",
+    "cancel": "Annuler"
+  },
+  "homeAddressPrompt": {
+    "title": "Adresse du domicile",
+    "message": "Saisissez l'adresse de votre domicile"
+  },
+  "workAddressPrompt": {
+    "title": "Adresse du travail",
+    "message": "Saisissez l'adresse de votre lieu de travail"
+  },
+  "favoriteNamePrompt": {
+    "title": "Nom du lieu favori",
+    "message": "Saisissez un nom pour ce lieu"
+  },
+  "addressPrompt": {
+    "title": "Adresse",
+    "message": "Saisissez l'adresse"
+  },
+  "deleteAlert": {
+    "title": "Supprimer le lieu",
+    "message": "Êtes-vous sûr(e) ?",
+    "cancel": "Annuler",
+    "delete": "Supprimer"
+  },
+  "editAddressPrompt": {
+    "title": "Modifier l'adresse",
+    "message": "Mettez à jour l'adresse"
+  }
+}

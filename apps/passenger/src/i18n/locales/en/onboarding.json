@@ -1,0 +1,67 @@
+{
+  "welcome": {
+    "subtitle": "Your trusted rideshare platform for sustainable, affordable travel",
+    "features": {
+      "verifiedDrivers": { "title": "Verified Drivers", "desc": "Every driver is verified & screened" },
+      "bestPrices": { "title": "Best Prices", "desc": "Save up to 75% vs regular taxi" },
+      "safeReliable": { "title": "Safe & Reliable", "desc": "Real ratings & driver reviews" },
+      "ecoFriendly": { "title": "Eco-Friendly", "desc": "Reduce your carbon footprint" }
+    }
+  },
+  "profile": {
+    "title": "Complete Your Profile",
+    "subtitle": "Help us personalize your experience",
+    "addPhoto": "Add Photo",
+    "firstName": "First Name",
+    "firstNamePlaceholder": "Enter first name",
+    "lastName": "Last Name",
+    "lastNamePlaceholder": "Enter last name",
+    "phone": "Phone Number",
+    "phonePlaceholder": "(555) 123-4567"
+  },
+  "identity": {
+    "title": "Verify Your Identity",
+    "subtitle": "Upload a clear photo of your ID for verification",
+    "idFront": "📄 ID Front",
+    "idBack": "📄 ID Back",
+    "tapToUpload": "Tap to upload",
+    "infoText": "Your ID is encrypted and secured. We never share it with third parties."
+  },
+  "verification": {
+    "title": "Verifying Your Identity",
+    "subtitle": "This usually takes 2-3 minutes",
+    "checklist": {
+      "photoUploaded": "Photo uploaded",
+      "idVerified": "ID verified",
+      "backgroundCheck": "Background check"
+    },
+    "infoText": "Your verification is almost complete. We'll notify you when ready!"
+  },
+  "ready": {
+    "title": "You're All Set!",
+    "subtitle": "Your profile is complete and verified",
+    "features": {
+      "bookRides": "🚗 Book rides instantly",
+      "bestDeals": "💰 Access best deals",
+      "rateDrivers": "⭐ Rate drivers & trips",
+      "messageDrivers": "💬 Message drivers"
+    },
+    "promoTitle": "First Ride Free",
+    "promoText": "Use code: WELCOME25 for $25 credit",
+    "startRiding": "Start Riding"
+  },
+  "skipForNow": "Skip for now",
+  "next": "Next",
+  "alerts": {
+    "permissionNeeded": { "title": "Permission needed", "message": "Camera roll access is required" },
+    "completeProfile": { "title": "Complete Profile", "message": "Please fill in all fields" },
+    "verifyIdentity": { "title": "Verify Identity", "message": "Please upload both ID images" },
+    "error": { "title": "Error", "message": "Failed to complete onboarding" },
+    "skipOnboarding": {
+      "title": "Skip Onboarding?",
+      "message": "You can complete this later in Settings",
+      "cancel": "Cancel",
+      "skip": "Skip"
+    }
+  }
+}

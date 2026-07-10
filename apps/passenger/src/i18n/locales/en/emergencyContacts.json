@@ -1,0 +1,32 @@
+{
+  "back": "← Back",
+  "title": "Emergency Contacts",
+  "emptyText": "No emergency contacts yet",
+  "addEmergencyContact": "+ Add Emergency Contact",
+  "demoRelation": "Brother",
+  "form": {
+    "title": "Add Emergency Contact",
+    "name": "Name",
+    "namePlaceholder": "Full name",
+    "relation": "Relation",
+    "relationPlaceholder": "e.g., Brother, Sister, Parent",
+    "phone": "Phone Number",
+    "cancel": "Cancel",
+    "addContact": "Add Contact"
+  },
+  "errors": {
+    "genericTitle": "Error",
+    "missingFieldsMessage": "Please fill in all fields",
+    "addFailedMessage": "Failed to add contact"
+  },
+  "successAlert": {
+    "title": "Success",
+    "message": "Emergency contact added"
+  },
+  "deleteAlert": {
+    "title": "Delete Contact",
+    "message": "Are you sure you want to remove this emergency contact?",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  }
+}

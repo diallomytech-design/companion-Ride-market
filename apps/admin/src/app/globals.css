@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 230 32% 97%;
+    --foreground: 230 25% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 230 25% 11%;
+
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 230 24% 95%;
+    --secondary-foreground: 230 25% 11%;
+
+    --muted: 230 24% 95%;
+    --muted-foreground: 230 10% 44%;
+
+    --accent: 243 60% 96%;
+    --accent-foreground: 243 75% 59%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 230 20% 90%;
+    --input: 230 20% 90%;
+    --ring: 243 75% 59%;
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 230 10% 44%;
+    --sidebar-accent: 243 60% 96%;
+    --sidebar-accent-foreground: 243 75% 59%;
+    --sidebar-border: 230 20% 90%;
+
+    --radius: 0.875rem;
+  }
+
+  .dark {
+    --background: 230 25% 9%;
+    --foreground: 230 15% 92%;
+
+    --card: 230 24% 13%;
+    --card-foreground: 230 15% 92%;
+
+    --primary: 243 75% 65%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 230 20% 18%;
+    --secondary-foreground: 230 15% 92%;
+
+    --muted: 230 20% 16%;
+    --muted-foreground: 230 10% 65%;
+
+    --accent: 243 40% 20%;
+    --accent-foreground: 243 75% 75%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 60% 42%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 85% 55%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 230 20% 20%;
+    --input: 230 20% 20%;
+    --ring: 243 75% 65%;
+
+    --sidebar-background: 230 25% 11%;
+    --sidebar-foreground: 230 10% 65%;
+    --sidebar-accent: 243 40% 20%;
+    --sidebar-accent-foreground: 243 75% 75%;
+    --sidebar-border: 230 20% 20%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+}
+
+.gradient-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(263 75% 62%));
+}

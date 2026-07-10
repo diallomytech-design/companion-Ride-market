@@ -1,140 +1,220 @@
-import React from 'react';
-import Link from 'next/link';
-import { createServiceRoleSupabase } from '@/lib/supabase/server';
-import { requireAdmin } from '@/lib/supabase/admin-guard';
+'use client';
 
-async function getDashboardStats() {
-  await requireAdmin();
-  const supabase = createServiceRoleSupabase();
+import { useCallback, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useAutoRefresh } from '@/hooks/useAutoRefresh';
+import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  Users,
+  Car,
+  UserRound,
+  Route,
+  CheckCircle2,
+  DollarSign,
+  AlertCircle,
+  Headphones,
+  XCircle,
+  CalendarCheck,
+  RefreshCw,
+} from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { StatCard } from '@/components/StatCard';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
-  const [driversRes, passengersRes, ridesRes, tripsRes] = await Promise.all([
-    supabase.from('drivers').select('id', { count: 'exact', head: true }),
-    supabase.from('users').select('id', { count: 'exact', head: true }).neq('role', 'admin'),
-    supabase.from('rides').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('trips').select('id', { count: 'exact', head: true }).eq('status', 'completed'),
-  ]);
+// Leaflet touches window/document at import time, so this must never be
+// server-rendered.
+const RideRequestHeatmap = dynamic(() => import('@/components/RideRequestHeatmap'), { ssr: false });
 
-  return {
-    totalDrivers: driversRes.count || 0,
-    totalPassengers: passengersRes.count || 0,
-    activeRides: ridesRes.count || 0,
-    completedTrips: tripsRes.count || 0,
-  };
+interface Trend {
+  sparkline: number[];
+  delta: number;
 }
 
-export default async function DashboardPage() {
-  const stats = await getDashboardStats();
+interface Stats {
+  totalUsers: number;
+  totalUsersTrend: Trend;
+  totalDrivers: number;
+  totalDriversTrend: Trend;
+  totalPassengers: number;
+  totalPassengersTrend: Trend;
+  activeTrips: number;
+  completedTrips: number;
+  completedTripsTrend: Trend;
+  totalRevenue: number;
+  totalRevenueTrend: Trend;
+  pendingVerifications: number;
+  openTickets: number;
+  openTicketsTrend: Trend;
+  cancelledToday: number;
+  todaysBookings: number;
+  revenueByDay: { day: string; value: number }[];
+  tripsByDay: { day: string; value: number }[];
+}
 
-  const StatCard = ({ label, value, icon }: { label: string; value: number; icon: string }) => (
-    <div className="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-gray-500 text-sm font-medium">{label}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
-        </div>
-        <div className="text-4xl">{icon}</div>
-      </div>
-    </div>
-  );
+export default function DashboardPage() {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const NavCard = ({
-    title,
-    description,
-    href,
-    icon,
-    badge,
-  }: {
-    title: string;
-    description: string;
-    href: string;
-    icon: string;
-    badge?: string;
-  }) => (
-    <Link href={href}>
-      <div className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition cursor-pointer border border-gray-200 hover:border-blue-500">
-        <div className="flex items-start justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="text-3xl">{icon}</span>
-              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-            </div>
-            <p className="text-gray-600 text-sm mt-2">{description}</p>
-          </div>
-          {badge && (
-            <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
-              {badge}
-            </span>
-          )}
-        </div>
-      </div>
-    </Link>
-  );
+  const loadStats = useCallback((isManualRefresh = false) => {
+    if (isManualRefresh) setRefreshing(true);
+    fetch('/api/dashboard/stats', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then(setStats)
+      .catch((err) => console.error('Error fetching stats:', err))
+      .finally(() => {
+        setLoading(false);
+        setRefreshing(false);
+      });
+  }, []);
+
+  // Dashboard stats (daily counts, revenue totals) don't change meaningfully
+  // in 15s — a 60s interval still feels live without re-running the
+  // multi-table aggregate 4x as often as needed.
+  useAutoRefresh(loadStats, 60_000);
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-gray-600 mt-1">Manage drivers, passengers, and marketplace activity</p>
-        </div>
+    <main>
+      <PageHeader
+        title="Dashboard"
+        subtitle="Welcome back. Here's what's happening today."
+        action={
+          <Button variant="outline" className="gap-1.5" disabled={refreshing} onClick={() => loadStats(true)}>
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </Button>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCard
+          icon={Users}
+          label="Total Users"
+          value={loading ? '-' : stats?.totalUsers ?? 0}
+          delta={stats?.totalUsersTrend.delta}
+          sparkline={stats?.totalUsersTrend.sparkline}
+          color="indigo"
+        />
+        <StatCard
+          icon={Car}
+          label="Total Drivers"
+          value={loading ? '-' : stats?.totalDrivers ?? 0}
+          delta={stats?.totalDriversTrend.delta}
+          sparkline={stats?.totalDriversTrend.sparkline}
+          color="teal"
+          href="/drivers"
+        />
+        <StatCard
+          icon={UserRound}
+          label="Total Passengers"
+          value={loading ? '-' : stats?.totalPassengers ?? 0}
+          delta={stats?.totalPassengersTrend.delta}
+          sparkline={stats?.totalPassengersTrend.sparkline}
+          color="purple"
+          href="/passengers"
+        />
+        <StatCard
+          icon={Route}
+          label="Active Trips"
+          value={loading ? '-' : stats?.activeTrips ?? 0}
+          color="amber"
+          href="/trips?status=in_progress"
+        />
+        <StatCard
+          icon={CheckCircle2}
+          label="Completed Trips"
+          value={loading ? '-' : stats?.completedTrips ?? 0}
+          delta={stats?.completedTripsTrend.delta}
+          sparkline={stats?.completedTripsTrend.sparkline}
+          color="green"
+          href="/trips?status=completed"
+        />
+        <StatCard
+          icon={DollarSign}
+          label="Total Revenue"
+          value={loading ? '-' : `$${(stats?.totalRevenue ?? 0).toFixed(2)}`}
+          delta={stats?.totalRevenueTrend.delta}
+          sparkline={stats?.totalRevenueTrend.sparkline}
+          color="blue"
+          href="/payments"
+        />
+        <StatCard
+          icon={AlertCircle}
+          label="Pending Verifications"
+          value={loading ? '-' : stats?.pendingVerifications ?? 0}
+          color="amber"
+          href="/drivers"
+        />
+        <StatCard
+          icon={Headphones}
+          label="Open Tickets"
+          value={loading ? '-' : stats?.openTickets ?? 0}
+          delta={stats?.openTicketsTrend.delta}
+          sparkline={stats?.openTicketsTrend.sparkline}
+          color="rose"
+          href="/support"
+        />
+        <StatCard
+          icon={XCircle}
+          label="Cancelled Today"
+          value={loading ? '-' : stats?.cancelledToday ?? 0}
+          color="red"
+          href="/trips?status=cancelled"
+        />
+        <StatCard
+          icon={CalendarCheck}
+          label="Today's Bookings"
+          value={loading ? '-' : stats?.todaysBookings ?? 0}
+          color="purple"
+          href="/offers"
+        />
       </div>
 
-      {/* Stats */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard label="Total Drivers" value={stats.totalDrivers} icon="🚗" />
-          <StatCard label="Total Passengers" value={stats.totalPassengers} icon="👥" />
-          <StatCard label="Active Rides" value={stats.activeRides} icon="🛣️" />
-          <StatCard label="Completed Trips" value={stats.completedTrips} icon="✅" />
-        </div>
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Revenue Overview</CardTitle>
+          </CardHeader>
+          <CardContent className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={stats?.revenueByDay || []}>
+                <defs>
+                  <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6366f1" stopOpacity={0.3} />
+                    <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis dataKey="day" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                <Area type="monotone" dataKey="value" stroke="#6366f1" strokeWidth={2} fill="url(#revenueFill)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
 
-        {/* Navigation Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <NavCard
-            title="Driver Verification"
-            description="Review and approve driver documents (license, insurance, vehicle registration, selfie)"
-            href="/drivers"
-            icon="📋"
-            badge="Pending"
-          />
-          <NavCard
-            title="Verified Drivers"
-            description="View all verified drivers and manage their status"
-            href="/drivers?verified=true"
-            icon="✓"
-          />
-          <NavCard
-            title="Passengers"
-            description="View and manage passenger accounts, suspend problem users"
-            href="/passengers"
-            icon="👤"
-          />
-          <NavCard
-            title="Rides & Offers"
-            description="Monitor active rides, offers, and bookings on the platform"
-            href="/rides"
-            icon="🚗"
-          />
-          <NavCard
-            title="Trips & History"
-            description="View completed trips, ratings, and transaction history"
-            href="/trips"
-            icon="📊"
-          />
-          <NavCard
-            title="Analytics"
-            description="View revenue, user metrics, and marketplace insights"
-            href="/analytics"
-            icon="📈"
-          />
-          <NavCard
-            title="Admin Management"
-            description="Create and manage admin accounts with different roles"
-            href="/admin"
-            icon="👨‍💼"
-          />
-        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Trips This Week</CardTitle>
+          </CardHeader>
+          <CardContent className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats?.tripsByDay || []}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis dataKey="day" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                <Bar dataKey="value" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-6">
+        <RideRequestHeatmap />
       </div>
     </main>
   );

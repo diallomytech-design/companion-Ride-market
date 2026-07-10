@@ -1,0 +1,81 @@
+{
+  "back": "← Atrás",
+  "title": "Configuración",
+  "sections": {
+    "notifications": "NOTIFICACIONES",
+    "privacySecurity": "PRIVACIDAD Y SEGURIDAD",
+    "ridePreferences": "PREFERENCIAS DE VIAJE",
+    "appPreferences": "PREFERENCIAS DE LA APLICACIÓN",
+    "helpSupport": "AYUDA Y SOPORTE",
+    "about": "ACERCA DE",
+    "account": "CUENTA"
+  },
+  "toggles": {
+    "push": { "label": "🔔 Notificaciones push", "desc": "Reciba alertas y actualizaciones de viajes" },
+    "email": { "label": "📧 Notificaciones por correo electrónico", "desc": "Resúmenes de viajes y recibos" },
+    "sms": { "label": "💬 Notificaciones SMS", "desc": "Actualizaciones críticas por mensaje de texto" },
+    "locationTracking": { "label": "📍 Seguimiento de ubicación", "desc": "Permitir compartir la ubicación en tiempo real" },
+    "biometric": { "label": "🔐 Bloqueo de la app", "desc": "Requerir Face ID, Touch ID o su código de acceso para abrir la app" },
+    "shareData": { "label": "📈 Compartir datos de uso", "desc": "Ayúdenos a mejorar la aplicación" }
+  },
+  "menu": {
+    "changePassword": { "label": "Cambiar contraseña", "desc": "Actualice la contraseña de su cuenta" },
+    "blockedUsers": { "label": "Usuarios bloqueados", "desc": "Administrar contactos bloqueados" },
+    "ridePreferences": { "label": "Preferencias de viaje", "desc": "Música, temperatura, conversación y más" },
+    "language": { "label": "Idioma" },
+    "currency": { "label": "Moneda", "value": "USD ($)" },
+    "helpCenter": { "label": "Centro de ayuda", "desc": "Preguntas frecuentes y solución de problemas" },
+    "contactSupport": { "label": "Contactar soporte", "desc": "Obtenga ayuda de nuestro equipo" },
+    "termsPrivacy": { "label": "Términos y privacidad", "desc": "Documentos legales" },
+    "clearCache": { "label": "Borrar caché", "desc": "Liberar espacio" },
+    "deleteAccount": { "label": "Eliminar cuenta", "deletingLabel": "Eliminando cuenta...", "desc": "Eliminar la cuenta permanentemente" }
+  },
+  "dataUsage": {
+    "label": "📊 Uso de datos",
+    "desc": "Optimizar el rendimiento de la aplicación",
+    "low": "Bajo",
+    "optimized": "Optimizado",
+    "high": "Alto"
+  },
+  "about": {
+    "appVersion": "Versión de la aplicación",
+    "buildNumber": "Número de compilación"
+  },
+  "alerts": {
+    "changePassword": { "title": "Cambiar contraseña", "message": "Función próximamente" },
+    "blockedUsers": { "title": "Usuarios bloqueados", "message": "No hay usuarios bloqueados" },
+    "currency": { "title": "Moneda", "message": "Seleccione su moneda preferida" },
+    "helpCenter": { "title": "Centro de ayuda", "message": "Explore las preguntas frecuentes y los artículos de soporte" },
+    "contactSupport": { "title": "Contactar soporte", "message": "Correo electrónico: support@companion.app" },
+    "legal": { "title": "Legal", "message": "Ver los términos y la política de privacidad" },
+    "noBiometricsTitle": "No disponible",
+    "noBiometricsMessage": "Configure Face ID, Touch ID o un código de acceso en su dispositivo para usar el bloqueo de la app.",
+    "clearCache": {
+      "title": "Borrar caché",
+      "message": "¿Eliminar los datos almacenados en caché?",
+      "cancel": "Cancelar",
+      "clear": "Borrar",
+      "successTitle": "Éxito",
+      "successMessage": "Caché borrado"
+    },
+    "deleteAccount": {
+      "title": "Eliminar cuenta",
+      "message": "Esta acción no se puede deshacer. Los próximos viajes se cancelarán y ya no podrá iniciar sesión. Deberá confirmar su contraseña.",
+      "cancel": "Cancelar",
+      "continue": "Continuar"
+    }
+  },
+  "reauthModal": {
+    "title": "Confirme su contraseña",
+    "subtitle": "Por su seguridad, vuelva a ingresar su contraseña para eliminar permanentemente su cuenta.",
+    "passwordPlaceholder": "Contraseña",
+    "cancel": "Cancelar",
+    "deleteAccount": "Eliminar cuenta",
+    "errors": {
+      "cannotVerify": "No se pudo verificar su cuenta. Cierre sesión, vuelva a iniciarla e inténtelo de nuevo.",
+      "enterPassword": "Ingrese su contraseña para confirmar.",
+      "incorrectPassword": "Contraseña incorrecta.",
+      "deleteFailed": "Error al eliminar la cuenta. Inténtelo de nuevo."
+    }
+  }
+}

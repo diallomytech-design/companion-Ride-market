@@ -1,0 +1,20 @@
+{
+  "errors": {
+    "loadRides": "Error al cargar los viajes",
+    "cancelRide": "Error al cancelar el viaje"
+  },
+  "cancelPreview": "Todos los pasajeros que reservaron este viaje recibirán un reembolso completo y serán notificados, y esto contará en su tasa de cancelación.",
+  "seats": "Asientos",
+  "perSeat": "Por asiento",
+  "total": "Total",
+  "cancelRideButton": "Cancelar viaje",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Reintentar",
+  "emptyTitle": "No hay viajes publicados",
+  "emptySubtitle": "Vaya a la pestaña Publicar para crear un nuevo viaje",
+  "status": {
+    "active": "ACTIVO",
+    "cancelled": "CANCELADO",
+    "completed": "COMPLETADO"
+  }
+}

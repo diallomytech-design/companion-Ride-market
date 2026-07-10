@@ -1,0 +1,8 @@
+{
+  "banner": "🎙️ La loi de Pennsylvanie exige votre consentement avant que l'audio de ce trajet puisse être enregistré pour votre sécurité. Les enregistrements sont chiffrés et ne sont consultés qu'en cas de signalement de sécurité.",
+  "allow": "Autoriser l'enregistrement",
+  "decline": "Ne pas enregistrer",
+  "errors": {
+    "respondFailed": "Échec de l'enregistrement de votre réponse. Veuillez réessayer."
+  }
+}

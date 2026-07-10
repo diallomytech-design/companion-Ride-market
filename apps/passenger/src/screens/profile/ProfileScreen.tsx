@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,116 +9,101 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { getCompletedTripCount, uploadProfilePicture } from '@companion/shared';
 import * as ImagePicker from 'expo-image-picker';
+import { imageToArrayBuffer } from '@/utils/imageToArrayBuffer';
 
 interface MenuItemProps {
   icon: string;
   label: string;
-  value?: string;
   onPress: () => void;
   theme: any;
   isDanger?: boolean;
 }
 
-const MenuItem: React.FC<MenuItemProps> = ({
-  icon,
-  label,
-  value,
-  onPress,
-  theme,
-  isDanger = false,
-}) => (
+const MenuItem: React.FC<MenuItemProps> = ({ icon, label, onPress, theme, isDanger = false }) => (
   <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
     <View
-      style={[
-        styles.menuItem,
-        {
-          backgroundColor: theme.colors.surface,
-          borderBottomColor: theme.colors.border,
-        },
-      ]}
+      style={[styles.menuItem, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}
     >
       <View style={styles.menuItemLeft}>
         <Text style={styles.menuIcon}>{icon}</Text>
         <Text
           style={[
             styles.menuLabel,
-            {
-              color: isDanger ? theme.colors.error : theme.colors.textPrimary,
-              fontWeight: isDanger ? '600' : '500',
-            },
+            { color: isDanger ? theme.colors.error : theme.colors.textPrimary, fontWeight: isDanger ? '600' : '500' },
           ]}
         >
           {label}
         </Text>
       </View>
-      {value && (
-        <Text
-          style={[
-            styles.menuValue,
-            { color: theme.colors.textSecondary },
-          ]}
-        >
-          {value}
-        </Text>
-      )}
-      <Text style={[styles.menuArrow, { color: theme.colors.textSecondary }]}>
-        →
-      </Text>
+      <Text style={[styles.menuArrow, { color: theme.colors.textSecondary }]}>→</Text>
     </View>
   </TouchableOpacity>
 );
 
-const StatCard: React.FC<{
-  icon: string;
-  label: string;
-  value: string;
-  theme: any;
-}> = ({ icon, label, value, theme }) => (
-  <View
-    style={[
-      styles.statCard,
-      {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-      },
-    ]}
-  >
+const StatCard: React.FC<{ icon: string; label: string; value: string; theme: any }> = ({
+  icon,
+  label,
+  value,
+  theme,
+}) => (
+  <View style={[styles.statCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
     <Text style={styles.statIcon}>{icon}</Text>
-    <Text
-      style={[
-        styles.statValue,
-        { color: theme.colors.textPrimary },
-      ]}
-    >
-      {value}
-    </Text>
-    <Text
-      style={[
-        styles.statLabel,
-        { color: theme.colors.textSecondary },
-      ]}
-    >
-      {label}
-    </Text>
+    <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>{value}</Text>
+    <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{label}</Text>
   </View>
 );
 
 export function ProfileScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('profile');
   const session = useSessionStore();
+
+  const [tripCount, setTripCount] = useState(0);
+  const memberSinceYear = session.createdAt ? new Date(session.createdAt).getFullYear() : null;
+  const [isLoading, setIsLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    const load = async () => {
+      if (!session.userId) return;
+      try {
+        const response = await getCompletedTripCount(session.userId);
+        setTripCount(response.count);
+      } catch (err) {
+        console.error('Failed to load profile stats:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    load();
+  }, [session.userId]);
+
+  const uploadAndSetAvatar = async (uri: string) => {
+    if (!session.userId) return;
+    setUploading(true);
+    try {
+      const arrayBuffer = await imageToArrayBuffer(uri);
+      const { avatarUrl, error } = await uploadProfilePicture(session.userId, arrayBuffer);
+      if (error) {
+        Alert.alert(t('errors.genericTitle'), t('errors.uploadFailed'));
+        return;
+      }
+      session.setSession({ avatarUri: avatarUrl });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleEditPhoto = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert(
-        'Permission Required',
-        'Camera access is needed to change your profile picture'
-      );
+      Alert.alert(t('permission.title'), t('permission.message'));
       return;
     }
 
@@ -128,54 +113,45 @@ export function ProfileScreen({ navigation }: any) {
       quality: 0.8,
     };
 
-    Alert.alert('Profile Picture', 'Choose an option', [
+    Alert.alert(t('photoAlert.title'), t('photoAlert.message'), [
       {
-        text: 'Take Photo',
+        text: t('photoAlert.takePhoto'),
         onPress: async () => {
           try {
             const result = await ImagePicker.launchCameraAsync(options);
             if (!result.canceled && result.assets[0]) {
-              setUploading(true);
-              await session.setAvatar(result.assets[0].uri);
-              setUploading(false);
-              Alert.alert('Success', 'Profile picture updated');
+              await uploadAndSetAvatar(result.assets[0].uri);
             }
           } catch (error) {
-            Alert.alert('Error', 'Failed to capture photo');
-            setUploading(false);
+            Alert.alert(t('errors.genericTitle'), t('errors.captureFailed'));
           }
         },
       },
       {
-        text: 'Choose from Library',
+        text: t('photoAlert.chooseFromLibrary'),
         onPress: async () => {
           try {
             const result = await ImagePicker.launchImageLibraryAsync(options);
             if (!result.canceled && result.assets[0]) {
-              setUploading(true);
-              await session.setAvatar(result.assets[0].uri);
-              setUploading(false);
-              Alert.alert('Success', 'Profile picture updated');
+              await uploadAndSetAvatar(result.assets[0].uri);
             }
           } catch (error) {
-            Alert.alert('Error', 'Failed to select photo');
-            setUploading(false);
+            Alert.alert(t('errors.genericTitle'), t('errors.selectFailed'));
           }
         },
       },
-      { text: 'Cancel', style: 'cancel' },
+      { text: t('photoAlert.cancel'), style: 'cancel' },
     ]);
   };
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('signOutAlert.title'), t('signOutAlert.message'), [
+      { text: t('signOutAlert.cancel'), style: 'cancel' },
       {
-        text: 'Sign Out',
+        text: t('signOutAlert.confirm'),
         style: 'destructive',
         onPress: async () => {
           await session.signOut();
-          // RootNavigator automatically swaps Auth/Main based on isAuthenticated()
         },
       },
     ]);
@@ -189,320 +165,85 @@ export function ProfileScreen({ navigation }: any) {
 
   return (
     <ScreenContainer edges={['top']}>
-      <ScrollView
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View
-          style={[
-            styles.header,
-            { backgroundColor: theme.colors.surface },
-          ]}
-        >
+        <View style={[styles.header, { backgroundColor: theme.colors.surface }]}>
           <View style={styles.profileSection}>
-            {/* Profile Picture */}
-            <TouchableOpacity
-              onPress={handleEditPhoto}
-              disabled={uploading}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity onPress={handleEditPhoto} disabled={uploading} activeOpacity={0.7}>
               <View
-                style={[
-                  styles.avatarContainer,
-                  {
-                    backgroundColor: uploading
-                      ? theme.colors.border
-                      : theme.colors.lime,
-                  },
-                ]}
+                style={[styles.avatarContainer, { backgroundColor: uploading ? theme.colors.border : theme.colors.lime }]}
               >
                 {session.avatarUri ? (
-                  <Image
-                    source={{ uri: session.avatarUri }}
-                    style={styles.avatar}
-                  />
+                  <Image source={{ uri: session.avatarUri }} style={styles.avatar} />
                 ) : (
-                  <Text
-                    style={[
-                      styles.avatarInitials,
-                      { color: '#1F1F1F' },
-                    ]}
-                  >
-                    {getInitials()}
-                  </Text>
+                  <Text style={[styles.avatarInitials, { color: '#1F1F1F' }]}>{getInitials()}</Text>
                 )}
 
                 {uploading && (
                   <View style={styles.loadingOverlay}>
-                    <ActivityIndicator
-                      size="small"
-                      color="#1F1F1F"
-                    />
+                    <ActivityIndicator size="small" color="#1F1F1F" />
                   </View>
                 )}
 
                 {!uploading && (
-                  <View
-                    style={[
-                      styles.editBadge,
-                      { backgroundColor: theme.colors.lime },
-                    ]}
-                  >
+                  <View style={[styles.editBadge, { backgroundColor: theme.colors.lime }]}>
                     <Text style={styles.editBadgeIcon}>📷</Text>
                   </View>
                 )}
               </View>
             </TouchableOpacity>
 
-            {/* User Info */}
             <View style={styles.userInfo}>
-              <Text
-                style={[
-                  styles.userName,
-                  { color: theme.colors.textPrimary },
-                ]}
-              >
+              <Text style={[styles.userName, { color: theme.colors.textPrimary }]}>
                 {session.firstName && session.lastName
                   ? `${session.firstName} ${session.lastName}`
-                  : session.firstName || session.lastName || 'User'}
+                  : session.firstName || session.lastName || t('defaultName')}
               </Text>
-              <Text
-                style={[
-                  styles.userEmail,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
+              <Text style={[styles.userEmail, { color: theme.colors.textSecondary }]}>
                 {session.email || session.phone}
               </Text>
               <TouchableOpacity onPress={() => navigation.navigate('ProfileEdit')}>
-                <Text
-                  style={[
-                    styles.editLink,
-                    { color: theme.colors.lime },
-                  ]}
-                >
-                  Edit Profile
-                </Text>
+                <Text style={[styles.editLink, { color: theme.colors.lime }]}>{t('editLink')}</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
 
-        {/* Stats Section */}
-        <View style={styles.statsContainer}>
-          <StatCard
-            icon="⭐"
-            label="Rating"
-            value="4.9"
-            theme={theme}
-          />
-          <StatCard
-            icon="🚗"
-            label="Trips"
-            value="0"
-            theme={theme}
-          />
-          <StatCard
-            icon="📅"
-            label="Member"
-            value="2026"
-            theme={theme}
-          />
-        </View>
-
-        {/* Rating Card */}
-        <View
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.colors.surface,
-              borderColor: theme.colors.border,
-            },
-          ]}
-        >
-          <View style={styles.cardHeader}>
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              PASSENGER RATING
-            </Text>
+        {/* Stats */}
+        {isLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="small" color={theme.colors.lime} />
           </View>
-          <View style={styles.ratingContent}>
-            <View style={styles.ratingStars}>
-              <Text style={styles.starIcon}>⭐</Text>
-              <Text style={styles.starIcon}>⭐</Text>
-              <Text style={styles.starIcon}>⭐</Text>
-              <Text style={styles.starIcon}>⭐</Text>
-              <Text style={styles.starIcon}>⭐</Text>
-            </View>
-            <Text
-              style={[
-                styles.ratingValue,
-                { color: theme.colors.lime },
-              ]}
-            >
-              4.9
-            </Text>
+        ) : (
+          <View style={styles.statsContainer}>
+            <StatCard icon="🚗" label={t('stats.tripsTaken')} value={`${tripCount}`} theme={theme} />
+            <StatCard icon="📅" label={t('stats.memberSince')} value={memberSinceYear ? `${memberSinceYear}` : '—'} theme={theme} />
           </View>
-          <Text
-            style={[
-              styles.ratingDescription,
-              { color: theme.colors.textSecondary },
-            ]}
-          >
-            Reliable and respectful
-          </Text>
-        </View>
-
-        {/* Badges Section */}
-        <View style={styles.badgesSection}>
-          <Text
-            style={[
-              styles.sectionTitle,
-              { color: theme.colors.textSecondary },
-            ]}
-          >
-            BADGES & RECOGNITION
-          </Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.badgesScroll}
-          >
-            <BadgeItem icon="👍" label="Courteous" theme={theme} />
-            <BadgeItem icon="⏰" label="On Time" theme={theme} />
-            <BadgeItem icon="✓" label="No Cancellations" theme={theme} />
-            <BadgeItem icon="✓" label="Verified" theme={theme} />
-          </ScrollView>
-        </View>
-
-        {/* Safety Section */}
-        <View
-          style={[
-            styles.safetyCard,
-            {
-              backgroundColor: theme.colors.lime + '15',
-              borderColor: theme.colors.lime + '40',
-            },
-          ]}
-        >
-          <View style={styles.safetyHeader}>
-            <View
-              style={[
-                styles.safetyIcon,
-                { backgroundColor: theme.colors.lime + '25' },
-              ]}
-            >
-              <Text style={styles.safetyIconText}>🛡️</Text>
-            </View>
-            <View style={styles.safetyInfo}>
-              <Text
-                style={[
-                  styles.safetyTitle,
-                  { color: theme.colors.lime },
-                ]}
-              >
-                Identity Verified
-              </Text>
-              <Text
-                style={[
-                  styles.safetySubtitle,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                Government ID verified & approved
-              </Text>
-            </View>
-          </View>
-        </View>
+        )}
 
         {/* Menu Items */}
         <View style={styles.menuSection}>
+          <MenuItem icon="👤" label={t('menu.editProfile')} onPress={() => navigation.navigate('ProfileEdit')} theme={theme} />
           <MenuItem
-            icon="👤"
-            label="Edit Profile"
-            onPress={() => navigation.navigate('ProfileEdit')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="💳"
-            label="Payment Methods"
-            onPress={() => navigation.navigate('PaymentMethods')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="📜"
-            label="Payment History"
-            onPress={() => navigation.navigate('PaymentHistory')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="💰"
-            label="Wallet"
-            onPress={() => navigation.navigate('Wallet')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="📍"
-            label="Saved Places"
-            onPress={() => navigation.navigate('SavedPlaces')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="🎟️"
-            label="Promo Codes"
-            onPress={() => navigation.navigate('PromoCodes')}
+            icon="🎚️"
+            label={t('menu.ridePreferences')}
+            onPress={() => navigation.navigate('RidePreferences')}
             theme={theme}
           />
           <MenuItem
             icon="📊"
-            label="Trip Analytics"
+            label={t('menu.tripAnalytics')}
             onPress={() => navigation.navigate('TripAnalytics')}
             theme={theme}
           />
-          <MenuItem
-            icon="🎁"
-            label="Referral Program"
-            onPress={() => navigation.navigate('Referral')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="🚨"
-            label="Safety & SOS"
-            onPress={() => navigation.navigate('Safety')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="🆘"
-            label="Emergency Contacts"
-            onPress={() => navigation.navigate('EmergencyContacts')}
-            theme={theme}
-          />
-          <MenuItem
-            icon="⚙️"
-            label="Settings"
-            onPress={() => navigation.navigate('Settings')}
-            theme={theme}
-          />
+          <MenuItem icon="⚙️" label={t('menu.settings')} onPress={() => navigation.navigate('Settings')} theme={theme} />
           <MenuItem
             icon="❓"
-            label="Help & Support"
-            onPress={() => {
-              Alert.alert('Support', 'Contact support@companion.app');
-            }}
+            label={t('menu.helpSupport')}
+            onPress={() => Alert.alert(t('supportAlert.title'), t('supportAlert.message'))}
             theme={theme}
           />
-          <MenuItem
-            icon="🚪"
-            label="Sign Out"
-            onPress={handleLogout}
-            theme={theme}
-            isDanger
-          />
+          <MenuItem icon="🚪" label={t('menu.signOut')} onPress={handleLogout} theme={theme} isDanger />
         </View>
 
         <View style={{ height: 32 }} />
@@ -510,32 +251,6 @@ export function ProfileScreen({ navigation }: any) {
     </ScreenContainer>
   );
 }
-
-const BadgeItem: React.FC<{ icon: string; label: string; theme: any }> = ({
-  icon,
-  label,
-  theme,
-}) => (
-  <View
-    style={[
-      styles.badgeItem,
-      {
-        backgroundColor: theme.colors.surface,
-        borderColor: theme.colors.border,
-      },
-    ]}
-  >
-    <Text style={styles.badgeIcon}>{icon}</Text>
-    <Text
-      style={[
-        styles.badgeLabel,
-        { color: theme.colors.textPrimary },
-      ]}
-    >
-      {label}
-    </Text>
-  </View>
-);
 
 const styles = StyleSheet.create({
   contentContainer: {
@@ -609,6 +324,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  loadingContainer: {
+    paddingVertical: 20,
+    alignItems: 'center',
+  },
   statsContainer: {
     flexDirection: 'row',
     paddingHorizontal: 24,
@@ -636,104 +355,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '500',
   },
-  card: {
-    marginHorizontal: 24,
-    padding: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 24,
-  },
-  cardHeader: {
-    marginBottom: 16,
-  },
-  cardTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.5,
-  },
-  ratingContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    marginBottom: 12,
-  },
-  ratingStars: {
-    flexDirection: 'row',
-    gap: 4,
-  },
-  starIcon: {
-    fontSize: 18,
-  },
-  ratingValue: {
-    fontSize: 28,
-    fontWeight: '700',
-  },
-  ratingDescription: {
-    fontSize: 13,
-  },
-  badgesSection: {
-    paddingHorizontal: 24,
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.5,
-    marginBottom: 12,
-  },
-  badgesScroll: {
-    flexGrow: 0,
-  },
-  badgeItem: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginRight: 12,
-    alignItems: 'center',
-  },
-  badgeIcon: {
-    fontSize: 20,
-    marginBottom: 6,
-  },
-  badgeLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  safetyCard: {
-    marginHorizontal: 24,
-    padding: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 24,
-  },
-  safetyHeader: {
-    flexDirection: 'row',
-    gap: 16,
-  },
-  safetyIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  safetyIconText: {
-    fontSize: 24,
-  },
-  safetyInfo: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  safetyTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  safetySubtitle: {
-    fontSize: 12,
-  },
   menuSection: {
     marginHorizontal: 24,
     borderRadius: 12,
@@ -758,10 +379,6 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     fontSize: 16,
-  },
-  menuValue: {
-    fontSize: 14,
-    marginRight: 8,
   },
   menuArrow: {
     fontSize: 16,

@@ -70,12 +70,17 @@ export {
 
 // Re-export all offer functions
 export {
-  createRideOffer,
   getPassengerOffers,
   getDriverIncomingOffers,
   declineRideOffer,
   cancelRideOffer,
   acceptRideOffer,
+} from '@companion/shared';
+
+// Re-export all payment functions
+export {
+  createPaymentIntent,
+  confirmRideOffer,
 } from '@companion/shared';
 
 // Re-export all document functions

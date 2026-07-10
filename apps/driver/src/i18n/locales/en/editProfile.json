@@ -1,0 +1,24 @@
+{
+  "personalInfo": "Personal Info",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "phone": "Phone",
+  "vehicle": "Vehicle",
+  "licensePlate": "License Plate",
+  "yearsDriving": "Years Driving",
+  "saveChanges": "Save Changes",
+  "vehicleTypes": {
+    "sedan": "Sedan",
+    "suv": "SUV",
+    "van": "Van",
+    "truck": "Truck",
+    "hybrid": "Hybrid",
+    "electric": "Electric"
+  },
+  "errorMissingName": "Please enter your first and last name",
+  "errorInvalidVehicleInfo": "Please enter a valid license plate and years driving",
+  "errorMissingSession": "Missing user session",
+  "errorSaveFallback": "Failed to save changes. Please try again.",
+  "successTitle": "Success",
+  "successMessage": "Your profile has been updated."
+}

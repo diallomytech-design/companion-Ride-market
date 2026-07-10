@@ -1,0 +1,33 @@
+{
+  "title": "¿Cómo estuvo su pasajero?",
+  "defaultInitial": "P",
+  "rateThisPassenger": "Califique a este pasajero",
+  "stars": {
+    "1": "Malo",
+    "2": "Regular",
+    "3": "Bueno",
+    "4": "Muy bueno",
+    "5": "Excelente"
+  },
+  "shareFeedback": "Comparta sus comentarios (opcional)",
+  "reviewPlaceholder": "Cuéntenos sobre este pasajero...",
+  "charCount": "{{count}}/300",
+  "suggestions": {
+    "respectful": "Respetuoso",
+    "onTime": "Puntual",
+    "leftCarClean": "Dejó el auto limpio",
+    "friendly": "Amable"
+  },
+  "submitReview": "Enviar evaluación",
+  "alerts": {
+    "ratingRequiredTitle": "Calificación requerida",
+    "ratingRequiredMessage": "Seleccione una calificación en estrellas",
+    "missingTripTitle": "Error",
+    "missingTripMessage": "Falta información del viaje. Inténtelo de nuevo.",
+    "submitErrorFallback": "Error al enviar la evaluación. Inténtelo de nuevo.",
+    "reviewSubmittedTitle": "✓ Evaluación enviada",
+    "reviewSubmittedMessage_one": "Calificó a {{name}} con {{count}} estrella",
+    "reviewSubmittedMessage_other": "Calificó a {{name}} con {{count}} estrellas",
+    "ok": "Aceptar"
+  }
+}

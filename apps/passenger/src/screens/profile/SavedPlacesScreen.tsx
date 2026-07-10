@@ -8,6 +8,8 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -19,45 +21,48 @@ interface SavedPlace {
   icon: string;
 }
 
-const INITIAL_PLACES: SavedPlace[] = [
-  {
-    id: '1',
-    type: 'home',
-    label: 'Home',
-    address: '123 Main Street, Philadelphia, PA',
-    icon: '🏠',
-  },
-  {
-    id: '2',
-    type: 'work',
-    label: 'Work',
-    address: '456 Office Ave, Philadelphia, PA',
-    icon: '💼',
-  },
-  {
-    id: '3',
-    type: 'favorite',
-    label: 'Mom\'s House',
-    address: '789 Family Lane, Cherry Hill, NJ',
-    icon: '❤️',
-  },
-];
+function buildInitialPlaces(t: TFunction): SavedPlace[] {
+  return [
+    {
+      id: '1',
+      type: 'home',
+      label: t('labels.home'),
+      address: '123 Main Street, Philadelphia, PA',
+      icon: '🏠',
+    },
+    {
+      id: '2',
+      type: 'work',
+      label: t('labels.work'),
+      address: '456 Office Ave, Philadelphia, PA',
+      icon: '💼',
+    },
+    {
+      id: '3',
+      type: 'favorite',
+      label: t('labels.momsHouse'),
+      address: '789 Family Lane, Cherry Hill, NJ',
+      icon: '❤️',
+    },
+  ];
+}
 
 export function SavedPlacesScreen({ navigation }: any) {
   const theme = useTheme();
-  const [places, setPlaces] = useState<SavedPlace[]>(INITIAL_PLACES);
+  const { t } = useTranslation('savedPlaces');
+  const [places, setPlaces] = useState<SavedPlace[]>(() => buildInitialPlaces(t));
 
   const handleAddPlace = () => {
-    Alert.alert('Add New Place', 'Add a saved location', [
+    Alert.alert(t('addPlaceAlert.title'), t('addPlaceAlert.message'), [
       {
-        text: 'Home',
+        text: t('addPlaceAlert.home'),
         onPress: () =>
-          Alert.prompt('Home Address', 'Enter your home address', (text) => {
+          Alert.prompt(t('homeAddressPrompt.title'), t('homeAddressPrompt.message'), (text) => {
             if (text) {
               const newPlace: SavedPlace = {
                 id: `${Date.now()}`,
                 type: 'home',
-                label: 'Home',
+                label: t('labels.home'),
                 address: text,
                 icon: '🏠',
               };
@@ -66,14 +71,14 @@ export function SavedPlacesScreen({ navigation }: any) {
           }),
       },
       {
-        text: 'Work',
+        text: t('addPlaceAlert.work'),
         onPress: () =>
-          Alert.prompt('Work Address', 'Enter your work address', (text) => {
+          Alert.prompt(t('workAddressPrompt.title'), t('workAddressPrompt.message'), (text) => {
             if (text) {
               const newPlace: SavedPlace = {
                 id: `${Date.now()}`,
                 type: 'work',
-                label: 'Work',
+                label: t('labels.work'),
                 address: text,
                 icon: '💼',
               };
@@ -82,13 +87,13 @@ export function SavedPlacesScreen({ navigation }: any) {
           }),
       },
       {
-        text: 'Favorite',
+        text: t('addPlaceAlert.favorite'),
         onPress: () => {
-          Alert.prompt('Favorite Place Name', 'Enter a name for this place', (name) => {
+          Alert.prompt(t('favoriteNamePrompt.title'), t('favoriteNamePrompt.message'), (name) => {
             if (name) {
               Alert.prompt(
-                'Address',
-                'Enter the address',
+                t('addressPrompt.title'),
+                t('addressPrompt.message'),
                 (address) => {
                   if (address) {
                     const newPlace: SavedPlace = {
@@ -106,15 +111,15 @@ export function SavedPlacesScreen({ navigation }: any) {
           });
         },
       },
-      { text: 'Cancel', style: 'cancel' },
+      { text: t('addPlaceAlert.cancel'), style: 'cancel' },
     ]);
   };
 
   const handleDeletePlace = (id: string) => {
-    Alert.alert('Delete Place', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteAlert.title'), t('deleteAlert.message'), [
+      { text: t('deleteAlert.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('deleteAlert.delete'),
         style: 'destructive',
         onPress: () => setPlaces(places.filter((p) => p.id !== id)),
       },
@@ -123,8 +128,8 @@ export function SavedPlacesScreen({ navigation }: any) {
 
   const handleEditPlace = (place: SavedPlace) => {
     Alert.prompt(
-      'Edit Address',
-      'Update the address',
+      t('editAddressPrompt.title'),
+      t('editAddressPrompt.message'),
       (newAddress) => {
         if (newAddress) {
           setPlaces(
@@ -188,11 +193,11 @@ export function SavedPlacesScreen({ navigation }: any) {
         <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Saved Places
+            {t('title')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
@@ -211,7 +216,7 @@ export function SavedPlacesScreen({ navigation }: any) {
             📍
           </Text>
           <Text style={[styles.infoText, { color: theme.colors.textPrimary }]}>
-            Save your frequently used locations for quick booking
+            {t('infoText')}
           </Text>
         </View>
 
@@ -228,10 +233,10 @@ export function SavedPlacesScreen({ navigation }: any) {
           <View style={styles.emptyState}>
             <Text style={styles.emptyIcon}>📍</Text>
             <Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>
-              No saved places yet
+              {t('emptyText')}
             </Text>
             <Text style={[styles.emptySubtext, { color: theme.colors.textSecondary }]}>
-              Add your home, work, or favorite locations
+              {t('emptySubtext')}
             </Text>
           </View>
         )}
@@ -252,7 +257,7 @@ export function SavedPlacesScreen({ navigation }: any) {
         >
           <Text style={styles.addButtonIcon}>+</Text>
           <Text style={[styles.addButtonText, { color: '#1F1F1F' }]}>
-            Add New Place
+            {t('addNewPlace')}
           </Text>
         </TouchableOpacity>
       </View>

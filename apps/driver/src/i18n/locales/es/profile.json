@@ -1,0 +1,46 @@
+{
+  "defaultName": "Conductor",
+  "memberSince": "Miembro",
+  "yourVehicle": "SU VEHÍCULO",
+  "yearsDriving_one": "{{count}}+ año de conducción",
+  "yearsDriving_other": "{{count}}+ años de conducción",
+  "badgesRecognition": "INSIGNIAS Y RECONOCIMIENTOS",
+  "badges": {
+    "verified": "Verificado",
+    "backgroundChecked": "Antecedentes verificados",
+    "insured": "Asegurado",
+    "noCancellations": "Sin cancelaciones"
+  },
+  "identityVerified": "Identidad verificada",
+  "documentsVerified": "Documentos verificados y aprobados",
+  "menu": {
+    "editProfile": "Editar perfil",
+    "myDocuments": "Mis documentos",
+    "earnings": "Ganancias",
+    "settings": "Configuración",
+    "helpSupport": "Ayuda y soporte",
+    "signOut": "Cerrar sesión",
+    "deleteAccount": "Eliminar cuenta"
+  },
+  "alerts": {
+    "signOutTitle": "Cerrar sesión",
+    "signOutMessage": "¿Está seguro de que desea cerrar sesión?",
+    "cancel": "Cancelar",
+    "errorTitle": "Error",
+    "signOutErrorFallback": "Error al cerrar sesión",
+    "supportTitle": "Soporte",
+    "supportMessage": "Contacte a support@companion.app",
+    "deleteAccountTitle": "Eliminar cuenta",
+    "deleteAccountMessage": "Esta acción no se puede deshacer. Todos los viajes activos se cancelarán y los pasajeros con reservas recibirán un reembolso completo, y ya no podrá iniciar sesión. Deberá confirmar su contraseña.",
+    "continue": "Continuar"
+  },
+  "reauthModal": {
+    "title": "Confirme su contraseña",
+    "subtitle": "Por su seguridad, vuelva a ingresar su contraseña para eliminar permanentemente su cuenta.",
+    "placeholder": "Contraseña",
+    "confirmError": "No se pudo verificar su cuenta. Cierre sesión y vuelva a iniciarla, luego inténtelo de nuevo.",
+    "missingPasswordError": "Ingrese su contraseña para confirmar.",
+    "incorrectPasswordError": "Contraseña incorrecta.",
+    "deleteErrorFallback": "Error al eliminar la cuenta. Inténtelo de nuevo."
+  }
+}

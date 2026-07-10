@@ -7,11 +7,13 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
 export function PaymentMethodsScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('payments');
   const [paymentMethods] = useState([
     { id: 1, type: 'Visa', last4: '4242', isDefault: true },
     { id: 2, type: 'Mastercard', last4: '5555', isDefault: false },
@@ -26,7 +28,7 @@ export function PaymentMethodsScreen({ navigation }: any) {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-            ← Back
+            {t('methods.back')}
           </Text>
         </TouchableOpacity>
         <Text
@@ -35,7 +37,7 @@ export function PaymentMethodsScreen({ navigation }: any) {
             { color: theme.colors.textPrimary },
           ]}
         >
-          Payment Methods
+          {t('methods.title')}
         </Text>
       </View>
 
@@ -47,8 +49,8 @@ export function PaymentMethodsScreen({ navigation }: any) {
             activeOpacity={0.7}
             onPress={() => {
               Alert.alert(
-                'Payment Method',
-                `${method.type} ending in ${method.last4}`
+                t('methods.alerts.detailsTitle'),
+                t('methods.alerts.detailsMessage', { type: method.type, last4: method.last4 })
               );
             }}
           >
@@ -78,7 +80,7 @@ export function PaymentMethodsScreen({ navigation }: any) {
                     { color: theme.colors.textSecondary },
                   ]}
                 >
-                  •••• •••• •••• {method.last4}
+                  {t('methods.cardEndingIn', { last4: method.last4 })}
                 </Text>
               </View>
               {method.isDefault && (
@@ -88,7 +90,7 @@ export function PaymentMethodsScreen({ navigation }: any) {
                     { color: theme.colors.lime },
                   ]}
                 >
-                  Default
+                  {t('methods.default')}
                 </Text>
               )}
             </View>
@@ -104,8 +106,8 @@ export function PaymentMethodsScreen({ navigation }: any) {
         ]}
         onPress={() => {
           Alert.alert(
-            'Add Payment Method',
-            'This feature will open Stripe payment setup'
+            t('methods.alerts.addTitle'),
+            t('methods.alerts.addMessage')
           );
         }}
       >
@@ -115,7 +117,7 @@ export function PaymentMethodsScreen({ navigation }: any) {
             { color: theme.colors.textPrimary },
           ]}
         >
-          + Add Payment Method
+          {t('methods.addPaymentMethod')}
         </Text>
       </TouchableOpacity>
       </ScrollView>

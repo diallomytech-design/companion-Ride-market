@@ -1,0 +1,50 @@
+{
+  "back": "← Back",
+  "rideCount_one": "{{count}} ride",
+  "rideCount_other": "{{count}} rides",
+  "defaultDriverName": "Driver",
+  "defaultVehicleType": "Vehicle",
+  "sort": {
+    "cheapest": "💰 Cheapest",
+    "earliest": "🕐 Earliest",
+    "bestRated": "⭐ Best Rated"
+  },
+  "filtersButton": "🔽 Filters",
+  "perSeat": "per seat",
+  "comfortBadge": {
+    "premium": "👑 Premium",
+    "comfort": "⭐ Comfort"
+  },
+  "stops_one": "{{count}} stop",
+  "stops_other": "{{count}} stops",
+  "direct": "Direct",
+  "seatsLeft_one": "{{count}} seat left",
+  "seatsLeft_other": "{{count}} seats left",
+  "requestToBook": "Request to Book",
+  "errorPrefix": "Error: {{message}}",
+  "errorFallback": "Failed to search rides",
+  "retry": "Retry",
+  "empty": {
+    "title": "No drivers have posted this route yet",
+    "subtitle": "Check back later, or try a different destination",
+    "requestRideButton": "Request This Ride"
+  },
+  "filterModal": {
+    "title": "Filters",
+    "priceRange": "💰 Price Range",
+    "priceDisplay": "${{min}} - ${{max}}",
+    "allPrices": "All Prices",
+    "underPrice": "Under ${{max}}",
+    "comfortLevel": "🚗 Comfort Level",
+    "all": "All",
+    "amenities": "✨ Amenities",
+    "minimumRating": "⭐ Minimum Rating",
+    "ratingPlus": "{{rating}}+",
+    "applyFilters": "✓ Apply Filters"
+  },
+  "comfortLevel": {
+    "economy": "Economy",
+    "comfort": "Comfort",
+    "premium": "Premium"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "back": "← Retour",
+  "title": "Modifier le profil",
+  "firstName": "Prénom",
+  "firstNamePlaceholder": "Entrez votre prénom",
+  "lastName": "Nom",
+  "lastNamePlaceholder": "Entrez votre nom",
+  "phone": "Téléphone",
+  "phonePlaceholder": "Entrez votre numéro de téléphone",
+  "saveChanges": "Enregistrer les modifications",
+  "alerts": {
+    "errorTitle": "Erreur",
+    "missingNameMessage": "Veuillez indiquer votre prénom et votre nom",
+    "successTitle": "Succès",
+    "successMessage": "Profil mis à jour avec succès",
+    "updateErrorFallback": "Échec de la mise à jour du profil"
+  }
+}

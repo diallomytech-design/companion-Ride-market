@@ -1,9 +1,13 @@
-import { requireAdmin } from '@/lib/supabase/admin-guard';
+import { requireSuperAdmin, UnauthorizedError, ForbiddenError } from '@/lib/supabase/admin-guard';
+import { logAdminAction } from '@/lib/adminAudit';
 
+export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
   try {
-    // Verify caller is an admin
-    const { serviceClient } = await requireAdmin();
+    // Security audit ADMIN-02: creating admins (and choosing their role) must
+    // be superadmin-only — a 'reviewer' must never be able to mint another
+    // admin, let alone a superadmin.
+    const { serviceClient, user } = await requireSuperAdmin();
 
     const { email, password, role } = await request.json();
 
@@ -64,6 +68,8 @@ export async function POST(request: Request) {
       );
     }
 
+    await logAdminAction(serviceClient, user.id, 'create_admin', 'admin', authData.user.id, { email, role });
+
     return Response.json(
       {
         success: true,
@@ -77,15 +83,10 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof UnauthorizedError) return Response.json({ error: error.message }, { status: 401 });
+    if (error instanceof ForbiddenError) return Response.json({ error: error.message }, { status: 403 });
+
     console.error('Create admin error:', error);
-
-    if (error instanceof Error && error.message.includes('Not an admin')) {
-      return Response.json(
-        { error: 'You must be an admin to create admin accounts' },
-        { status: 403 }
-      );
-    }
-
     return Response.json(
       { error: error instanceof Error ? error.message : 'Internal server error' },
       { status: 500 }

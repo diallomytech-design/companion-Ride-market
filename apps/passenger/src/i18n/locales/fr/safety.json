@@ -1,0 +1,46 @@
+{
+  "back": "← Retour",
+  "title": "Sécurité",
+  "sosLabel": "SOS D'URGENCE",
+  "sosButton": {
+    "active": "SOS ACTIF",
+    "inactive": "APPUYER POUR SOS"
+  },
+  "sosDescription": "Appuyez et maintenez pour déclencher une urgence. Avertit tous vos contacts d'urgence avec votre position.",
+  "statusActive": "🔴 SOS ACTIF - Position partagée pendant 5 minutes",
+  "sosAlert": {
+    "title": "🚨 SOS activé",
+    "message": "Vos contacts d'urgence seront avertis avec votre position.\n\nPosition du trajet partagée pendant 5 minutes.",
+    "cancelSos": "Annuler le SOS",
+    "contactPolice": "Contacter la police"
+  },
+  "emergencyAlert": {
+    "title": "Urgence",
+    "message": "Contact des services d'urgence en cours..."
+  },
+  "safetyFeatures": {
+    "title": "FONCTIONS DE SÉCURITÉ",
+    "shareTrip": { "title": "Partager les détails du trajet", "desc": "Partagez votre position en direct avec vos amis et votre famille" },
+    "fakeCall": { "title": "Faux appel", "desc": "Recevez un appel automatisé pour quitter une situation inconfortable" },
+    "audioRecording": { "title": "Enregistrement audio", "desc": "Chiffré, automatique sur les trajets éligibles — personne ne peut l'écouter sauf si vous déposez un signalement de sécurité. Appuyez pour en savoir plus." }
+  },
+  "emergencyContacts": {
+    "title": "CONTACTS D'URGENCE",
+    "addButton": "+ Ajouter un contact d'urgence"
+  },
+  "callAlert": {
+    "title": "Appel",
+    "message": "Appel de {{name}}..."
+  },
+  "deleteAlert": {
+    "title": "Supprimer le contact",
+    "message": "Supprimer ce contact d'urgence ?",
+    "cancel": "Annuler",
+    "delete": "Supprimer"
+  },
+  "defaultContacts": {
+    "mom": { "name": "Maman", "relation": "Famille" },
+    "friend": { "name": "Meilleure amie Sarah", "relation": "Ami(e)" },
+    "emergencyServices": { "name": "Services d'urgence", "relation": "Police" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "personalInfo": "Informations personnelles",
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "phone": "Téléphone",
+  "vehicle": "Véhicule",
+  "licensePlate": "Plaque d'immatriculation",
+  "yearsDriving": "Années de conduite",
+  "saveChanges": "Enregistrer les modifications",
+  "vehicleTypes": {
+    "sedan": "Berline",
+    "suv": "SUV",
+    "van": "Fourgonnette",
+    "truck": "Camion",
+    "hybrid": "Hybride",
+    "electric": "Électrique"
+  },
+  "errorMissingName": "Veuillez indiquer votre prénom et votre nom",
+  "errorInvalidVehicleInfo": "Veuillez indiquer une plaque d'immatriculation valide et le nombre d'années de conduite",
+  "errorMissingSession": "Session utilisateur manquante",
+  "errorSaveFallback": "Échec de l'enregistrement des modifications. Veuillez réessayer.",
+  "successTitle": "Succès",
+  "successMessage": "Votre profil a été mis à jour."
+}

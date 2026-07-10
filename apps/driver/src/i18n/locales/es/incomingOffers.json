@@ -1,0 +1,31 @@
+{
+  "headerTitle": "Ofertas recibidas",
+  "pendingCount_one": "{{count}} solicitud pendiente",
+  "pendingCount_other": "{{count}} solicitudes pendientes",
+  "toastNewOfferFrom": "¡Nueva oferta de {{name}}!",
+  "toastNewOffersCount_one": "¡{{count}} nueva oferta de viaje!",
+  "toastNewOffersCount_other": "¡{{count}} nuevas ofertas de viaje!",
+  "errorLoadOffers": "Error al cargar las ofertas",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Reintentar",
+  "emptyTitle": "No hay ofertas recibidas",
+  "emptySubtitle": "Cuando los pasajeros reserven sus viajes, las ofertas aparecerán aquí",
+  "driverRequests": {
+    "tabLabel": "Solicitudes",
+    "defaultPassengerName": "Pasajero",
+    "seat_one": "{{count}} asiento",
+    "seat_other": "{{count}} asientos",
+    "maxPricePerSeat": "Precio máximo por asiento",
+    "privateBadge": "🔒 Viaje privado — se le pagará por cada asiento",
+    "postRide": "Publicar un viaje para esto",
+    "confirmSeats": "Confirme los asientos de su auto",
+    "youEarn": "Usted ganará",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "acceptedTitle": "¡Viaje publicado!",
+    "acceptedMessage": "Ha aceptado esta solicitud y publicado el viaje — se ha notificado al pasajero.",
+    "acceptError": "Error al aceptar esta solicitud. Inténtelo de nuevo.",
+    "emptyTitle": "Sin solicitudes abiertas",
+    "emptySubtitle": "Cuando un pasajero solicite un viaje en una ruta sin coincidencias, aparecerá aquí"
+  }
+}

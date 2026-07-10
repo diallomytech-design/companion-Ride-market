@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "privacySecurity": "CONFIDENTIALITÉ ET SÉCURITÉ"
+  },
+  "toggles": {
+    "biometric": {
+      "label": "Verrouillage de l'application",
+      "desc": "Exiger Face ID, Touch ID ou votre code d'accès pour ouvrir l'application"
+    }
+  },
+  "alerts": {
+    "noBiometricsTitle": "Non disponible",
+    "noBiometricsMessage": "Configurez Face ID, Touch ID ou un code d'accès sur votre appareil pour utiliser le verrouillage de l'application."
+  }
+}

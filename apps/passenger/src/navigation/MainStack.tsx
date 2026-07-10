@@ -6,13 +6,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import { MainStackParamList } from './types';
 import { MainTabs } from './MainTabs';
 import { useTheme } from '@/theme/ThemeProvider';
-import { DocumentUploadScreen } from '@/screens/booking/DocumentUploadScreen';
-import { DocumentVerificationScreen } from '@/screens/booking/DocumentVerificationScreen';
-import { PaymentScreen } from '@/screens/booking/PaymentScreen';
-import { BookingConfirmationScreen } from '@/screens/booking/BookingConfirmationScreen';
 import { LiveTrackingScreen } from '@/screens/trips/LiveTrackingScreen';
 import { NotificationsScreen } from '@/screens/notifications/NotificationsScreen';
-import { RideSchedulingScreen } from '@/screens/booking/RideSchedulingScreen';
 import { DriverProfileScreen } from '@/screens/driver/DriverProfileScreen';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
@@ -74,26 +69,6 @@ export function MainStack() {
         <Stack.Screen
           name="Notifications"
           component={NotificationsScreen}
-        />
-        <Stack.Screen
-          name="DocumentUpload"
-          component={DocumentUploadScreen}
-        />
-        <Stack.Screen
-          name="DocumentVerification"
-          component={DocumentVerificationScreen}
-        />
-        <Stack.Screen
-          name="Payment"
-          component={PaymentScreen}
-        />
-        <Stack.Screen
-          name="BookingConfirmation"
-          component={BookingConfirmationScreen}
-        />
-        <Stack.Screen
-          name="RideScheduling"
-          component={RideSchedulingScreen}
         />
         <Stack.Screen
           name="DriverProfile"

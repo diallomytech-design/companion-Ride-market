@@ -1,0 +1,13 @@
+{
+  "back": "← Atrás",
+  "headerTitle": "Seguimiento en vivo",
+  "mapView": "Vista del mapa",
+  "live": "🔴 En vivo",
+  "currentLocation": "Ubicación actual",
+  "destination": "Destino",
+  "tripDetails": "DETALLES DEL VIAJE",
+  "eta": "Hora estimada de llegada",
+  "distance": "Distancia",
+  "safetyMonitored": "El viaje es seguro y está siendo monitoreado",
+  "shareWithContacts": "Comparta su viaje con sus contactos de emergencia"
+}

@@ -1,0 +1,34 @@
+{
+  "pending": {
+    "title": "Documents Under Review",
+    "subtitle": "Our team is verifying your documents. This usually takes 24-48 hours.",
+    "waitingForReview": "Waiting for review...",
+    "whatHappensNext": "What happens next?",
+    "steps": "• Your documents will be reviewed by our team\n• You'll receive a notification when approved\n• Once verified, you can start accepting rides"
+  },
+  "rejected": {
+    "allApprovedTitle": "All Documents Approved!",
+    "allApprovedSubtitle": "Your documents have been verified. You can now start driving.",
+    "startDriving": "Start Driving",
+    "title": "Document Review Status",
+    "subtitle_one": "{{count}} document needs to be resubmitted",
+    "subtitle_other": "{{count}} documents need to be resubmitted",
+    "defaultRejectionReason": "Please resubmit this document",
+    "changePhoto": "Change Photo",
+    "selectPhoto": "Select Photo",
+    "upload": "Upload",
+    "errors": {
+      "missingDriverId": "Driver ID not found",
+      "loadFallback": "Failed to load rejected documents",
+      "pickImageFallback": "Failed to pick image",
+      "uploadFallback": "Failed to upload document. Please try again."
+    },
+    "alerts": {
+      "permissionTitle": "Permission Needed",
+      "permissionMessage": "We need access to your photos to upload documents.",
+      "errorTitle": "Error",
+      "successTitle": "Success",
+      "successMessage": "Document uploaded for review. You will be notified of the results."
+    }
+  }
+}

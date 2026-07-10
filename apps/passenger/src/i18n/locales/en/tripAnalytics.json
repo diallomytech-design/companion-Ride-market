@@ -1,0 +1,13 @@
+{
+  "back": "← Back",
+  "title": "Trip Analytics",
+  "totalTrips": "Total Trips",
+  "totalSpent": "Total Spent",
+  "avgRatingGiven": "Avg. Rating Given",
+  "last6Months": "LAST 6 MONTHS",
+  "topRoutes": "TOP ROUTES",
+  "tripCount_one": "{{count}} trip",
+  "tripCount_other": "{{count}} trips",
+  "avg": "avg",
+  "emptyText": "Complete a trip to see your analytics here"
+}

@@ -1,0 +1,47 @@
+{
+  "back": "← Atrás",
+  "title": "Lugares guardados",
+  "infoText": "Guarde sus ubicaciones frecuentes para reservar más rápido",
+  "emptyText": "Aún no hay lugares guardados",
+  "emptySubtext": "Agregue su casa, trabajo o lugares favoritos",
+  "addNewPlace": "Agregar lugar",
+  "labels": {
+    "home": "Casa",
+    "work": "Trabajo",
+    "momsHouse": "Casa de mamá"
+  },
+  "addPlaceAlert": {
+    "title": "Agregar lugar",
+    "message": "Agregue una ubicación guardada",
+    "home": "Casa",
+    "work": "Trabajo",
+    "favorite": "Favorito",
+    "cancel": "Cancelar"
+  },
+  "homeAddressPrompt": {
+    "title": "Dirección de casa",
+    "message": "Ingrese la dirección de su casa"
+  },
+  "workAddressPrompt": {
+    "title": "Dirección de trabajo",
+    "message": "Ingrese la dirección de su trabajo"
+  },
+  "favoriteNamePrompt": {
+    "title": "Nombre del lugar favorito",
+    "message": "Ingrese un nombre para este lugar"
+  },
+  "addressPrompt": {
+    "title": "Dirección",
+    "message": "Ingrese la dirección"
+  },
+  "deleteAlert": {
+    "title": "Eliminar lugar",
+    "message": "¿Está seguro/a?",
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  },
+  "editAddressPrompt": {
+    "title": "Editar dirección",
+    "message": "Actualice la dirección"
+  }
+}

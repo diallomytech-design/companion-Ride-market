@@ -1,0 +1,39 @@
+{
+  "headerTitle": "Trajets",
+  "tripCount_one": "{{count}} trajet au total",
+  "tripCount_other": "{{count}} trajets au total",
+  "timeTBD": "Heure à confirmer",
+  "defaultPassengerName": "Passager",
+  "status": {
+    "ongoing": "🚗 En cours",
+    "confirmed": "📍 Confirmé",
+    "completed": "✓ Terminé",
+    "cancelled": "✕ Annulé",
+    "pending": "En attente"
+  },
+  "cancellationReasonPrefix": "Motif : {{reason}}",
+  "fare": "Tarif",
+  "cancel": "Annuler",
+  "startTrip": "Démarrer le trajet",
+  "completeTrip": "Terminer le trajet",
+  "ratePassenger": "⭐ Évaluer le passager",
+  "removeFromHistory": "Retirer de l'historique",
+  "sectionUpcoming": "À venir",
+  "sectionPast": "Passés",
+  "emptyTitle": "Aucun trajet pour le moment",
+  "emptySubtitle": "Les offres acceptées et l'historique des trajets s'afficheront ici",
+  "errorPrefix": "Erreur : {{message}}",
+  "retry": "Réessayer",
+  "removeTripAlert": {
+    "title": "Supprimer le trajet",
+    "message": "Supprimer ce trajet de votre historique ? Cela n'affectera pas les données du passager.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer"
+  },
+  "errors": {
+    "loadTrips": "Échec du chargement des trajets",
+    "updateTrip": "Échec de la mise à jour du trajet",
+    "cancelTrip": "Échec de l'annulation du trajet",
+    "removeTrip": "Échec de la suppression du trajet"
+  }
+}

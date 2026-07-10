@@ -8,39 +8,25 @@ import {
   Alert,
   Animated,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
 interface EmergencyContact {
   id: string;
-  name: string;
+  key: 'mom' | 'friend' | 'emergencyServices';
   phone: string;
-  relation: string;
 }
 
 const DEFAULT_CONTACTS: EmergencyContact[] = [
-  {
-    id: '1',
-    name: 'Mom',
-    phone: '(555) 123-4567',
-    relation: 'Family',
-  },
-  {
-    id: '2',
-    name: 'Best Friend Sarah',
-    phone: '(555) 234-5678',
-    relation: 'Friend',
-  },
-  {
-    id: '3',
-    name: 'Emergency Services',
-    phone: '911',
-    relation: 'Police',
-  },
+  { id: '1', key: 'mom', phone: '(555) 123-4567' },
+  { id: '2', key: 'friend', phone: '(555) 234-5678' },
+  { id: '3', key: 'emergencyServices', phone: '911' },
 ];
 
 export function EmergencySosScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('safety');
   const [scaleAnim] = useState(new Animated.Value(1));
   const [contacts, setContacts] = useState<EmergencyContact[]>(DEFAULT_CONTACTS);
   const [sosTriggered, setSosTriggered] = useState(false);
@@ -61,27 +47,27 @@ export function EmergencySosScreen({ navigation }: any) {
     ]).start();
 
     Alert.alert(
-      '🚨 SOS Activated',
-      'Emergency contacts will be notified with your location.\n\nTrip location shared for 5 minutes.',
+      t('sosAlert.title'),
+      t('sosAlert.message'),
       [
         {
-          text: 'Cancel SOS',
+          text: t('sosAlert.cancelSos'),
           style: 'cancel',
           onPress: () => setSosTriggered(false),
         },
         {
-          text: 'Contact Police',
-          onPress: () => Alert.alert('Emergency', 'Contacting emergency services...'),
+          text: t('sosAlert.contactPolice'),
+          onPress: () => Alert.alert(t('emergencyAlert.title'), t('emergencyAlert.message')),
         },
       ]
     );
   };
 
   const handleDeleteContact = (id: string) => {
-    Alert.alert('Delete Contact', 'Remove this emergency contact?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteAlert.title'), t('deleteAlert.message'), [
+      { text: t('deleteAlert.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('deleteAlert.delete'),
         style: 'destructive',
         onPress: () => setContacts(contacts.filter((c) => c.id !== id)),
       },
@@ -104,11 +90,11 @@ export function EmergencySosScreen({ navigation }: any) {
         >
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Safety
+            {t('title')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
@@ -116,7 +102,7 @@ export function EmergencySosScreen({ navigation }: any) {
         {/* SOS Button */}
         <View style={styles.sosSection}>
           <Text style={[styles.sosLabel, { color: theme.colors.textSecondary }]}>
-            EMERGENCY SOS
+            {t('sosLabel')}
           </Text>
           <Animated.View
             style={[
@@ -138,12 +124,12 @@ export function EmergencySosScreen({ navigation }: any) {
             >
               <Text style={styles.sosIcon}>🚨</Text>
               <Text style={styles.sosButtonText}>
-                {sosTriggered ? 'SOS ACTIVE' : 'TAP FOR SOS'}
+                {sosTriggered ? t('sosButton.active') : t('sosButton.inactive')}
               </Text>
             </TouchableOpacity>
           </Animated.View>
           <Text style={[styles.sosDescription, { color: theme.colors.textSecondary }]}>
-            Press and hold to trigger emergency. Notifies all emergency contacts with your location.
+            {t('sosDescription')}
           </Text>
         </View>
 
@@ -159,7 +145,7 @@ export function EmergencySosScreen({ navigation }: any) {
             ]}
           >
             <Text style={[styles.statusText, { color: theme.colors.error }]}>
-              🔴 SOS ACTIVE - Location shared for 5 minutes
+              {t('statusActive')}
             </Text>
           </View>
         )}
@@ -167,7 +153,7 @@ export function EmergencySosScreen({ navigation }: any) {
         {/* Safety Features */}
         <View style={styles.section}>
           <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            SAFETY FEATURES
+            {t('safetyFeatures.title')}
           </Text>
 
           <TouchableOpacity
@@ -179,10 +165,10 @@ export function EmergencySosScreen({ navigation }: any) {
             <Text style={styles.featureIcon}>📍</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.featureTitle, { color: theme.colors.textPrimary }]}>
-                Share Trip Details
+                {t('safetyFeatures.shareTrip.title')}
               </Text>
               <Text style={[styles.featureDesc, { color: theme.colors.textSecondary }]}>
-                Share live location with friends & family
+                {t('safetyFeatures.shareTrip.desc')}
               </Text>
             </View>
             <Text style={[styles.featureArrow, { color: theme.colors.textSecondary }]}>→</Text>
@@ -197,10 +183,10 @@ export function EmergencySosScreen({ navigation }: any) {
             <Text style={styles.featureIcon}>🤖</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.featureTitle, { color: theme.colors.textPrimary }]}>
-                Fake Call
+                {t('safetyFeatures.fakeCall.title')}
               </Text>
               <Text style={[styles.featureDesc, { color: theme.colors.textSecondary }]}>
-                Get an automated call to exit uncomfortable situations
+                {t('safetyFeatures.fakeCall.desc')}
               </Text>
             </View>
             <Text style={[styles.featureArrow, { color: theme.colors.textSecondary }]}>→</Text>
@@ -211,14 +197,15 @@ export function EmergencySosScreen({ navigation }: any) {
               styles.featureCard,
               { backgroundColor: theme.colors.surface },
             ]}
+            onPress={() => navigation.navigate('AudioRecordingInfo')}
           >
             <Text style={styles.featureIcon}>🎙️</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.featureTitle, { color: theme.colors.textPrimary }]}>
-                Audio Recording
+                {t('safetyFeatures.audioRecording.title')}
               </Text>
               <Text style={[styles.featureDesc, { color: theme.colors.textSecondary }]}>
-                Automatically record trip audio for your safety
+                {t('safetyFeatures.audioRecording.desc')}
               </Text>
             </View>
             <Text style={[styles.featureArrow, { color: theme.colors.textSecondary }]}>→</Text>
@@ -228,7 +215,7 @@ export function EmergencySosScreen({ navigation }: any) {
         {/* Emergency Contacts */}
         <View style={styles.section}>
           <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            EMERGENCY CONTACTS
+            {t('emergencyContacts.title')}
           </Text>
 
           {contacts.map((contact) => (
@@ -241,15 +228,15 @@ export function EmergencySosScreen({ navigation }: any) {
             >
               <View style={{ flex: 1 }}>
                 <Text style={[styles.contactName, { color: theme.colors.textPrimary }]}>
-                  {contact.name}
+                  {t(`defaultContacts.${contact.key}.name`)}
                 </Text>
                 <Text style={[styles.contactPhone, { color: theme.colors.textSecondary }]}>
-                  {contact.phone} • {contact.relation}
+                  {contact.phone} • {t(`defaultContacts.${contact.key}.relation`)}
                 </Text>
               </View>
               <TouchableOpacity
                 style={[styles.callButton, { backgroundColor: theme.colors.lime }]}
-                onPress={() => Alert.alert('Call', `Calling ${contact.name}...`)}
+                onPress={() => Alert.alert(t('callAlert.title'), t('callAlert.message', { name: t(`defaultContacts.${contact.key}.name`) }))}
               >
                 <Text style={styles.callIcon}>☎️</Text>
               </TouchableOpacity>
@@ -268,7 +255,7 @@ export function EmergencySosScreen({ navigation }: any) {
               { backgroundColor: theme.colors.lime, borderColor: theme.colors.border },
             ]}
           >
-            <Text style={styles.addButtonText}>+ Add Emergency Contact</Text>
+            <Text style={styles.addButtonText}>{t('emergencyContacts.addButton')}</Text>
           </TouchableOpacity>
         </View>
 

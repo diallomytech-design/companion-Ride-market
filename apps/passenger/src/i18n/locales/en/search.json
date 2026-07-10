@@ -1,0 +1,19 @@
+{
+  "title": "Find a Ride",
+  "subtitle": "Enter your trip details",
+  "leavingFromPlaceholder": "Leaving from...",
+  "goingToPlaceholder": "Going to...",
+  "date": "Date",
+  "searchButton": "🔍 Search Rides",
+  "recentSearches": "Recent Searches",
+  "popularRoutes": "Popular Routes",
+  "routeInfo": "~{{hours}}h • from ${{price}}",
+  "close": "Close",
+  "alerts": {
+    "missingInfoTitle": "Missing Info",
+    "missingDeparture": "Please enter your departure city",
+    "missingDestination": "Please enter your destination city",
+    "sameLocationTitle": "Same Location",
+    "sameLocationMessage": "Departure and arrival cities must be different"
+  }
+}

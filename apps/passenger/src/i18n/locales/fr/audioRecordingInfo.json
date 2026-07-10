@@ -1,0 +1,27 @@
+{
+  "back": "← Retour",
+  "title": "Enregistrement audio",
+  "intro": "Pour votre sécurité, certains trajets sont enregistrés. Voici exactement comment cela fonctionne.",
+  "points": {
+    "automatic": {
+      "title": "Automatique sur les trajets éligibles",
+      "body": "L'enregistrement démarre automatiquement dès le début de votre trajet — vous n'avez rien à activer."
+    },
+    "encrypted": {
+      "title": "Chiffré et privé",
+      "body": "Les enregistrements sont stockés de manière sécurisée. Ni vous, ni votre chauffeur, ni le personnel de Companion ne peuvent les écouter en temps normal."
+    },
+    "reviewOnly": {
+      "title": "Consulté uniquement en cas de signalement",
+      "body": "Un enregistrement n'est consulté que si vous ou votre chauffeur déposez un signalement de sécurité concernant ce trajet."
+    },
+    "autoDelete": {
+      "title": "Supprimé automatiquement",
+      "body": "Si aucun signalement n'est déposé, les enregistrements sont définitivement supprimés peu après la fin du trajet."
+    },
+    "consent": {
+      "title": "Votre consentement compte",
+      "body": "Certains États exigent que vous et votre chauffeur acceptiez tous les deux avant qu'un trajet puisse être enregistré. On vous le demandera si c'est le cas."
+    }
+  }
+}

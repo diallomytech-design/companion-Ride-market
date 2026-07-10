@@ -1,0 +1,34 @@
+{
+  "pending": {
+    "title": "Documentos en revisión",
+    "subtitle": "Nuestro equipo está verificando sus documentos. Esto suele tardar entre 24 y 48 horas.",
+    "waitingForReview": "Esperando revisión...",
+    "whatHappensNext": "¿Qué sucede después?",
+    "steps": "• Nuestro equipo revisará sus documentos\n• Recibirá una notificación cuando sean aprobados\n• Una vez verificado, podrá empezar a aceptar viajes"
+  },
+  "rejected": {
+    "allApprovedTitle": "¡Todos los documentos aprobados!",
+    "allApprovedSubtitle": "Sus documentos han sido verificados. Ya puede empezar a conducir.",
+    "startDriving": "Empezar a conducir",
+    "title": "Estado de revisión de documentos",
+    "subtitle_one": "{{count}} documento debe volver a enviarse",
+    "subtitle_other": "{{count}} documentos deben volver a enviarse",
+    "defaultRejectionReason": "Vuelva a enviar este documento",
+    "changePhoto": "Cambiar foto",
+    "selectPhoto": "Seleccionar foto",
+    "upload": "Subir",
+    "errors": {
+      "missingDriverId": "No se encontró el ID del conductor",
+      "loadFallback": "Error al cargar los documentos rechazados",
+      "pickImageFallback": "Error al seleccionar la imagen",
+      "uploadFallback": "Error al subir el documento. Inténtelo de nuevo."
+    },
+    "alerts": {
+      "permissionTitle": "Permiso necesario",
+      "permissionMessage": "Necesitamos acceso a sus fotos para subir documentos.",
+      "errorTitle": "Error",
+      "successTitle": "Éxito",
+      "successMessage": "Documento subido para revisión. Se le notificará de los resultados."
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "privacySecurity": "PRIVACIDAD Y SEGURIDAD"
+  },
+  "toggles": {
+    "biometric": {
+      "label": "Bloqueo de la app",
+      "desc": "Requerir Face ID, Touch ID o su código de acceso para abrir la app"
+    }
+  },
+  "alerts": {
+    "noBiometricsTitle": "No disponible",
+    "noBiometricsMessage": "Configure Face ID, Touch ID o un código de acceso en su dispositivo para usar el bloqueo de la app."
+  }
+}

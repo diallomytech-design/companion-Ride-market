@@ -1,0 +1,19 @@
+{
+  "departure": "Départ",
+  "pricePerSeat": "Prix par place",
+  "seatsRemaining": "Places restantes",
+  "passengersHeader": "Passagers",
+  "passengersHeaderWithCount": "Passagers ({{count}})",
+  "errorLoadPassengers": "Échec du chargement des passagers",
+  "errorPrefix": "Erreur : {{message}}",
+  "emptyPassengers": "Personne n'a encore réservé ce trajet",
+  "defaultPassengerName": "Passager",
+  "status": {
+    "ongoing": "En cours",
+    "confirmed": "Confirmé",
+    "completed": "Terminé",
+    "cancelled": "Annulé",
+    "pending": "En attente"
+  },
+  "message": "💬 Message"
+}

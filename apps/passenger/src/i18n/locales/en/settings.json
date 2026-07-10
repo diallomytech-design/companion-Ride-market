@@ -1,0 +1,81 @@
+{
+  "back": "← Back",
+  "title": "Settings",
+  "sections": {
+    "notifications": "NOTIFICATIONS",
+    "privacySecurity": "PRIVACY & SECURITY",
+    "ridePreferences": "RIDE PREFERENCES",
+    "appPreferences": "APP PREFERENCES",
+    "helpSupport": "HELP & SUPPORT",
+    "about": "ABOUT",
+    "account": "ACCOUNT"
+  },
+  "toggles": {
+    "push": { "label": "🔔 Push Notifications", "desc": "Get trip alerts and updates" },
+    "email": { "label": "📧 Email Notifications", "desc": "Trip summaries and receipts" },
+    "sms": { "label": "💬 SMS Notifications", "desc": "Critical updates via text" },
+    "locationTracking": { "label": "📍 Location Tracking", "desc": "Allow real-time location sharing" },
+    "biometric": { "label": "🔐 App Lock", "desc": "Require Face ID, Touch ID, or your passcode to open the app" },
+    "shareData": { "label": "📈 Share Usage Data", "desc": "Help us improve the app" }
+  },
+  "menu": {
+    "changePassword": { "label": "Change Password", "desc": "Update your account password" },
+    "blockedUsers": { "label": "Blocked Users", "desc": "Manage blocked contacts" },
+    "ridePreferences": { "label": "Ride Preferences", "desc": "Music, temperature, conversation & more" },
+    "language": { "label": "Language" },
+    "currency": { "label": "Currency", "value": "USD ($)" },
+    "helpCenter": { "label": "Help Center", "desc": "FAQs and troubleshooting" },
+    "contactSupport": { "label": "Contact Support", "desc": "Get help from our team" },
+    "termsPrivacy": { "label": "Terms & Privacy", "desc": "Legal documents" },
+    "clearCache": { "label": "Clear Cache", "desc": "Free up space" },
+    "deleteAccount": { "label": "Delete Account", "deletingLabel": "Deleting Account...", "desc": "Permanently remove account" }
+  },
+  "dataUsage": {
+    "label": "📊 Data Usage",
+    "desc": "Optimize app performance",
+    "low": "Low",
+    "optimized": "Optimized",
+    "high": "High"
+  },
+  "about": {
+    "appVersion": "App Version",
+    "buildNumber": "Build Number"
+  },
+  "alerts": {
+    "changePassword": { "title": "Change Password", "message": "Feature coming soon" },
+    "blockedUsers": { "title": "Blocked Users", "message": "No users blocked" },
+    "currency": { "title": "Currency", "message": "Select your preferred currency" },
+    "helpCenter": { "title": "Help Center", "message": "Browse FAQs and support articles" },
+    "contactSupport": { "title": "Contact Support", "message": "Email: support@companion.app" },
+    "legal": { "title": "Legal", "message": "View terms and privacy policy" },
+    "noBiometricsTitle": "Not Available",
+    "noBiometricsMessage": "Set up Face ID, Touch ID, or a passcode on your device to use App Lock.",
+    "clearCache": {
+      "title": "Clear Cache",
+      "message": "Remove cached data?",
+      "cancel": "Cancel",
+      "clear": "Clear",
+      "successTitle": "Success",
+      "successMessage": "Cache cleared"
+    },
+    "deleteAccount": {
+      "title": "Delete Account",
+      "message": "This action cannot be undone. Any upcoming trips will be cancelled, and you will no longer be able to sign in. You'll need to confirm your password.",
+      "cancel": "Cancel",
+      "continue": "Continue"
+    }
+  },
+  "reauthModal": {
+    "title": "Confirm your password",
+    "subtitle": "For your security, re-enter your password to permanently delete your account.",
+    "passwordPlaceholder": "Password",
+    "cancel": "Cancel",
+    "deleteAccount": "Delete Account",
+    "errors": {
+      "cannotVerify": "Could not verify your account. Please sign out and back in, then try again.",
+      "enterPassword": "Enter your password to confirm.",
+      "incorrectPassword": "Incorrect password.",
+      "deleteFailed": "Failed to delete account. Please try again."
+    }
+  }
+}

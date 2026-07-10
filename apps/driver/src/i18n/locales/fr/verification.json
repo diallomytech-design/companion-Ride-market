@@ -1,0 +1,34 @@
+{
+  "pending": {
+    "title": "Documents en cours d'examen",
+    "subtitle": "Notre équipe vérifie vos documents. Cela prend généralement 24 à 48 heures.",
+    "waitingForReview": "En attente d'examen...",
+    "whatHappensNext": "Que se passe-t-il ensuite ?",
+    "steps": "• Vos documents seront examinés par notre équipe\n• Vous recevrez une notification une fois approuvés\n• Une fois vérifié, vous pourrez commencer à accepter des trajets"
+  },
+  "rejected": {
+    "allApprovedTitle": "Tous les documents sont approuvés !",
+    "allApprovedSubtitle": "Vos documents ont été vérifiés. Vous pouvez maintenant commencer à conduire.",
+    "startDriving": "Commencer à conduire",
+    "title": "Statut d'examen des documents",
+    "subtitle_one": "{{count}} document doit être soumis à nouveau",
+    "subtitle_other": "{{count}} documents doivent être soumis à nouveau",
+    "defaultRejectionReason": "Veuillez soumettre à nouveau ce document",
+    "changePhoto": "Changer la photo",
+    "selectPhoto": "Sélectionner une photo",
+    "upload": "Téléverser",
+    "errors": {
+      "missingDriverId": "Identifiant chauffeur introuvable",
+      "loadFallback": "Échec du chargement des documents rejetés",
+      "pickImageFallback": "Échec de la sélection de l'image",
+      "uploadFallback": "Échec du téléversement du document. Veuillez réessayer."
+    },
+    "alerts": {
+      "permissionTitle": "Autorisation requise",
+      "permissionMessage": "Nous avons besoin d'accéder à vos photos pour téléverser des documents.",
+      "errorTitle": "Erreur",
+      "successTitle": "Succès",
+      "successMessage": "Document téléversé pour examen. Vous serez informé des résultats."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "back": "← Retour",
+  "title": "Codes promo",
+  "hint": "Entrez un code promo lors du paiement pour réserver un trajet et bénéficier d'une réduction.",
+  "availableOffers": "OFFRES DISPONIBLES",
+  "noExpiration": "Pas d'expiration",
+  "expiresToday": "Expire aujourd'hui",
+  "daysLeft_one": "{{count}} jour restant",
+  "daysLeft_other": "{{count}} jours restants",
+  "minRide": "Trajet min.",
+  "none": "Aucun",
+  "expires": "Expire",
+  "usesLeft": "Utilisations restantes",
+  "unlimited": "Illimité",
+  "viewDetails": "Voir les détails",
+  "viewDetailsMessage": "Saisissez ce code lors du paiement pour réserver un trajet et appliquer la réduction.",
+  "errorFallback": "Échec du chargement des codes promo",
+  "emptyText": "Aucun code promo disponible pour le moment."
+}

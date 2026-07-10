@@ -4,13 +4,14 @@ import {
 } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { View, Text, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { MainTabParamList, HomeStackParamList, SearchStackParamList, TripsStackParamList, MessagesStackParamList, ProfileStackParamList } from './types';
 import { useTheme } from '@/theme/ThemeProvider';
 import { HomeScreen } from '@/screens/home/HomeScreen';
 import { SearchScreen } from '@/screens/search/SearchScreen';
 import { SearchResultsScreenEnhanced } from '@/screens/search/SearchResultsScreenEnhanced';
-import { TripDetailsScreen } from '@/screens/search/TripDetailsScreen';
-import { FareEstimationScreen } from '@/screens/booking/FareEstimationScreen';
+import { RequestRideScreen } from '@/screens/search/RequestRideScreen';
+import { PaymentConfirmationScreen } from '@/screens/booking/PaymentConfirmationScreen';
 import { TripsScreen } from '@/screens/trips/TripsScreen';
 import { TripDetailPassengerScreen } from '@/screens/trips/TripDetailPassengerScreen';
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
@@ -25,9 +26,11 @@ import { WalletScreen } from '@/screens/wallet/WalletScreen';
 import { SavedPlacesScreen } from '@/screens/profile/SavedPlacesScreen';
 import { PromoCodesScreen } from '@/screens/profile/PromoCodesScreen';
 import { EmergencySosScreen } from '@/screens/safety/EmergencySosScreen';
+import { AudioRecordingInfoScreen } from '@/screens/safety/AudioRecordingInfoScreen';
 import { ReferralScreen } from '@/screens/profile/ReferralScreen';
 import { TripAnalyticsScreen } from '@/screens/profile/TripAnalyticsScreen';
 import { RideReceiptScreen } from '@/screens/trips/RideReceiptScreen';
+import { RatingScreen } from '@/screens/trips/RatingScreen';
 import { RidePreferencesScreen } from '@/screens/preferences/RidePreferencesScreen';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -80,12 +83,12 @@ function SearchTabStack() {
         component={SearchResultsScreenEnhanced}
       />
       <SearchStack.Screen
-        name="TripDetails"
-        component={TripDetailsScreen}
+        name="PaymentConfirmation"
+        component={PaymentConfirmationScreen}
       />
       <SearchStack.Screen
-        name="FareEstimation"
-        component={FareEstimationScreen}
+        name="RequestRide"
+        component={RequestRideScreen}
       />
     </SearchStack.Navigator>
   );
@@ -109,6 +112,10 @@ function TripsTabStack() {
       <TripsStack.Screen
         name="RideReceipt"
         component={RideReceiptScreen}
+      />
+      <TripsStack.Screen
+        name="RatingScreen"
+        component={RatingScreen}
       />
     </TripsStack.Navigator>
   );
@@ -176,6 +183,10 @@ function ProfileTabStack() {
         component={EmergencySosScreen}
       />
       <ProfileStack.Screen
+        name="AudioRecordingInfo"
+        component={AudioRecordingInfoScreen}
+      />
+      <ProfileStack.Screen
         name="Referral"
         component={ReferralScreen}
       />
@@ -193,6 +204,7 @@ function ProfileTabStack() {
 
 export function MainTabs() {
   const theme = useTheme();
+  const { t } = useTranslation('navigation');
 
   return (
     <Tab.Navigator
@@ -219,8 +231,8 @@ export function MainTabs() {
         name="HomeTab"
         component={HomeTabStack}
         options={{
-          title: 'Home',
-          tabBarLabel: 'Home',
+          title: t('tabs.home'),
+          tabBarLabel: t('tabs.home'),
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🏠</Text>,
         }}
       />
@@ -228,8 +240,8 @@ export function MainTabs() {
         name="SearchTab"
         component={SearchTabStack}
         options={{
-          title: 'Search',
-          tabBarLabel: 'Search',
+          title: t('tabs.search'),
+          tabBarLabel: t('tabs.search'),
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🔍</Text>,
         }}
       />
@@ -237,8 +249,8 @@ export function MainTabs() {
         name="TripsTab"
         component={TripsTabStack}
         options={{
-          title: 'Trips',
-          tabBarLabel: 'Trips',
+          title: t('tabs.trips'),
+          tabBarLabel: t('tabs.trips'),
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>🚗</Text>,
         }}
       />
@@ -246,8 +258,8 @@ export function MainTabs() {
         name="MessagesTab"
         component={MessagesTabStack}
         options={{
-          title: 'Messages',
-          tabBarLabel: 'Messages',
+          title: t('tabs.messages'),
+          tabBarLabel: t('tabs.messages'),
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>💬</Text>,
         }}
       />
@@ -255,8 +267,8 @@ export function MainTabs() {
         name="ProfileTab"
         component={ProfileTabStack}
         options={{
-          title: 'Profile',
-          tabBarLabel: 'Profile',
+          title: t('tabs.profile'),
+          tabBarLabel: t('tabs.profile'),
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 20, color }}>👤</Text>,
         }}
         listeners={({ navigation }) => ({

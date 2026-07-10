@@ -10,11 +10,13 @@ import {
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
 
 export function SignUpScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('auth');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -28,17 +30,17 @@ export function SignUpScreen({ navigation }: any) {
 
   const handleSignUp = async () => {
     if (!firstName.trim() || !lastName.trim() || !phone.trim() || !email.trim() || !password.trim()) {
-      setError('Please fill in all fields');
+      setError(t('signUp.errorFillFields'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError(t('signUp.errorPasswordMismatch'));
       return;
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError(t('signUp.errorPasswordTooShort'));
       return;
     }
 
@@ -48,7 +50,7 @@ export function SignUpScreen({ navigation }: any) {
     try {
       await signUp(email, password, firstName, lastName, phone);
     } catch (err: any) {
-      setError(err?.message || 'Failed to create account. Please try again.');
+      setError(err?.message || t('signUp.errorFallback'));
       setIsLoading(false);
     }
   };
@@ -60,9 +62,9 @@ export function SignUpScreen({ navigation }: any) {
     >
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Create Account</Text>
+          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{t('signUp.title')}</Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            Join as a driver and start earning
+            {t('signUp.subtitle')}
           </Text>
         </View>
 
@@ -75,7 +77,7 @@ export function SignUpScreen({ navigation }: any) {
         <View style={styles.formContainer}>
           <View style={styles.nameRow}>
             <View style={[styles.inputGroup, styles.nameInput]}>
-              <Text style={[styles.label, { color: theme.colors.textPrimary }]}>First Name</Text>
+              <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('signUp.firstNameLabel')}</Text>
               <TextInput
                 style={[
                   styles.input,
@@ -85,7 +87,7 @@ export function SignUpScreen({ navigation }: any) {
                     color: theme.colors.textPrimary,
                   },
                 ]}
-                placeholder="First"
+                placeholder={t('signUp.firstNamePlaceholder')}
                 placeholderTextColor={theme.colors.textSecondary}
                 value={firstName}
                 onChangeText={setFirstName}
@@ -95,7 +97,7 @@ export function SignUpScreen({ navigation }: any) {
             </View>
 
             <View style={[styles.inputGroup, styles.nameInput]}>
-              <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Last Name</Text>
+              <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('signUp.lastNameLabel')}</Text>
               <TextInput
                 style={[
                   styles.input,
@@ -105,7 +107,7 @@ export function SignUpScreen({ navigation }: any) {
                     color: theme.colors.textPrimary,
                   },
                 ]}
-                placeholder="Last"
+                placeholder={t('signUp.lastNamePlaceholder')}
                 placeholderTextColor={theme.colors.textSecondary}
                 value={lastName}
                 onChangeText={setLastName}
@@ -116,7 +118,7 @@ export function SignUpScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Phone</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('signUp.phoneLabel')}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -136,7 +138,7 @@ export function SignUpScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('signUp.emailLabel')}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -146,7 +148,7 @@ export function SignUpScreen({ navigation }: any) {
                   color: theme.colors.textPrimary,
                 },
               ]}
-              placeholder="your@email.com"
+              placeholder={t('signUp.emailPlaceholder')}
               placeholderTextColor={theme.colors.textSecondary}
               value={email}
               onChangeText={setEmail}
@@ -157,7 +159,7 @@ export function SignUpScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Password</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('signUp.passwordLabel')}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -177,7 +179,7 @@ export function SignUpScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Confirm Password</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('signUp.confirmPasswordLabel')}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -209,15 +211,15 @@ export function SignUpScreen({ navigation }: any) {
             {isLoading ? (
               <ActivityIndicator color="#1F1F1F" />
             ) : (
-              <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>Create Account</Text>
+              <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>{t('signUp.submit')}</Text>
             )}
           </TouchableOpacity>
         </View>
 
         <TouchableOpacity onPress={() => navigation.replace('SignIn')}>
           <Text style={[styles.linkText, { color: theme.colors.textSecondary }]}>
-            Already have an account?{' '}
-            <Text style={{ color: theme.colors.lime }}>Sign In</Text>
+            {t('signUp.haveAccount')}
+            <Text style={{ color: theme.colors.lime }}>{t('signUp.signInLink')}</Text>
           </Text>
         </TouchableOpacity>
       </ScrollView>

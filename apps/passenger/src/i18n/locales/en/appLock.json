@@ -1,0 +1,8 @@
+{
+  "title": "Companion is Locked",
+  "subtitle": "Unlock with Face ID, Touch ID, or your passcode to continue.",
+  "failedSubtitle": "Authentication failed. Try again to unlock.",
+  "unlockButton": "Unlock",
+  "unlocking": "Unlocking…",
+  "cancelLabel": "Cancel"
+}

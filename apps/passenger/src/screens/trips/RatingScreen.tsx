@@ -8,15 +8,20 @@ import {
   Alert,
   Animated,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { rateDriverAsPassenger } from '@companion/shared';
 
 export function RatingScreen({ navigation, route }: any) {
   const theme = useTheme();
-  const { participantName, participantImage, tripId } = route?.params || {};
+  const { t } = useTranslation('rating');
+  const { participantName, tripId } = route?.params || {};
   const [rating, setRating] = useState(0);
   const [review, setReview] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const scaleAnim = React.useRef(new Animated.Value(1)).current;
 
   const handleStarPress = (star: number) => {
@@ -35,18 +40,31 @@ export function RatingScreen({ navigation, route }: any) {
     ]).start();
   };
 
-  const handleSubmitReview = () => {
+  const handleSubmitReview = async () => {
     if (rating === 0) {
-      Alert.alert('Rating Required', 'Please select a star rating');
+      Alert.alert(t('alerts.ratingRequiredTitle'), t('alerts.ratingRequiredMessage'));
+      return;
+    }
+    if (!tripId) {
+      Alert.alert(t('alerts.missingTripTitle'), t('alerts.missingTripMessage'));
+      return;
+    }
+
+    setIsSubmitting(true);
+    const { error } = await rateDriverAsPassenger(tripId, rating, review);
+    setIsSubmitting(false);
+
+    if (error) {
+      Alert.alert(t('alerts.missingTripTitle'), (error as any)?.message || t('alerts.submitErrorFallback'));
       return;
     }
 
     Alert.alert(
-      '✓ Review Submitted',
-      `You rated ${participantName} ${rating} star${rating > 1 ? 's' : ''}`,
+      t('alerts.reviewSubmittedTitle'),
+      t('alerts.reviewSubmittedMessage', { name: participantName, count: rating }),
       [
         {
-          text: 'OK',
+          text: t('alerts.ok'),
           onPress: () => navigation.goBack(),
         },
       ]
@@ -62,7 +80,7 @@ export function RatingScreen({ navigation, route }: any) {
       >
         {/* Header */}
         <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-          How was your trip?
+          {t('title')}
         </Text>
 
         {/* Participant Info */}
@@ -74,7 +92,7 @@ export function RatingScreen({ navigation, route }: any) {
             ]}
           >
             <Text style={styles.participantInitial}>
-              {participantName?.charAt(0) || 'P'}
+              {participantName?.charAt(0) || t('defaultInitial')}
             </Text>
           </View>
           <Text style={[styles.participantName, { color: theme.colors.textPrimary }]}>
@@ -85,7 +103,7 @@ export function RatingScreen({ navigation, route }: any) {
         {/* Star Rating */}
         <View style={styles.ratingSection}>
           <Text style={[styles.ratingLabel, { color: theme.colors.textSecondary }]}>
-            Rate this {participantName?.includes('Driver') ? 'driver' : 'passenger'}
+            {t('rateThisDriver')}
           </Text>
 
           <View style={styles.starsContainer}>
@@ -110,7 +128,7 @@ export function RatingScreen({ navigation, route }: any) {
 
           {rating > 0 && (
             <Text style={[styles.ratingText, { color: theme.colors.lime }]}>
-              {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][rating]}
+              {t(`stars.${rating}`)}
             </Text>
           )}
         </View>
@@ -118,7 +136,7 @@ export function RatingScreen({ navigation, route }: any) {
         {/* Review Text */}
         <View style={styles.reviewSection}>
           <Text style={[styles.reviewLabel, { color: theme.colors.textSecondary }]}>
-            Share feedback (optional)
+            {t('shareFeedback')}
           </Text>
           <TextInput
             style={[
@@ -129,7 +147,7 @@ export function RatingScreen({ navigation, route }: any) {
                 borderColor: theme.colors.border,
               },
             ]}
-            placeholder="Tell us about your experience..."
+            placeholder={t('reviewPlaceholder')}
             placeholderTextColor={theme.colors.textHint}
             value={review}
             onChangeText={setReview}
@@ -137,17 +155,17 @@ export function RatingScreen({ navigation, route }: any) {
             maxLength={300}
           />
           <Text style={[styles.charCount, { color: theme.colors.textHint }]}>
-            {review.length}/300
+            {t('charCount', { count: review.length })}
           </Text>
         </View>
 
         {/* Suggestions */}
         <View style={styles.suggestionsSection}>
           {[
-            { emoji: '👍', text: 'Professional' },
-            { emoji: '🚗', text: 'Clean Vehicle' },
-            { emoji: '⏰', text: 'On Time' },
-            { emoji: '😊', text: 'Friendly' },
+            { emoji: '👍', text: t('suggestions.professional') },
+            { emoji: '🚗', text: t('suggestions.cleanVehicle') },
+            { emoji: '⏰', text: t('suggestions.onTime') },
+            { emoji: '😊', text: t('suggestions.friendly') },
           ].map((suggestion, index) => (
             <TouchableOpacity
               key={index}
@@ -176,15 +194,20 @@ export function RatingScreen({ navigation, route }: any) {
             { backgroundColor: rating > 0 ? theme.colors.lime : theme.colors.textHint },
           ]}
           onPress={handleSubmitReview}
+          disabled={isSubmitting}
         >
-          <Text
-            style={[
-              styles.submitButtonText,
-              { color: rating > 0 ? '#1F1F1F' : '#FFF' },
-            ]}
-          >
-            Submit Review
-          </Text>
+          {isSubmitting ? (
+            <ActivityIndicator color={rating > 0 ? '#1F1F1F' : '#FFF'} />
+          ) : (
+            <Text
+              style={[
+                styles.submitButtonText,
+                { color: rating > 0 ? '#1F1F1F' : '#FFF' },
+              ]}
+            >
+              {t('submitReview')}
+            </Text>
+          )}
         </TouchableOpacity>
       </View>
     </ScreenContainer>

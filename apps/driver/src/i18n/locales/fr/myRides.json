@@ -1,0 +1,20 @@
+{
+  "errors": {
+    "loadRides": "Échec du chargement des trajets",
+    "cancelRide": "Échec de l'annulation du trajet"
+  },
+  "cancelPreview": "Chaque passager ayant réservé ce trajet sera intégralement remboursé et prévenu, et cela sera compté dans votre taux d'annulation.",
+  "seats": "Places",
+  "perSeat": "Par place",
+  "total": "Total",
+  "cancelRideButton": "Annuler le trajet",
+  "errorPrefix": "Erreur : {{message}}",
+  "retry": "Réessayer",
+  "emptyTitle": "Aucun trajet publié",
+  "emptySubtitle": "Allez dans l'onglet Publier pour créer un nouveau trajet",
+  "status": {
+    "active": "ACTIF",
+    "cancelled": "ANNULÉ",
+    "completed": "TERMINÉ"
+  }
+}

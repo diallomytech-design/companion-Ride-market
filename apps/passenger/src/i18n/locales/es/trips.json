@@ -1,0 +1,66 @@
+{
+  "headerTitle": "Mis viajes",
+  "tripCount_one": "{{count}} viaje en total",
+  "tripCount_other": "{{count}} viajes en total",
+  "timeTBD": "Hora por confirmar",
+  "defaultDriverName": "Conductor",
+  "status": {
+    "ongoing": "🚗 En curso",
+    "confirmed": "📍 Confirmado",
+    "completed": "✓ Completado",
+    "cancelled": "✕ Cancelado",
+    "pending": "⏳ Pendiente"
+  },
+  "cancellationReasonPrefix": "Motivo: {{reason}}",
+  "totalPaid": "Total pagado",
+  "youRated": "Su calificación: {{stars}}",
+  "cancelTrip": "Cancelar viaje",
+  "rateTrip": "⭐ Calificar viaje",
+  "removeFromHistory": "Quitar del historial",
+  "sectionUpcoming": "Próximos",
+  "sectionPast": "Anteriores",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Reintentar",
+  "emptyTitle": "Aún no hay viajes",
+  "emptySubtitle": "Reserve un viaje para verlo aquí",
+  "findARide": "🔍 Buscar un viaje",
+  "removeTripAlert": {
+    "title": "Quitar viaje",
+    "message": "¿Quitar este viaje de su historial? Esto no afectará los registros del conductor.",
+    "cancel": "Cancelar",
+    "confirm": "Quitar"
+  },
+  "errors": {
+    "loadTrips": "Error al cargar los viajes",
+    "cancelTrip": "Error al cancelar el viaje",
+    "removeTrip": "Error al quitar el viaje"
+  },
+  "myRequests": {
+    "tabLabel": "Solicitudes",
+    "maxPrice": "Precio máximo",
+    "seats_one": "{{count}} asiento",
+    "seats_other": "{{count}} asientos",
+    "cancelRequest": "Cancelar solicitud",
+    "viewRide": "🔍 Buscar este viaje",
+    "completeBooking": "💳 Completar su reserva",
+    "privateBadge": "🔒 Privado",
+    "emptyTitle": "Sin solicitudes de viaje",
+    "emptySubtitle": "Cuando una búsqueda no dé resultados, puede solicitar un viaje y le avisaremos cuando un conductor publique uno",
+    "status": {
+      "open": "🔎 Abierta",
+      "fulfilled": "✓ Completada",
+      "cancelled": "✕ Cancelada",
+      "expired": "⏱ Vencida"
+    },
+    "cancelAlert": {
+      "title": "Cancelar solicitud",
+      "message": "¿Cancelar esta solicitud de viaje? Los conductores ya no podrán verla.",
+      "dismiss": "Conservar",
+      "confirm": "Cancelar solicitud"
+    },
+    "errors": {
+      "cancelFailed": "Error al cancelar la solicitud de viaje",
+      "rideUnavailable": "Este viaje ya no está disponible. Vuelva a buscar."
+    }
+  }
+}

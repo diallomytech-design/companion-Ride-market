@@ -1,0 +1,43 @@
+{
+  "back": "← Atrás",
+  "title": "Solicitar un viaje",
+  "subtitle": "Avise a los conductores de esta ruta que está buscando un viaje. Le notificaremos en cuanto se publique uno.",
+  "leavingFromPlaceholder": "Saliendo de...",
+  "goingToPlaceholder": "Con destino a...",
+  "date": "Fecha",
+  "selectDate": "Seleccione una fecha",
+  "seats": "Asientos",
+  "maxPrice": "Precio máximo por asiento",
+  "submitButton": "Enviar solicitud",
+  "close": "Cerrar",
+  "rideType": {
+    "title": "Tipo de viaje",
+    "shared": {
+      "title": "Compartir el viaje",
+      "subtitle": "Pague por su(s) asiento(s) — otros pasajeros pueden reservar junto a usted"
+    },
+    "private": {
+      "title": "Reservar todo el auto",
+      "subtitle": "Nadie más podrá unirse. Una vez que un conductor publique un viaje, pagará la tarifa por asiento por cada asiento de su vehículo, para que se le pague justamente por hacer el viaje solo para usted."
+    },
+    "perSeatNote": "Su precio máximo sigue siendo por asiento — lo pagará por cada asiento del vehículo que responda."
+  },
+  "alerts": {
+    "missingInfoTitle": "Información faltante",
+    "missingDeparture": "Ingrese su ciudad de salida",
+    "missingDestination": "Ingrese su ciudad de destino",
+    "sameLocationTitle": "Misma ubicación",
+    "sameLocationMessage": "Las ciudades de salida y llegada deben ser diferentes",
+    "missingDate": "Seleccione una fecha deseada",
+    "missingPrice": "Ingrese un precio máximo por asiento válido"
+  },
+  "errors": {
+    "genericTitle": "Algo salió mal",
+    "submitFailed": "Error al enviar su solicitud de viaje. Inténtelo de nuevo."
+  },
+  "confirmation": {
+    "title": "¡Ya está en la lista!",
+    "subtitle": "Avisamos a los conductores de esta ruta — le notificaremos en cuanto se publique un viaje coincidente.",
+    "done": "Listo"
+  }
+}

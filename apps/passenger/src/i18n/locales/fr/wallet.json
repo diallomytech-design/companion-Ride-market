@@ -1,0 +1,31 @@
+{
+  "back": "← Retour",
+  "title": "Portefeuille",
+  "balance": {
+    "label": "Solde du compte",
+    "readyNote": "Prêt à réserver des trajets",
+    "addFundsNote": "Ajoutez des fonds pour continuer",
+    "addFunds": "+ Ajouter des fonds"
+  },
+  "stats": {
+    "totalSpent": "Total dépensé",
+    "creditsEarned": "Crédits gagnés"
+  },
+  "tabs": {
+    "overview": "Aperçu",
+    "history": "Historique"
+  },
+  "overview": {
+    "paymentMethods": "Moyens de paiement",
+    "primary": "Principal",
+    "promotions": "Promotions",
+    "promotionText": "Vous avez 10 $ de crédits provenant de promotions"
+  },
+  "transactions": {
+    "1": { "description": "Trajet vers Baltimore" },
+    "2": { "description": "Code promo d'été" },
+    "3": { "description": "Trajet vers Washington DC" },
+    "4": { "description": "Carte bancaire ajoutée" },
+    "5": { "description": "Remboursement d'annulation de trajet" }
+  }
+}

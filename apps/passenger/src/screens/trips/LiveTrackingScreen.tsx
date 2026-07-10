@@ -7,6 +7,7 @@ import {
   ScrollView,
   Animated,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -23,6 +24,7 @@ interface TrackingUpdate {
 
 export function LiveTrackingScreen({ navigation, route }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('liveTracking');
   const [pulseAnim] = useState(new Animated.Value(1));
   const [trackingData, setTrackingData] = useState<TrackingUpdate>({
     driverName: 'Sarah Miller',
@@ -95,11 +97,11 @@ export function LiveTrackingScreen({ navigation, route }: any) {
         >
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Live Tracking
+            {t('headerTitle')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
@@ -114,7 +116,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
           <View style={styles.mapPlaceholder}>
             <Text style={styles.mapIcon}>🗺️</Text>
             <Text style={[styles.mapText, { color: theme.colors.textSecondary }]}>
-              Map View
+              {t('mapView')}
             </Text>
           </View>
 
@@ -129,7 +131,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
                 },
               ]}
             />
-            <Text style={styles.liveText}>🔴 Live</Text>
+            <Text style={styles.liveText}>{t('live')}</Text>
           </View>
         </View>
 
@@ -190,7 +192,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
               <Text style={styles.statusIcon}>📍</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.statusLabel, { color: theme.colors.textSecondary }]}>
-                  Current Location
+                  {t('currentLocation')}
                 </Text>
                 <Text style={[styles.statusValue, { color: theme.colors.textPrimary }]}>
                   {trackingData.currentLocation}
@@ -215,7 +217,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
               <Text style={styles.statusIcon}>🎯</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.statusLabel, { color: theme.colors.textSecondary }]}>
-                  Destination
+                  {t('destination')}
                 </Text>
                 <Text style={[styles.statusValue, { color: theme.colors.textPrimary }]}>
                   {trackingData.destination}
@@ -228,7 +230,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
         {/* Trip Details */}
         <View style={styles.detailsSection}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-            TRIP DETAILS
+            {t('tripDetails')}
           </Text>
 
           <View style={styles.detailsGrid}>
@@ -240,7 +242,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
             >
               <Text style={styles.detailIcon}>⏱️</Text>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                ETA
+                {t('eta')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.lime }]}>
                 {trackingData.arrivalTime}
@@ -255,7 +257,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
             >
               <Text style={styles.detailIcon}>📏</Text>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                Distance
+                {t('distance')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
                 {trackingData.distance}
@@ -277,7 +279,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
           >
             <Text style={styles.infoIcon}>🛡️</Text>
             <Text style={[styles.infoText, { color: theme.colors.textPrimary }]}>
-              Trip is safe and monitored
+              {t('safetyMonitored')}
             </Text>
           </View>
 
@@ -292,7 +294,7 @@ export function LiveTrackingScreen({ navigation, route }: any) {
           >
             <Text style={styles.infoIcon}>✓</Text>
             <Text style={[styles.infoText, { color: theme.colors.textPrimary }]}>
-              Share your trip with emergency contacts
+              {t('shareWithContacts')}
             </Text>
           </View>
         </View>

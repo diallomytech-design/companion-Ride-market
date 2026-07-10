@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "home": "Inicio",
+    "post": "Publicar",
+    "myRides": "Mis viajes",
+    "offers": "Ofertas",
+    "trips": "Viajes",
+    "messages": "Mensajes",
+    "profile": "Perfil"
+  },
+  "titles": {
+    "editProfile": "Editar perfil",
+    "myDocuments": "Mis documentos",
+    "earnings": "Ganancias",
+    "cashOut": "Retirar",
+    "rideDetails": "Detalles del viaje",
+    "ratePassenger": "Calificar pasajero",
+    "performance": "Rendimiento",
+    "settings": "Configuración"
+  }
+}

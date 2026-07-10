@@ -1,0 +1,19 @@
+{
+  "title": "Buscar un viaje",
+  "subtitle": "Ingrese los detalles de su viaje",
+  "leavingFromPlaceholder": "Saliendo de...",
+  "goingToPlaceholder": "Con destino a...",
+  "date": "Fecha",
+  "searchButton": "🔍 Buscar viajes",
+  "recentSearches": "Búsquedas recientes",
+  "popularRoutes": "Viajes populares",
+  "routeInfo": "~{{hours}} h • desde ${{price}}",
+  "close": "Cerrar",
+  "alerts": {
+    "missingInfoTitle": "Información faltante",
+    "missingDeparture": "Ingrese su ciudad de salida",
+    "missingDestination": "Ingrese su ciudad de destino",
+    "sameLocationTitle": "Misma ubicación",
+    "sameLocationMessage": "Las ciudades de salida y llegada deben ser diferentes"
+  }
+}

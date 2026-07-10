@@ -1,0 +1,46 @@
+{
+  "back": "← Atrás",
+  "title": "Seguridad",
+  "sosLabel": "SOS DE EMERGENCIA",
+  "sosButton": {
+    "active": "SOS ACTIVO",
+    "inactive": "TOQUE PARA SOS"
+  },
+  "sosDescription": "Mantenga presionado para activar una emergencia. Notifica a todos sus contactos de emergencia con su ubicación.",
+  "statusActive": "🔴 SOS ACTIVO - Ubicación compartida durante 5 minutos",
+  "sosAlert": {
+    "title": "🚨 SOS activado",
+    "message": "Se notificará a sus contactos de emergencia con su ubicación.\n\nUbicación del viaje compartida durante 5 minutos.",
+    "cancelSos": "Cancelar SOS",
+    "contactPolice": "Contactar a la policía"
+  },
+  "emergencyAlert": {
+    "title": "Emergencia",
+    "message": "Contactando a los servicios de emergencia..."
+  },
+  "safetyFeatures": {
+    "title": "FUNCIONES DE SEGURIDAD",
+    "shareTrip": { "title": "Compartir detalles del viaje", "desc": "Comparta su ubicación en vivo con amigos y familiares" },
+    "fakeCall": { "title": "Llamada falsa", "desc": "Reciba una llamada automatizada para salir de situaciones incómodas" },
+    "audioRecording": { "title": "Grabación de audio", "desc": "Encriptada, automática en viajes elegibles — nadie puede escucharla a menos que presente un informe de seguridad. Toque para más información." }
+  },
+  "emergencyContacts": {
+    "title": "CONTACTOS DE EMERGENCIA",
+    "addButton": "+ Agregar contacto de emergencia"
+  },
+  "callAlert": {
+    "title": "Llamada",
+    "message": "Llamando a {{name}}..."
+  },
+  "deleteAlert": {
+    "title": "Eliminar contacto",
+    "message": "¿Eliminar este contacto de emergencia?",
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  },
+  "defaultContacts": {
+    "mom": { "name": "Mamá", "relation": "Familia" },
+    "friend": { "name": "Mejor amiga Sarah", "relation": "Amigo/a" },
+    "emergencyServices": { "name": "Servicios de emergencia", "relation": "Policía" }
+  }
+}

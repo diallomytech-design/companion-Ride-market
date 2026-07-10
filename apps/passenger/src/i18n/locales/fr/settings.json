@@ -1,0 +1,81 @@
+{
+  "back": "← Retour",
+  "title": "Paramètres",
+  "sections": {
+    "notifications": "NOTIFICATIONS",
+    "privacySecurity": "CONFIDENTIALITÉ ET SÉCURITÉ",
+    "ridePreferences": "PRÉFÉRENCES DE TRAJET",
+    "appPreferences": "PRÉFÉRENCES DE L'APPLICATION",
+    "helpSupport": "AIDE ET ASSISTANCE",
+    "about": "À PROPOS",
+    "account": "COMPTE"
+  },
+  "toggles": {
+    "push": { "label": "🔔 Notifications push", "desc": "Recevez des alertes et mises à jour de trajet" },
+    "email": { "label": "📧 Notifications par e-mail", "desc": "Résumés de trajets et reçus" },
+    "sms": { "label": "💬 Notifications SMS", "desc": "Mises à jour critiques par SMS" },
+    "locationTracking": { "label": "📍 Suivi de localisation", "desc": "Autoriser le partage de position en temps réel" },
+    "biometric": { "label": "🔐 Verrouillage de l'application", "desc": "Exiger Face ID, Touch ID ou votre code d'accès pour ouvrir l'application" },
+    "shareData": { "label": "📈 Partager les données d'utilisation", "desc": "Aidez-nous à améliorer l'application" }
+  },
+  "menu": {
+    "changePassword": { "label": "Changer le mot de passe", "desc": "Mettez à jour le mot de passe de votre compte" },
+    "blockedUsers": { "label": "Utilisateurs bloqués", "desc": "Gérer les contacts bloqués" },
+    "ridePreferences": { "label": "Préférences de trajet", "desc": "Musique, température, conversation et plus" },
+    "language": { "label": "Langue" },
+    "currency": { "label": "Devise", "value": "USD ($)" },
+    "helpCenter": { "label": "Centre d'aide", "desc": "FAQ et dépannage" },
+    "contactSupport": { "label": "Contacter l'assistance", "desc": "Obtenez de l'aide de notre équipe" },
+    "termsPrivacy": { "label": "Conditions et confidentialité", "desc": "Documents juridiques" },
+    "clearCache": { "label": "Vider le cache", "desc": "Libérer de l'espace" },
+    "deleteAccount": { "label": "Supprimer le compte", "deletingLabel": "Suppression du compte...", "desc": "Supprimer définitivement le compte" }
+  },
+  "dataUsage": {
+    "label": "📊 Utilisation des données",
+    "desc": "Optimiser les performances de l'application",
+    "low": "Faible",
+    "optimized": "Optimisé",
+    "high": "Élevée"
+  },
+  "about": {
+    "appVersion": "Version de l'application",
+    "buildNumber": "Numéro de build"
+  },
+  "alerts": {
+    "changePassword": { "title": "Changer le mot de passe", "message": "Fonctionnalité à venir" },
+    "blockedUsers": { "title": "Utilisateurs bloqués", "message": "Aucun utilisateur bloqué" },
+    "currency": { "title": "Devise", "message": "Sélectionnez votre devise préférée" },
+    "helpCenter": { "title": "Centre d'aide", "message": "Parcourez la FAQ et les articles d'assistance" },
+    "contactSupport": { "title": "Contacter l'assistance", "message": "E-mail : support@companion.app" },
+    "legal": { "title": "Mentions légales", "message": "Consulter les conditions et la politique de confidentialité" },
+    "noBiometricsTitle": "Non disponible",
+    "noBiometricsMessage": "Configurez Face ID, Touch ID ou un code d'accès sur votre appareil pour utiliser le verrouillage de l'application.",
+    "clearCache": {
+      "title": "Vider le cache",
+      "message": "Supprimer les données mises en cache ?",
+      "cancel": "Annuler",
+      "clear": "Vider",
+      "successTitle": "Succès",
+      "successMessage": "Cache vidé"
+    },
+    "deleteAccount": {
+      "title": "Supprimer le compte",
+      "message": "Cette action est irréversible. Tous les trajets à venir seront annulés et vous ne pourrez plus vous connecter. Vous devrez confirmer votre mot de passe.",
+      "cancel": "Annuler",
+      "continue": "Continuer"
+    }
+  },
+  "reauthModal": {
+    "title": "Confirmez votre mot de passe",
+    "subtitle": "Pour votre sécurité, saisissez à nouveau votre mot de passe pour supprimer définitivement votre compte.",
+    "passwordPlaceholder": "Mot de passe",
+    "cancel": "Annuler",
+    "deleteAccount": "Supprimer le compte",
+    "errors": {
+      "cannotVerify": "Impossible de vérifier votre compte. Veuillez vous déconnecter puis vous reconnecter et réessayer.",
+      "enterPassword": "Saisissez votre mot de passe pour confirmer.",
+      "incorrectPassword": "Mot de passe incorrect.",
+      "deleteFailed": "Échec de la suppression du compte. Veuillez réessayer."
+    }
+  }
+}

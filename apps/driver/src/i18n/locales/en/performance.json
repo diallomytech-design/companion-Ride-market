@@ -1,0 +1,11 @@
+{
+  "totalEarnings": "Total Earnings",
+  "stats": {
+    "trips": "Total Trips",
+    "rating": "Rating",
+    "acceptanceRate": "Acceptance Rate",
+    "completionRate": "Completion Rate",
+    "cancellationRate": "Cancellation Rate",
+    "yearsActive": "Years Active"
+  }
+}

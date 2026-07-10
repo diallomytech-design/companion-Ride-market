@@ -10,35 +10,37 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
-import { getDriverRides, cancelRide } from '@companion/shared';
+import { getDriverRides, cancelRide, DRIVER_CANCELLATION_REASONS } from '@companion/shared';
+import { CancellationReasonModal } from '../../components/CancellationReasonModal';
+import { translateErrorMessage } from '../../i18n';
 
 interface RideItem {
   id: string;
-  origin: string;
-  destination: string;
+  from_location: string;
+  to_location: string;
   departure_time: string;
-  available_seats: number;
-  fare_per_seat: number;
+  seats_available: number;
+  price_per_seat: number;
   status: string;
 }
 
-export function MyRidesScreen() {
+export function MyRidesScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('myRides');
+  const insets = useSafeAreaInsets();
   const driverId = useSessionStore((s) => s.driverId);
   const [rides, setRides] = useState<RideItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [reasonModalRideId, setReasonModalRideId] = useState<string | null>(null);
+  const [isCancellingRide, setIsCancellingRide] = useState(false);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadRides();
-    }, [driverId])
-  );
-
-  const loadRides = async () => {
+  const loadRides = useCallback(async () => {
     try {
       setError('');
       if (!driverId) return;
@@ -48,11 +50,17 @@ export function MyRidesScreen() {
       if (response.error) throw response.error;
       setRides(response.data || []);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load rides');
+      setError(err?.message ? translateErrorMessage(err.message) : t('errors.loadRides'));
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [driverId, t]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadRides();
+    }, [loadRides])
+  );
 
   const onRefresh = async () => {
     setIsRefreshing(true);
@@ -61,26 +69,23 @@ export function MyRidesScreen() {
   };
 
   const handleCancelRide = (rideId: string) => {
-    Alert.alert(
-      'Cancel Ride',
-      'Are you sure you want to cancel this ride? Passengers will be notified.',
-      [
-        { text: 'Keep Ride', style: 'cancel' },
-        {
-          text: 'Cancel Ride',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              const response = await cancelRide(rideId);
-              if (response.error) throw response.error;
-              await loadRides();
-            } catch (err: any) {
-              Alert.alert('Error', err?.message || 'Failed to cancel ride');
-            }
-          },
-        },
-      ]
-    );
+    setReasonModalRideId(rideId);
+  };
+
+  const handleConfirmCancelRide = async (reason: string) => {
+    const rideId = reasonModalRideId;
+    if (!rideId) return;
+    setIsCancellingRide(true);
+    try {
+      const response = await cancelRide(rideId, reason);
+      if (response.error) throw response.error;
+      setReasonModalRideId(null);
+      await loadRides();
+    } catch (err: any) {
+      Alert.alert(t('error', { ns: 'common' }), err?.message ? translateErrorMessage(err.message) : t('errors.cancelRide'));
+    } finally {
+      setIsCancellingRide(false);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -94,7 +99,9 @@ export function MyRidesScreen() {
   };
 
   const renderRide = ({ item }: { item: RideItem }) => (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.85}
+      onPress={() => navigation.navigate('RideDetail', { ride: item })}
       style={[
         styles.rideCard,
         {
@@ -106,7 +113,7 @@ export function MyRidesScreen() {
       <View style={styles.rideHeader}>
         <View style={styles.rideInfo}>
           <Text style={[styles.routeText, { color: theme.colors.textPrimary }]}>
-            {item.origin} → {item.destination}
+            {item.from_location} → {item.to_location}
           </Text>
           <Text style={[styles.timeText, { color: theme.colors.textSecondary }]}>
             {formatDate(item.departure_time)}
@@ -131,30 +138,30 @@ export function MyRidesScreen() {
               },
             ]}
           >
-            {item.status.toUpperCase()}
+            {t(`status.${item.status}`, { defaultValue: item.status.toUpperCase() })}
           </Text>
         </View>
       </View>
 
       <View style={styles.rideDetails}>
         <View style={styles.detailItem}>
-          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>Seats</Text>
+          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>{t('seats')}</Text>
           <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
-            {item.available_seats}
+            {item.seats_available}
           </Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.detailItem}>
-          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>Per Seat</Text>
+          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>{t('perSeat')}</Text>
           <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
-            ${item.fare_per_seat.toFixed(2)}
+            ${item.price_per_seat.toFixed(2)}
           </Text>
         </View>
         <View style={styles.divider} />
         <View style={styles.detailItem}>
-          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>Total</Text>
+          <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>{t('total')}</Text>
           <Text style={[styles.detailValue, { color: theme.colors.lime, fontWeight: '700' }]}>
-            ${(item.available_seats * item.fare_per_seat).toFixed(2)}
+            ${(item.seats_available * item.price_per_seat).toFixed(2)}
           </Text>
         </View>
       </View>
@@ -164,10 +171,10 @@ export function MyRidesScreen() {
           onPress={() => handleCancelRide(item.id)}
           style={[styles.cancelButton, { borderColor: theme.colors.error }]}
         >
-          <Text style={[styles.cancelButtonText, { color: theme.colors.error }]}>Cancel Ride</Text>
+          <Text style={[styles.cancelButtonText, { color: theme.colors.error }]}>{t('cancelRideButton')}</Text>
         </TouchableOpacity>
       )}
-    </View>
+    </TouchableOpacity>
   );
 
   if (isLoading && rides.length === 0) {
@@ -184,12 +191,12 @@ export function MyRidesScreen() {
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <View style={styles.centerContainer}>
-          <Text style={[styles.errorText, { color: theme.colors.error }]}>Error: {error}</Text>
+          <Text style={[styles.errorText, { color: theme.colors.error }]}>{t('errorPrefix', { message: error })}</Text>
           <TouchableOpacity
             onPress={loadRides}
             style={[styles.retryButton, { backgroundColor: theme.colors.lime }]}
           >
-            <Text style={[styles.retryButtonText, { color: '#1F1F1F' }]}>Retry</Text>
+            <Text style={[styles.retryButtonText, { color: '#1F1F1F' }]}>{t('retry')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -202,10 +209,10 @@ export function MyRidesScreen() {
         <View style={styles.centerContainer}>
           <Text style={styles.emptyIcon}>🚗</Text>
           <Text style={[styles.emptyTitle, { color: theme.colors.textPrimary }]}>
-            No Rides Posted
+            {t('emptyTitle')}
           </Text>
           <Text style={[styles.emptySubtitle, { color: theme.colors.textSecondary }]}>
-            Go to the Post tab to create a new ride
+            {t('emptySubtitle')}
           </Text>
         </View>
       </View>
@@ -218,8 +225,17 @@ export function MyRidesScreen() {
         data={rides}
         renderItem={renderRide}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingTop: insets.top + 20 }]}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
+      />
+
+      <CancellationReasonModal
+        visible={!!reasonModalRideId}
+        reasons={DRIVER_CANCELLATION_REASONS}
+        previewMessage={t('cancelPreview')}
+        isSubmitting={isCancellingRide}
+        onClose={() => setReasonModalRideId(null)}
+        onConfirm={handleConfirmCancelRide}
       />
     </View>
   );

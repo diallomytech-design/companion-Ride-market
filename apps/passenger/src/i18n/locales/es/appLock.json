@@ -1,0 +1,8 @@
+{
+  "title": "Companion está bloqueada",
+  "subtitle": "Desbloquee con Face ID, Touch ID o su código de acceso para continuar.",
+  "failedSubtitle": "Error de autenticación. Inténtelo de nuevo para desbloquear.",
+  "unlockButton": "Desbloquear",
+  "unlocking": "Desbloqueando…",
+  "cancelLabel": "Cancelar"
+}

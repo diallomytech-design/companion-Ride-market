@@ -9,6 +9,7 @@ import {
   Animated,
   Image,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -18,48 +19,41 @@ interface OnboardPage {
   image: any;
   bgColor: string;
   accentColor: string;
-  title: string;
-  subtitle: string;
-  bullets: string[];
+  titleKey: string;
+  subtitleKey: string;
+  bulletKeys: string[];
 }
 
 const ONBOARD_PAGES: OnboardPage[] = [
   {
-    image: require('@/assets/images/image 1.jpeg'),
+    image: require('../../../assets/images/image 1.jpeg'),
     bgColor: '#F0FFD4',
     accentColor: '#A4FF00',
-    title: 'Travel Together',
-    subtitle: 'Share your journey with trusted riders heading your way',
-    bullets: [
-      'Book seats on scheduled long-distance rides',
-      'Connect with verified drivers and passengers',
-      'Travel safely with transparent ratings',
-    ],
+    titleKey: 'welcome.page1Title',
+    subtitleKey: 'welcome.page1Subtitle',
+    bulletKeys: ['welcome.page1Bullet1', 'welcome.page1Bullet2', 'welcome.page1Bullet3'],
   },
   {
-    image: require('@/assets/images/image 3.jpeg'),
+    image: require('../../../assets/images/image 3.jpeg'),
     bgColor: '#F3EDFF',
     accentColor: '#8B5CF6',
-    title: '',
-    subtitle: '',
-    bullets: [],
+    titleKey: '',
+    subtitleKey: '',
+    bulletKeys: [],
   },
   {
-    image: require('@/assets/images/image2.jpeg'),
+    image: require('../../../assets/images/image2.jpeg'),
     bgColor: '#EDF4FF',
     accentColor: '#4285F4',
-    title: 'Arrive Safer',
-    subtitle: '',
-    bullets: [
-      'Real-time tracking and emergency SOS features',
-      'Verified identity checks for all users',
-      'In-app communication and support',
-    ],
+    titleKey: 'welcome.page3Title',
+    subtitleKey: '',
+    bulletKeys: ['welcome.page3Bullet1', 'welcome.page3Bullet2', 'welcome.page3Bullet3'],
   },
 ];
 
 export function WelcomeScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('auth');
   const [currentPage, setCurrentPage] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -133,7 +127,7 @@ export function WelcomeScreen({ navigation }: any) {
                   { color: '#FFFFFF' },
                 ]}
               >
-                {p.title}
+                {p.titleKey ? t(p.titleKey) : ''}
               </Text>
               <Text
                 style={[
@@ -141,12 +135,12 @@ export function WelcomeScreen({ navigation }: any) {
                   { color: '#FFFFFF' },
                 ]}
               >
-                {p.subtitle}
+                {p.subtitleKey ? t(p.subtitleKey) : ''}
               </Text>
 
               <View style={styles.bulletContainer}>
-                {p.bullets.map((bullet, bulletIdx) => (
-                  <View key={bulletIdx} style={styles.bulletItem}>
+                {p.bulletKeys.map((bulletKey) => (
+                  <View key={bulletKey} style={styles.bulletItem}>
                     <View
                       style={[
                         styles.bulletDot,
@@ -159,7 +153,7 @@ export function WelcomeScreen({ navigation }: any) {
                         { color: '#FFFFFF' },
                       ]}
                     >
-                      {bullet}
+                      {t(bulletKey)}
                     </Text>
                   </View>
                 ))}
@@ -215,7 +209,7 @@ export function WelcomeScreen({ navigation }: any) {
                     { color: '#1F1F1F' },
                   ]}
                 >
-                  Continue
+                  {t('welcome.continue')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleGetStarted}>
@@ -225,7 +219,7 @@ export function WelcomeScreen({ navigation }: any) {
                     { color: theme.colors.textTertiary },
                   ]}
                 >
-                  Skip
+                  {t('welcome.skip')}
                 </Text>
               </TouchableOpacity>
             </>
@@ -244,14 +238,14 @@ export function WelcomeScreen({ navigation }: any) {
                     { color: '#1F1F1F' },
                   ]}
                 >
-                  Get Started
+                  {t('welcome.getStarted')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={handleGetStarted}>
                 <Text style={[styles.signInText, { color: theme.colors.textSecondary }]}>
-                  Already have an account?{' '}
+                  {t('welcome.haveAccount')}
                   <Text style={{ color: theme.colors.textPrimary, fontWeight: '600' }}>
-                    Sign In
+                    {t('welcome.signIn')}
                   </Text>
                 </Text>
               </TouchableOpacity>

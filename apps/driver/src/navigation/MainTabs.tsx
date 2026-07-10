@@ -1,11 +1,14 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeProvider';
+import { HomeScreen } from '../screens/main/HomeScreen';
 import { PostRideScreen } from '../screens/main/PostRideScreen';
 import { MyRidesScreen } from '../screens/main/MyRidesScreen';
 import { IncomingOffersScreen } from '../screens/main/IncomingOffersScreen';
 import { TripsScreen } from '../screens/main/TripsScreen';
+import { ConversationsScreen } from '../screens/main/ConversationsScreen';
 import { ProfileScreen } from '../screens/main/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
@@ -16,6 +19,7 @@ const TabIcon = ({ icon, label, focused, color }: any) => (
 
 export function MainTabs() {
   const theme = useTheme();
+  const { t } = useTranslation('navigation');
 
   return (
     <Tab.Navigator
@@ -36,10 +40,18 @@ export function MainTabs() {
       }}
     >
       <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          title: t('tabs.home'),
+          tabBarIcon: ({ color }) => <TabIcon icon="🏠" color={color} />,
+        }}
+      />
+      <Tab.Screen
         name="PostRide"
         component={PostRideScreen}
         options={{
-          title: 'Post',
+          title: t('tabs.post'),
           tabBarIcon: ({ color }) => <TabIcon icon="➕" color={color} />,
         }}
       />
@@ -47,7 +59,7 @@ export function MainTabs() {
         name="MyRides"
         component={MyRidesScreen}
         options={{
-          title: 'My Rides',
+          title: t('tabs.myRides'),
           tabBarIcon: ({ color }) => <TabIcon icon="🚗" color={color} />,
         }}
       />
@@ -55,7 +67,7 @@ export function MainTabs() {
         name="IncomingOffers"
         component={IncomingOffersScreen}
         options={{
-          title: 'Offers',
+          title: t('tabs.offers'),
           tabBarIcon: ({ color }) => <TabIcon icon="📬" color={color} />,
         }}
       />
@@ -63,15 +75,23 @@ export function MainTabs() {
         name="Trips"
         component={TripsScreen}
         options={{
-          title: 'Trips',
+          title: t('tabs.trips'),
           tabBarIcon: ({ color }) => <TabIcon icon="📋" color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="Messages"
+        component={ConversationsScreen}
+        options={{
+          title: t('tabs.messages'),
+          tabBarIcon: ({ color }) => <TabIcon icon="💬" color={color} />,
         }}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
         options={{
-          title: 'Profile',
+          title: t('tabs.profile'),
           tabBarIcon: ({ color }) => <TabIcon icon="👤" color={color} />,
         }}
       />

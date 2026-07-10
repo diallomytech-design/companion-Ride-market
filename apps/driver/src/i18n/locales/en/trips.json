@@ -1,0 +1,39 @@
+{
+  "headerTitle": "Trips",
+  "tripCount_one": "{{count}} trip total",
+  "tripCount_other": "{{count}} trips total",
+  "timeTBD": "Time TBD",
+  "defaultPassengerName": "Passenger",
+  "status": {
+    "ongoing": "🚗 Ongoing",
+    "confirmed": "📍 Confirmed",
+    "completed": "✓ Completed",
+    "cancelled": "✕ Cancelled",
+    "pending": "Pending"
+  },
+  "cancellationReasonPrefix": "Reason: {{reason}}",
+  "fare": "Fare",
+  "cancel": "Cancel",
+  "startTrip": "Start Trip",
+  "completeTrip": "Complete Trip",
+  "ratePassenger": "⭐ Rate Passenger",
+  "removeFromHistory": "Remove from history",
+  "sectionUpcoming": "Upcoming",
+  "sectionPast": "Past",
+  "emptyTitle": "No Trips Yet",
+  "emptySubtitle": "Accepted offers and trip history will show up here",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Retry",
+  "removeTripAlert": {
+    "title": "Remove Trip",
+    "message": "Remove this trip from your history? This won't affect the passenger's records.",
+    "cancel": "Cancel",
+    "confirm": "Remove"
+  },
+  "errors": {
+    "loadTrips": "Failed to load trips",
+    "updateTrip": "Failed to update trip",
+    "cancelTrip": "Failed to cancel trip",
+    "removeTrip": "Failed to remove trip"
+  }
+}

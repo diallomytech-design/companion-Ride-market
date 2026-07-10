@@ -1,0 +1,41 @@
+{
+  "title": "Publier un trajet",
+  "subtitle": "Partagez votre trajet et gagnez de l'argent",
+  "sectionWhere": "Où",
+  "sectionWhen": "Quand",
+  "sectionPriceSeats": "Prix et places",
+  "sectionVehicle": "Votre véhicule",
+  "sectionComfort": "Niveau de confort",
+  "sectionAmenities": "Équipements",
+  "postButton": "Publier le trajet",
+  "errorMissingRoute": "Veuillez indiquer votre point de départ et votre destination",
+  "errorSameRoute": "Le point de départ et la destination doivent être différents",
+  "errorInvalidPrice": "Veuillez indiquer un prix par place valide",
+  "errorMissingDriverId": "Identifiant chauffeur introuvable",
+  "errorFallback": "Échec de la publication du trajet. Veuillez réessayer.",
+  "successTitle": "Succès",
+  "successMessage": "Trajet publié ! Les passagers peuvent maintenant le voir et le réserver.",
+  "route": {
+    "leavingFrom": "Départ de...",
+    "goingTo": "Destination..."
+  },
+  "dateTime": {
+    "departure": "Départ",
+    "estimatedArrival": "Arrivée estimée",
+    "close": "Fermer",
+    "done": "Terminé"
+  },
+  "pricing": {
+    "perSeatSuffix": "/place"
+  },
+  "vehicle": {
+    "loading": "Chargement du véhicule...",
+    "noVehicle": "Aucun véhicule enregistré",
+    "plate": "Plaque {{plate}}"
+  },
+  "comfortLevel": {
+    "economy": "Économique",
+    "comfort": "Confort",
+    "premium": "Premium"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "back": "← Back",
+  "title": "Saved Places",
+  "infoText": "Save your frequently used locations for quick booking",
+  "emptyText": "No saved places yet",
+  "emptySubtext": "Add your home, work, or favorite locations",
+  "addNewPlace": "Add New Place",
+  "labels": {
+    "home": "Home",
+    "work": "Work",
+    "momsHouse": "Mom's House"
+  },
+  "addPlaceAlert": {
+    "title": "Add New Place",
+    "message": "Add a saved location",
+    "home": "Home",
+    "work": "Work",
+    "favorite": "Favorite",
+    "cancel": "Cancel"
+  },
+  "homeAddressPrompt": {
+    "title": "Home Address",
+    "message": "Enter your home address"
+  },
+  "workAddressPrompt": {
+    "title": "Work Address",
+    "message": "Enter your work address"
+  },
+  "favoriteNamePrompt": {
+    "title": "Favorite Place Name",
+    "message": "Enter a name for this place"
+  },
+  "addressPrompt": {
+    "title": "Address",
+    "message": "Enter the address"
+  },
+  "deleteAlert": {
+    "title": "Delete Place",
+    "message": "Are you sure?",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "editAddressPrompt": {
+    "title": "Edit Address",
+    "message": "Update the address"
+  }
+}

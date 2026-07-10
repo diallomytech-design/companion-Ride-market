@@ -1,0 +1,8 @@
+{
+  "banner": "🎙️ Pennsylvania law requires your consent before this trip's audio can be recorded for safety. Recordings are encrypted and only reviewed if a safety report is filed.",
+  "allow": "Allow Recording",
+  "decline": "Don't Record",
+  "errors": {
+    "respondFailed": "Failed to save your response. Please try again."
+  }
+}

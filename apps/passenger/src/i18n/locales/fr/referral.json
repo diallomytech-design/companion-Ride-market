@@ -1,0 +1,29 @@
+{
+  "back": "← Retour",
+  "title": "Programme de parrainage",
+  "lifetimeEarnings": "Gains totaux",
+  "bonusText_one": "{{count}} ami(e) parrainé(e) • {{amount}} $ gagnés",
+  "bonusText_other": "{{count}} amis parrainés • {{amount}} $ gagnés",
+  "yourReferralCode": "VOTRE CODE DE PARRAINAGE",
+  "codeLabel": "Partagez ce code avec vos amis",
+  "copy": "Copier",
+  "shareCode": "📤 Partager le code",
+  "howItWorks": "COMMENT ÇA MARCHE",
+  "steps": {
+    "step1": { "title": "Partagez votre code", "desc": "Envoyez votre code de parrainage à vos amis et à votre famille" },
+    "step2": { "title": "Ils s'inscrivent", "desc": "Votre ami crée un compte en utilisant votre code" },
+    "step3": { "title": "Ils effectuent leur premier trajet", "desc": "Ils effectuent leur premier trajet (min. 15 $)" },
+    "step4": { "title": "Gagnez un bonus", "desc": "Vous recevez tous les deux {{amount}} $ en crédits instantanément" }
+  },
+  "referredFriends": "AMIS PARRAINÉS ({{count}})",
+  "pending": "En attente",
+  "infoText": "Aucune limite de parrainages ! Gagnez des crédits illimités en parrainant vos amis.",
+  "copiedAlert": {
+    "title": "Copié !",
+    "message": "Code de parrainage {{code}} copié dans le presse-papiers"
+  },
+  "shareAlert": {
+    "title": "Partager le code de parrainage",
+    "message": "Partagez votre code {{code}} avec vos amis et gagnez {{amount}} $ par parrainage !"
+  }
+}

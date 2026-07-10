@@ -18,7 +18,11 @@
       "adaptiveIcon": {
         "backgroundColor": "#1F1F1F",
         "foregroundImage": "./assets/images/icon.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "allowBackup": false
     },
     "web": {
       "output": "single",
@@ -38,13 +42,27 @@
         }
       ],
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Companion Driver to use Face ID to lock the app."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Companion Driver records trip audio for safety. Recordings are encrypted and only reviewed if a safety report is filed."
+        }
+      ]
     ],
     "experiments": {},
     "extra": {
       "eas": {
-        "projectId": "companion-driver"
+        "projectId": "9f664a5b-e058-44c9-96c2-760db859bc62"
       }
-    }
+    },
+    "owner": "cmahwa529"
   }
 }

@@ -1,0 +1,69 @@
+{
+  "back": "← Retour",
+  "title": "Préférences de trajet",
+  "infoBanner": "Personnalisez votre expérience de trajet. Les chauffeurs verront vos préférences et adapteront leur style.",
+  "music": {
+    "title": "Préférence musicale",
+    "desc": "Contrôlez l'ambiance de votre trajet",
+    "off": "Éteinte",
+    "soft": "Douce",
+    "normal": "Normale",
+    "loud": "Forte"
+  },
+  "temperature": {
+    "title": "Température",
+    "desc": "Définissez votre niveau de confort",
+    "cold": "❄️ Froid",
+    "normal": "😊 Normal",
+    "warm": "🔥 Chaud"
+  },
+  "conversation": {
+    "title": "Niveau de conversation",
+    "desc": "À quel point voulez-vous que votre chauffeur soit bavard ?",
+    "quiet": "Silencieux",
+    "normal": "Normal",
+    "chatty": "Bavard"
+  },
+  "window": {
+    "title": "Fenêtre",
+    "desc": "Préférence d'air frais",
+    "closed": "Fermée",
+    "slightlyOpen": "Légèrement ouverte",
+    "open": "Ouverte"
+  },
+  "route": {
+    "title": "Préférence d'itinéraire",
+    "desc": "Comment aimez-vous voyager ?",
+    "fastest": "⚡ Le plus rapide",
+    "scenic": "🌳 Panoramique"
+  },
+  "smoking": {
+    "title": "Politique de tabac",
+    "desc": "Votre préférence concernant le tabac",
+    "noSmoking": "Interdit de fumer",
+    "okOutside": "OK à l'extérieur",
+    "okAnytime": "OK à tout moment"
+  },
+  "toggles": {
+    "petFriendly": { "label": "Animaux acceptés", "desc": "J'ai des animaux ou je suis à l'aise avec eux" },
+    "foodAndDrinks": { "label": "Nourriture et boissons", "desc": "Les chauffeurs peuvent proposer des collations ou des boissons" },
+    "shareRide": { "label": "Partager le trajet avec d'autres", "desc": "Je suis à l'aise de partager le trajet avec d'autres passagers" }
+  },
+  "resetToDefault": "Réinitialiser par défaut",
+  "savePreferences": "💾 Enregistrer les préférences",
+  "savedSuccess": "✓ Préférences enregistrées avec succès !",
+  "errors": {
+    "genericTitle": "Erreur",
+    "saveFailed": "Échec de l'enregistrement des préférences"
+  },
+  "resetAlert": {
+    "title": "Réinitialiser les préférences",
+    "message": "Voulez-vous vraiment réinitialiser les préférences par défaut ?",
+    "cancel": "Annuler",
+    "reset": "Réinitialiser"
+  },
+  "resetCompleteAlert": {
+    "title": "Réinitialisation terminée",
+    "message": "Les préférences ont été réinitialisées par défaut."
+  }
+}

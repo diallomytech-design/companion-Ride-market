@@ -1,0 +1,32 @@
+{
+  "back": "← Retour",
+  "title": "Notifications",
+  "clearAll": "Tout effacer",
+  "clearAllAlert": {
+    "title": "Tout effacer",
+    "message": "Supprimer toutes les notifications ?",
+    "cancel": "Annuler",
+    "delete": "Supprimer"
+  },
+  "filters": {
+    "all": "Toutes ({{count}})",
+    "unread": "Non lues ({{count}})"
+  },
+  "emptyText": {
+    "unread": "Aucune notification non lue",
+    "all": "Aucune notification pour le moment"
+  },
+  "emptySubtext": {
+    "unread": "Revenez plus tard pour les mises à jour",
+    "all": "Nous vous informerons de vos trajets et offres"
+  },
+  "actionAlertTitle": "Action",
+  "actionAlertMessage": "Effectuer : {{action}}",
+  "items": {
+    "1": { "title": "Chauffeur bientôt arrivé", "message": "Sarah Miller arrive dans 5 minutes. Soyez prêt(e) au lieu de prise en charge.", "timestamp": "il y a 2 min", "actionLabel": "Suivre le chauffeur" },
+    "2": { "title": "Trajet terminé", "message": "Votre trajet vers Baltimore est terminé. Coût total : 45,50 $", "timestamp": "il y a 1 heure", "actionLabel": "Évaluer le trajet" },
+    "3": { "title": "Offre spéciale", "message": "Obtenez 25 % de réduction sur votre prochain trajet avec le code SUMMER25", "timestamp": "il y a 3 heures", "actionLabel": "Appliquer le code" },
+    "4": { "title": "Activer les notifications", "message": "Activez les notifications pour recevoir des mises à jour en temps réel sur vos trajets", "timestamp": "Hier" },
+    "5": { "title": "Évaluez votre chauffeur", "message": "Comment s'est passée votre expérience avec Mike Johnson ? Laissez un avis.", "timestamp": "il y a 2 jours", "actionLabel": "Évaluer maintenant" }
+  }
+}

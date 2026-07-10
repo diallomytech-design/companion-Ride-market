@@ -1,0 +1,43 @@
+{
+  "defaultName": "Utilisateur",
+  "editLink": "Modifier le profil",
+  "stats": {
+    "tripsTaken": "Trajets effectués",
+    "memberSince": "Membre depuis"
+  },
+  "menu": {
+    "editProfile": "Modifier le profil",
+    "ridePreferences": "Préférences de trajet",
+    "tripAnalytics": "Analyses de trajets",
+    "settings": "Paramètres",
+    "helpSupport": "Aide et assistance",
+    "signOut": "Se déconnecter"
+  },
+  "photoAlert": {
+    "title": "Photo de profil",
+    "message": "Choisissez une option",
+    "takePhoto": "Prendre une photo",
+    "chooseFromLibrary": "Choisir dans la bibliothèque",
+    "cancel": "Annuler"
+  },
+  "permission": {
+    "title": "Autorisation requise",
+    "message": "L'accès à la caméra est nécessaire pour changer votre photo de profil"
+  },
+  "errors": {
+    "uploadFailed": "Échec de l'envoi de la photo. Veuillez réessayer.",
+    "captureFailed": "Échec de la capture de la photo",
+    "selectFailed": "Échec de la sélection de la photo",
+    "genericTitle": "Erreur"
+  },
+  "signOutAlert": {
+    "title": "Se déconnecter",
+    "message": "Voulez-vous vraiment vous déconnecter ?",
+    "cancel": "Annuler",
+    "confirm": "Se déconnecter"
+  },
+  "supportAlert": {
+    "title": "Assistance",
+    "message": "Contactez support@companion.app"
+  }
+}

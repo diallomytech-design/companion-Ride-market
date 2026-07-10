@@ -1,0 +1,33 @@
+{
+  "back": "← Retour",
+  "headerTitle": "Confirmer et payer",
+  "departure": "📅 Départ",
+  "promoCode": {
+    "title": "Code promo",
+    "placeholder": "Entrez le code promo",
+    "apply": "Appliquer",
+    "applied": "✓ {{code}} appliqué"
+  },
+  "priceBreakdown": {
+    "title": "Détail du prix",
+    "oneSeat": "1 place",
+    "seatsSubtotal": "{{price}} $ × {{count}} places",
+    "discount": "Réduction",
+    "total": "Total"
+  },
+  "disclaimer": "Votre carte sera autorisée maintenant mais ne sera pas débitée. Vous ne serez débité que si {{name}} accepte votre demande — s'il refuse, l'autorisation est automatiquement annulée.",
+  "payButton": "Confirmer et payer {{amount}} $",
+  "success": {
+    "title": "Demande envoyée !",
+    "subtitle": "Votre carte a été autorisée — vous ne serez débité que si {{name}} accepte. Vous serez averti dès sa réponse.",
+    "done": "Terminé"
+  },
+  "alerts": {
+    "errorTitle": "Erreur",
+    "promoValidationError": "Échec de la validation du code promo",
+    "invalidCodeTitle": "Code invalide",
+    "invalidCodeMessage": "Ce code promo ne peut pas être appliqué",
+    "paymentFailedTitle": "Échec du paiement",
+    "paymentErrorFallback": "Échec du paiement"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "cashout": {
+    "availableToCashOut": "Available to Cash Out",
+    "setupHelperText": "Set up payouts with Stripe to receive your earnings directly to your bank account.",
+    "setUpPayouts": "Set Up Payouts",
+    "cashOutAmount": "Cash Out {{amount}}",
+    "noBalanceAvailable": "No Balance Available Yet",
+    "alerts": {
+      "errorTitle": "Error",
+      "setupErrorFallback": "Failed to start payout setup",
+      "successTitle": "Success",
+      "successMessage": "Your cashout is on its way — funds typically arrive in 1-2 business days.",
+      "cashoutFailedTitle": "Cashout Failed",
+      "cashoutErrorFallback": "Failed to cash out"
+    }
+  },
+  "earnings": {
+    "totalEarnings": "Total Earnings",
+    "completedTrips_one": "{{count}} completed trip",
+    "completedTrips_other": "{{count}} completed trips",
+    "cashOut": "💵 Cash Out",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month",
+    "last6Weeks": "Last 6 Weeks"
+  }
+}

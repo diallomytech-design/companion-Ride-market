@@ -1,0 +1,16 @@
+{
+  "conversations": {
+    "headerTitle": "Messages",
+    "errorFallback": "Failed to load conversations",
+    "defaultPassengerName": "Passenger",
+    "emptyHeading": "No conversations yet",
+    "emptySubtext": "Open a ride's passenger list to start one."
+  },
+  "chat": {
+    "participantRole": "Passenger",
+    "emptyGreeting": "Say hello to {{name}}",
+    "inputPlaceholder": "Type a message...",
+    "errorTitle": "Error",
+    "sendErrorFallback": "Failed to send message"
+  }
+}

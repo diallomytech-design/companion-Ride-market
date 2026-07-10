@@ -8,6 +8,7 @@ import {
   Alert,
   TextInput,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -27,6 +28,7 @@ interface ReferredFriend {
 
 export function ReferralScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('referral');
   const [referralCode] = useState<ReferralCode>({
     code: 'MYTURN25',
     reward: 25,
@@ -58,13 +60,13 @@ export function ReferralScreen({ navigation }: any) {
   ]);
 
   const handleCopyCode = () => {
-    Alert.alert('Copied!', `Referral code ${referralCode.code} copied to clipboard`);
+    Alert.alert(t('copiedAlert.title'), t('copiedAlert.message', { code: referralCode.code }));
   };
 
   const handleShareCode = () => {
     Alert.alert(
-      'Share Referral Code',
-      `Share your code ${referralCode.code} with friends and earn $${referralCode.reward} per referral!`
+      t('shareAlert.title'),
+      t('shareAlert.message', { code: referralCode.code, amount: referralCode.reward })
     );
   };
 
@@ -84,11 +86,11 @@ export function ReferralScreen({ navigation }: any) {
         >
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Referral Program
+            {t('title')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
@@ -100,17 +102,17 @@ export function ReferralScreen({ navigation }: any) {
             { backgroundColor: theme.colors.lime },
           ]}
         >
-          <Text style={styles.bonusLabel}>Lifetime Earnings</Text>
+          <Text style={styles.bonusLabel}>{t('lifetimeEarnings')}</Text>
           <Text style={styles.bonusAmount}>$75</Text>
           <Text style={styles.bonusText}>
-            {referralCode.referrals} friends referred • {referralCode.referrals * referralCode.reward} earned
+            {t('bonusText', { count: referralCode.referrals, amount: referralCode.referrals * referralCode.reward })}
           </Text>
         </View>
 
         {/* Referral Code */}
         <View style={styles.section}>
           <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            YOUR REFERRAL CODE
+            {t('yourReferralCode')}
           </Text>
 
           <View
@@ -121,7 +123,7 @@ export function ReferralScreen({ navigation }: any) {
           >
             <View style={styles.codeContainer}>
               <Text style={[styles.codeLabel, { color: theme.colors.textSecondary }]}>
-                Share this code with friends
+                {t('codeLabel')}
               </Text>
               <Text style={[styles.codeText, { color: theme.colors.lime }]}>
                 {referralCode.code}
@@ -132,7 +134,7 @@ export function ReferralScreen({ navigation }: any) {
               style={[styles.copyButton, { backgroundColor: theme.colors.lime }]}
               onPress={handleCopyCode}
             >
-              <Text style={styles.copyButtonText}>Copy</Text>
+              <Text style={styles.copyButtonText}>{t('copy')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -140,14 +142,14 @@ export function ReferralScreen({ navigation }: any) {
             style={[styles.shareButton, { backgroundColor: theme.colors.lime }]}
             onPress={handleShareCode}
           >
-            <Text style={styles.shareButtonText}>📤 Share Code</Text>
+            <Text style={styles.shareButtonText}>{t('shareCode')}</Text>
           </TouchableOpacity>
         </View>
 
         {/* How It Works */}
         <View style={styles.section}>
           <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            HOW IT WORKS
+            {t('howItWorks')}
           </Text>
 
           <View
@@ -159,10 +161,10 @@ export function ReferralScreen({ navigation }: any) {
             <Text style={styles.stepNumber}>1</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.stepTitle, { color: theme.colors.textPrimary }]}>
-                Share Your Code
+                {t('steps.step1.title')}
               </Text>
               <Text style={[styles.stepDesc, { color: theme.colors.textSecondary }]}>
-                Send your referral code to friends and family
+                {t('steps.step1.desc')}
               </Text>
             </View>
           </View>
@@ -176,10 +178,10 @@ export function ReferralScreen({ navigation }: any) {
             <Text style={styles.stepNumber}>2</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.stepTitle, { color: theme.colors.textPrimary }]}>
-                They Sign Up
+                {t('steps.step2.title')}
               </Text>
               <Text style={[styles.stepDesc, { color: theme.colors.textSecondary }]}>
-                Your friend creates account using your code
+                {t('steps.step2.desc')}
               </Text>
             </View>
           </View>
@@ -193,10 +195,10 @@ export function ReferralScreen({ navigation }: any) {
             <Text style={styles.stepNumber}>3</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.stepTitle, { color: theme.colors.textPrimary }]}>
-                Complete First Ride
+                {t('steps.step3.title')}
               </Text>
               <Text style={[styles.stepDesc, { color: theme.colors.textSecondary }]}>
-                They complete their first ride (min $15)
+                {t('steps.step3.desc')}
               </Text>
             </View>
           </View>
@@ -210,10 +212,10 @@ export function ReferralScreen({ navigation }: any) {
             <Text style={styles.stepNumber}>4</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.stepTitle, { color: theme.colors.textPrimary }]}>
-                Earn Bonus
+                {t('steps.step4.title')}
               </Text>
               <Text style={[styles.stepDesc, { color: theme.colors.textSecondary }]}>
-                Both get ${referralCode.reward} in credits instantly
+                {t('steps.step4.desc', { amount: referralCode.reward })}
               </Text>
             </View>
           </View>
@@ -222,7 +224,7 @@ export function ReferralScreen({ navigation }: any) {
         {/* Referred Friends */}
         <View style={styles.section}>
           <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            REFERRED FRIENDS ({referralCode.referrals})
+            {t('referredFriends', { count: referralCode.referrals })}
           </Text>
 
           {referredFriends.map((friend) => (
@@ -259,7 +261,7 @@ export function ReferralScreen({ navigation }: any) {
                     },
                   ]}
                 >
-                  {friend.status === 'completed' ? `+$${friend.reward}` : 'Pending'}
+                  {friend.status === 'completed' ? `+$${friend.reward}` : t('pending')}
                 </Text>
               </View>
             </View>
@@ -278,7 +280,7 @@ export function ReferralScreen({ navigation }: any) {
         >
           <Text style={styles.infoIcon}>ℹ️</Text>
           <Text style={[styles.infoText, { color: theme.colors.textPrimary }]}>
-            No limit on referrals! Earn unlimited credits by referring friends.
+            {t('infoText')}
           </Text>
         </View>
 

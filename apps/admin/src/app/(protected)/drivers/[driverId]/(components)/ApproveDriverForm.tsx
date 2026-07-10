@@ -1,14 +1,38 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createBrowserSupabase } from '@/lib/supabase/browser';
+import { useRouter } from 'next/navigation';
 
 export function ApproveDriverForm({ driverId }: { driverId: string }) {
   const [loading, setLoading] = useState(false);
+  const [action, setAction] = useState<'approve' | 'reject' | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const router = useRouter();
 
-  const handleApprove = async () => {
+  useEffect(() => {
+    const getUser = async () => {
+      const supabase = createBrowserSupabase();
+      const { data: { user } } = await supabase.auth.getUser();
+      setUserId(user?.id || null);
+    };
+    getUser();
+  }, []);
+
+  const handleApprove = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!userId) {
+      setError('Not authenticated');
+      return;
+    }
+
+    if (loading) return;
+    setAction('approve');
     setLoading(true);
     setError(null);
     setMessage(null);
@@ -18,6 +42,7 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
+        body: JSON.stringify({}),
       });
 
       if (!response.ok) {
@@ -25,20 +50,34 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
         throw new Error(data.error || 'Failed to approve');
       }
 
-      setMessage('Driver approved successfully!');
+      setMessage('✓ Driver approved successfully! Redirecting...');
+      setTimeout(() => {
+        router.push('/drivers');
+      }, 2000);
     } catch (err) {
+      console.error('[ApproveForm] Approval error:', err);
       setError(err instanceof Error ? err.message : 'Approval failed');
-    } finally {
       setLoading(false);
+      setAction(null);
     }
   };
 
-  const handleReject = async () => {
+  const handleReject = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!userId) {
+      setError('Not authenticated');
+      return;
+    }
+
     if (!rejectionReason.trim()) {
       setError('Please provide a rejection reason');
       return;
     }
 
+    if (loading) return;
+    setAction('reject');
     setLoading(true);
     setError(null);
     setMessage(null);
@@ -56,12 +95,15 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
         throw new Error(data.error || 'Failed to reject');
       }
 
-      setMessage('Driver rejected. They have been notified.');
-      setRejectionReason('');
+      setMessage('✓ Driver rejected. Redirecting...');
+      setTimeout(() => {
+        router.push('/drivers');
+      }, 2000);
     } catch (err) {
+      console.error('[RejectForm] Rejection error:', err);
       setError(err instanceof Error ? err.message : 'Rejection failed');
-    } finally {
       setLoading(false);
+      setAction(null);
     }
   };
 
@@ -91,6 +133,7 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
           value={rejectionReason}
           onChange={(e) => setRejectionReason(e.target.value)}
           placeholder="Explain why the documents are being rejected..."
+          disabled={loading}
           style={{
             width: '100%',
             minHeight: '100px',
@@ -100,14 +143,16 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
             fontSize: '14px',
             fontFamily: 'inherit',
             boxSizing: 'border-box',
+            opacity: loading ? 0.6 : 1,
           }}
         />
       </div>
 
       <div style={{ display: 'flex', gap: '10px' }}>
         <button
+          type="button"
           onClick={handleApprove}
-          disabled={loading}
+          disabled={loading || !userId}
           style={{
             padding: '12px 24px',
             backgroundColor: '#4caf50',
@@ -116,15 +161,16 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
             borderRadius: '4px',
             fontSize: '14px',
             fontWeight: '600',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.7 : 1,
+            cursor: loading || !userId ? 'not-allowed' : 'pointer',
+            opacity: loading || !userId ? 0.7 : 1,
           }}
         >
-          {loading ? 'Processing...' : 'Approve Driver'}
+          {loading && action === 'approve' ? 'Processing...' : 'Approve Driver'}
         </button>
         <button
+          type="button"
           onClick={handleReject}
-          disabled={loading}
+          disabled={loading || !userId}
           style={{
             padding: '12px 24px',
             backgroundColor: '#d32f2f',
@@ -133,11 +179,11 @@ export function ApproveDriverForm({ driverId }: { driverId: string }) {
             borderRadius: '4px',
             fontSize: '14px',
             fontWeight: '600',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.7 : 1,
+            cursor: loading || !userId ? 'not-allowed' : 'pointer',
+            opacity: loading || !userId ? 0.7 : 1,
           }}
         >
-          {loading ? 'Processing...' : 'Reject Driver'}
+          {loading && action === 'reject' ? 'Processing...' : 'Reject Driver'}
         </button>
       </div>
     </div>

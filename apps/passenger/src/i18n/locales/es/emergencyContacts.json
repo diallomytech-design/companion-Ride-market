@@ -1,0 +1,32 @@
+{
+  "back": "← Atrás",
+  "title": "Contactos de emergencia",
+  "emptyText": "Aún no hay contactos de emergencia",
+  "addEmergencyContact": "+ Agregar contacto de emergencia",
+  "demoRelation": "Hermano",
+  "form": {
+    "title": "Agregar contacto de emergencia",
+    "name": "Nombre",
+    "namePlaceholder": "Nombre completo",
+    "relation": "Parentesco",
+    "relationPlaceholder": "ej.: Hermano, Hermana, Padre/Madre",
+    "phone": "Número de teléfono",
+    "cancel": "Cancelar",
+    "addContact": "Agregar contacto"
+  },
+  "errors": {
+    "genericTitle": "Error",
+    "missingFieldsMessage": "Complete todos los campos",
+    "addFailedMessage": "Error al agregar el contacto"
+  },
+  "successAlert": {
+    "title": "Éxito",
+    "message": "Contacto de emergencia agregado"
+  },
+  "deleteAlert": {
+    "title": "Eliminar contacto",
+    "message": "¿Está seguro/a de que desea eliminar este contacto de emergencia?",
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  }
+}

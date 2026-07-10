@@ -1,0 +1,66 @@
+{
+  "headerTitle": "Mes trajets",
+  "tripCount_one": "{{count}} trajet au total",
+  "tripCount_other": "{{count}} trajets au total",
+  "timeTBD": "Heure à confirmer",
+  "defaultDriverName": "Chauffeur",
+  "status": {
+    "ongoing": "🚗 En cours",
+    "confirmed": "📍 Confirmé",
+    "completed": "✓ Terminé",
+    "cancelled": "✕ Annulé",
+    "pending": "⏳ En attente"
+  },
+  "cancellationReasonPrefix": "Motif : {{reason}}",
+  "totalPaid": "Total payé",
+  "youRated": "Votre note : {{stars}}",
+  "cancelTrip": "Annuler le trajet",
+  "rateTrip": "⭐ Évaluer le trajet",
+  "removeFromHistory": "Retirer de l'historique",
+  "sectionUpcoming": "À venir",
+  "sectionPast": "Passés",
+  "errorPrefix": "Erreur : {{message}}",
+  "retry": "Réessayer",
+  "emptyTitle": "Aucun trajet pour le moment",
+  "emptySubtitle": "Réservez un trajet pour le voir ici",
+  "findARide": "🔍 Trouver un trajet",
+  "removeTripAlert": {
+    "title": "Supprimer le trajet",
+    "message": "Supprimer ce trajet de votre historique ? Cela n'affectera pas les données du chauffeur.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer"
+  },
+  "errors": {
+    "loadTrips": "Échec du chargement des trajets",
+    "cancelTrip": "Échec de l'annulation du trajet",
+    "removeTrip": "Échec de la suppression du trajet"
+  },
+  "myRequests": {
+    "tabLabel": "Demandes",
+    "maxPrice": "Prix maximum",
+    "seats_one": "{{count}} place",
+    "seats_other": "{{count}} places",
+    "cancelRequest": "Annuler la demande",
+    "viewRide": "🔍 Trouver ce trajet",
+    "completeBooking": "💳 Finaliser votre réservation",
+    "privateBadge": "🔒 Privé",
+    "emptyTitle": "Aucune demande de trajet",
+    "emptySubtitle": "Lorsqu'une recherche ne donne aucun résultat, vous pouvez demander un trajet et nous vous préviendrons dès qu'un chauffeur en publiera un",
+    "status": {
+      "open": "🔎 Ouverte",
+      "fulfilled": "✓ Comblée",
+      "cancelled": "✕ Annulée",
+      "expired": "⏱ Expirée"
+    },
+    "cancelAlert": {
+      "title": "Annuler la demande",
+      "message": "Annuler cette demande de trajet ? Les chauffeurs ne pourront plus la voir.",
+      "dismiss": "Conserver",
+      "confirm": "Annuler la demande"
+    },
+    "errors": {
+      "cancelFailed": "Échec de l'annulation de la demande de trajet",
+      "rideUnavailable": "Ce trajet n'est plus disponible. Veuillez effectuer une nouvelle recherche."
+    }
+  }
+}

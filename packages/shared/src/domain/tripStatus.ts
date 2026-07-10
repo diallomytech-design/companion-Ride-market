@@ -1,19 +1,22 @@
 import { TripStatus, RideOfferStatus } from '../supabase/types';
 
-export const TRIP_STATUS_LABELS: Record<TripStatus, string> = {
-  pending: 'Awaiting Confirmation',
-  confirmed: 'Confirmed',
-  ongoing: 'In Progress',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
+// Paths into the "shared" i18next namespace (see domain/i18n/index.ts).
+// Not the label text itself - resolve with t(key, { ns: 'shared' }).
+export const TRIP_STATUS_I18N_KEYS: Record<TripStatus, string> = {
+  pending: 'tripStatus.pending',
+  confirmed: 'tripStatus.confirmed',
+  ongoing: 'tripStatus.ongoing',
+  completed: 'tripStatus.completed',
+  cancelled: 'tripStatus.cancelled',
 };
 
-export const OFFER_STATUS_LABELS: Record<RideOfferStatus, string> = {
-  pending: 'Awaiting Response',
-  accepted: 'Accepted',
-  declined: 'Declined',
-  expired: 'Expired',
-  cancelled: 'Cancelled',
+export const OFFER_STATUS_I18N_KEYS: Record<RideOfferStatus, string> = {
+  pending: 'offerStatus.pending',
+  accepted: 'offerStatus.accepted',
+  declined: 'offerStatus.declined',
+  expired: 'offerStatus.expired',
+  cancelled: 'offerStatus.cancelled',
+  payment_failed: 'offerStatus.paymentFailed',
 };
 
 export const getTripStatusColor = (status: TripStatus): string => {

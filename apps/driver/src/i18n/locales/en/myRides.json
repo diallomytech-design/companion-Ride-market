@@ -1,0 +1,20 @@
+{
+  "errors": {
+    "loadRides": "Failed to load rides",
+    "cancelRide": "Failed to cancel ride"
+  },
+  "cancelPreview": "Every booked passenger on this ride will be fully refunded and notified, and this will count against your cancellation rate.",
+  "seats": "Seats",
+  "perSeat": "Per Seat",
+  "total": "Total",
+  "cancelRideButton": "Cancel Ride",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Retry",
+  "emptyTitle": "No Rides Posted",
+  "emptySubtitle": "Go to the Post tab to create a new ride",
+  "status": {
+    "active": "ACTIVE",
+    "cancelled": "CANCELLED",
+    "completed": "COMPLETED"
+  }
+}

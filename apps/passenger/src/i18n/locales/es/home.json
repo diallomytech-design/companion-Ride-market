@@ -1,0 +1,47 @@
+{
+  "tagline": "Viajen juntos",
+  "greeting": {
+    "morning": "Buenos días, {{name}}",
+    "afternoon": "Buenas tardes, {{name}}",
+    "evening": "Buenas noches, {{name}}",
+    "defaultName": "Viajero"
+  },
+  "stats": {
+    "trips_one": "{{count}} viaje",
+    "trips_other": "{{count}} viajes",
+    "since": "Desde {{year}}"
+  },
+  "search": {
+    "leavingFrom": "Salida",
+    "pickupPlaceholder": "Ingrese el lugar de recogida",
+    "goingTo": "Destino",
+    "destinationPlaceholder": "Ingrese el destino",
+    "date": "Fecha",
+    "seats": "Asientos",
+    "findRides": "🔍 Buscar viajes"
+  },
+  "quickActions": {
+    "search": "Buscar",
+    "messages": "Mensajes"
+  },
+  "nextTrip": {
+    "title": "Su próximo viaje",
+    "empty": "No hay próximos viajes programados"
+  },
+  "leavingSoon": {
+    "title": "Salidas próximas",
+    "viewAll": "Ver todo",
+    "empty": "No hay viajes saliendo pronto",
+    "perSeat": "/asiento"
+  },
+  "suggestedRoutes": "Viajes sugeridos",
+  "earnCard": {
+    "title": "🚗 Gane dinero conduciendo",
+    "subtitle": "Comparta su viaje, divida el costo",
+    "alertTitle": "Conviértase en conductor",
+    "alertMessage": "¡Función disponible próximamente!"
+  },
+  "errorBothCities": "Ingrese ambas ciudades",
+  "close": "Cerrar",
+  "defaultAvatarInitial": "U"
+}

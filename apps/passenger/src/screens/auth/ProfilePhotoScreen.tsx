@@ -10,13 +10,16 @@ import {
   Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { useSessionStore } from '@/store/session.store';
 import { uploadProfilePicture } from '@/lib/supabase';
+import { imageToArrayBuffer } from '@/utils/imageToArrayBuffer';
 
 export function ProfilePhotoScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('auth');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const userId = useSessionStore((s) => s.userId);
@@ -30,7 +33,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
       if (useCamera) {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
-          Alert.alert('Permission required', 'Camera access is needed to take a photo');
+          Alert.alert(t('profilePhoto.permissionRequiredTitle'), t('profilePhoto.cameraPermissionMessage'));
           return;
         }
         result = await ImagePicker.launchCameraAsync({
@@ -41,7 +44,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
       } else {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
-          Alert.alert('Permission required', 'Photo library access is needed');
+          Alert.alert(t('profilePhoto.permissionRequiredTitle'), t('profilePhoto.libraryPermissionMessage'));
           return;
         }
         result = await ImagePicker.launchImageLibraryAsync({
@@ -57,7 +60,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
       }
     } catch (error) {
       console.error('Error picking image:', error);
-      Alert.alert('Error', 'Failed to pick image');
+      Alert.alert(t('error', { ns: 'common' }), t('profilePhoto.errorPickImage'));
     } finally {
       setLoading(false);
     }
@@ -67,16 +70,17 @@ export function ProfilePhotoScreen({ navigation }: any) {
     try {
       setLoading(true);
       if (selectedImage && userId) {
-        const { avatarUrl, error } = await uploadProfilePicture(userId, selectedImage);
+        const arrayBuffer = await imageToArrayBuffer(selectedImage);
+        const { avatarUrl, error } = await uploadProfilePicture(userId, arrayBuffer);
         if (error) {
-          Alert.alert('Error', 'Failed to upload photo. Please try again.');
+          Alert.alert(t('error', { ns: 'common' }), t('profilePhoto.errorUploadPhoto'));
           return;
         }
         setAvatarUri({ avatarUri: avatarUrl });
       }
       navigation.replace('Main');
     } catch (error) {
-      Alert.alert('Error', 'Failed to save photo');
+      Alert.alert(t('error', { ns: 'common' }), t('profilePhoto.errorSavePhoto'));
     } finally {
       setLoading(false);
     }
@@ -87,7 +91,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
       setLoading(true);
       navigation.replace('Main');
     } catch (error) {
-      Alert.alert('Error', 'Failed to skip photo setup');
+      Alert.alert(t('error', { ns: 'common' }), t('profilePhoto.errorSkip'));
     } finally {
       setLoading(false);
     }
@@ -101,10 +105,10 @@ export function ProfilePhotoScreen({ navigation }: any) {
       >
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-          Add Your Photo
+          {t('profilePhoto.title')}
         </Text>
         <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-          Help passengers recognize you with a clear profile photo
+          {t('profilePhoto.subtitle')}
         </Text>
       </View>
 
@@ -122,7 +126,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
             ]}
           >
             <Text style={[styles.placeholderText, { color: theme.colors.textSecondary }]}>
-              No photo selected
+              {t('profilePhoto.noPhotoSelected')}
             </Text>
           </View>
         )}
@@ -142,7 +146,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
             <ActivityIndicator color="#1F1F1F" />
           ) : (
             <Text style={[styles.photoButtonText, { color: '#1F1F1F' }]}>
-              Take Photo
+              {t('profilePhoto.takePhoto')}
             </Text>
           )}
         </TouchableOpacity>
@@ -160,7 +164,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
             <ActivityIndicator color={theme.colors.textPrimary} />
           ) : (
             <Text style={[styles.photoButtonText, { color: theme.colors.textPrimary }]}>
-              Choose from Library
+              {t('profilePhoto.chooseFromLibrary')}
             </Text>
           )}
         </TouchableOpacity>
@@ -179,7 +183,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
           <ActivityIndicator color="#1F1F1F" />
         ) : (
           <Text style={[styles.continueBtnText, { color: '#1F1F1F' }]}>
-            Continue
+            {t('profilePhoto.continue')}
           </Text>
         )}
       </TouchableOpacity>
@@ -191,7 +195,7 @@ export function ProfilePhotoScreen({ navigation }: any) {
             { color: theme.colors.textTertiary },
           ]}
         >
-          Skip for now
+          {t('profilePhoto.skipForNow')}
         </Text>
       </TouchableOpacity>
       </ScrollView>

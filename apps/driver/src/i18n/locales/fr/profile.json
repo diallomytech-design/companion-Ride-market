@@ -1,0 +1,46 @@
+{
+  "defaultName": "Chauffeur",
+  "memberSince": "Membre",
+  "yourVehicle": "VOTRE VÉHICULE",
+  "yearsDriving_one": "{{count}}+ an de conduite",
+  "yearsDriving_other": "{{count}}+ ans de conduite",
+  "badgesRecognition": "BADGES ET DISTINCTIONS",
+  "badges": {
+    "verified": "Vérifié",
+    "backgroundChecked": "Antécédents vérifiés",
+    "insured": "Assuré",
+    "noCancellations": "Aucune annulation"
+  },
+  "identityVerified": "Identité vérifiée",
+  "documentsVerified": "Documents vérifiés et approuvés",
+  "menu": {
+    "editProfile": "Modifier le profil",
+    "myDocuments": "Mes documents",
+    "earnings": "Gains",
+    "settings": "Paramètres",
+    "helpSupport": "Aide et assistance",
+    "signOut": "Se déconnecter",
+    "deleteAccount": "Supprimer le compte"
+  },
+  "alerts": {
+    "signOutTitle": "Déconnexion",
+    "signOutMessage": "Êtes-vous sûr de vouloir vous déconnecter ?",
+    "cancel": "Annuler",
+    "errorTitle": "Erreur",
+    "signOutErrorFallback": "Échec de la déconnexion",
+    "supportTitle": "Assistance",
+    "supportMessage": "Contactez support@companion.app",
+    "deleteAccountTitle": "Supprimer le compte",
+    "deleteAccountMessage": "Cette action est irréversible. Tous les trajets actifs seront annulés et les passagers ayant réservé seront intégralement remboursés, et vous ne pourrez plus vous connecter. Vous devrez confirmer votre mot de passe.",
+    "continue": "Continuer"
+  },
+  "reauthModal": {
+    "title": "Confirmez votre mot de passe",
+    "subtitle": "Pour votre sécurité, saisissez à nouveau votre mot de passe pour supprimer définitivement votre compte.",
+    "placeholder": "Mot de passe",
+    "confirmError": "Impossible de vérifier votre compte. Veuillez vous déconnecter puis vous reconnecter, puis réessayer.",
+    "missingPasswordError": "Saisissez votre mot de passe pour confirmer.",
+    "incorrectPasswordError": "Mot de passe incorrect.",
+    "deleteErrorFallback": "Échec de la suppression du compte. Veuillez réessayer."
+  }
+}

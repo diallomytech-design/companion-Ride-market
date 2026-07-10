@@ -1,0 +1,25 @@
+{
+  "subtitle": "Estado de verificación de sus documentos subidos",
+  "docTypes": {
+    "license": "Licencia de conducir",
+    "insurance": "Documento de seguro",
+    "vehicle_registration": "Registro del vehículo",
+    "selfie": "Selfie con la licencia"
+  },
+  "status": {
+    "approved": "Aprobado",
+    "rejected": "Rechazado",
+    "pending": "En revisión",
+    "notUploaded": "No subido"
+  },
+  "reupload": "Volver a subir",
+  "upload": "Subir",
+  "alerts": {
+    "permissionTitle": "Permiso necesario",
+    "permissionMessage": "Necesitamos acceso a sus fotos para subir documentos.",
+    "successTitle": "Éxito",
+    "successMessage": "Documento subido. Será revisado en breve.",
+    "uploadFailedTitle": "Error al subir",
+    "uploadErrorFallback": "No se pudo subir el documento. Inténtelo de nuevo."
+  }
+}

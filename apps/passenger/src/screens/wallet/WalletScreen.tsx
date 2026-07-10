@@ -7,63 +7,29 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
 interface Transaction {
   id: string;
   type: 'ride' | 'refund' | 'credit_added' | 'promotion';
-  description: string;
   amount: number;
   date: string;
   status: 'completed' | 'pending';
 }
 
 const TRANSACTIONS: Transaction[] = [
-  {
-    id: '1',
-    type: 'ride',
-    description: 'Ride to Baltimore',
-    amount: -28,
-    date: '3 Jul 2026',
-    status: 'completed',
-  },
-  {
-    id: '2',
-    type: 'promotion',
-    description: 'Summer Promo Code',
-    amount: 10,
-    date: '2 Jul 2026',
-    status: 'completed',
-  },
-  {
-    id: '3',
-    type: 'ride',
-    description: 'Ride to Washington DC',
-    amount: -45,
-    date: '28 Jun 2026',
-    status: 'completed',
-  },
-  {
-    id: '4',
-    type: 'credit_added',
-    description: 'Added Credit Card',
-    amount: 50,
-    date: '25 Jun 2026',
-    status: 'completed',
-  },
-  {
-    id: '5',
-    type: 'refund',
-    description: 'Trip Cancellation Refund',
-    amount: 35,
-    date: '20 Jun 2026',
-    status: 'completed',
-  },
+  { id: '1', type: 'ride', amount: -28, date: '3 Jul 2026', status: 'completed' },
+  { id: '2', type: 'promotion', amount: 10, date: '2 Jul 2026', status: 'completed' },
+  { id: '3', type: 'ride', amount: -45, date: '28 Jun 2026', status: 'completed' },
+  { id: '4', type: 'credit_added', amount: 50, date: '25 Jun 2026', status: 'completed' },
+  { id: '5', type: 'refund', amount: 35, date: '20 Jun 2026', status: 'completed' },
 ];
 
 export function WalletScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('wallet');
   const [selectedTab, setSelectedTab] = useState<'overview' | 'history'>('overview');
 
   // Calculate balance
@@ -93,7 +59,7 @@ export function WalletScreen({ navigation }: any) {
 
       <View style={{ flex: 1 }}>
         <Text style={[styles.transactionDesc, { color: theme.colors.textPrimary }]}>
-          {item.description}
+          {t(`transactions.${item.id}.description`)}
         </Text>
         <Text style={[styles.transactionDate, { color: theme.colors.textSecondary }]}>
           {item.date}
@@ -122,11 +88,11 @@ export function WalletScreen({ navigation }: any) {
         <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Wallet
+            {t('title')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
@@ -134,20 +100,20 @@ export function WalletScreen({ navigation }: any) {
         {/* Balance Card */}
         <View style={[styles.balanceCard, { backgroundColor: theme.colors.lime }]}>
           <Text style={[styles.balanceLabel, { color: '#1F1F1F' }]}>
-            Account Balance
+            {t('balance.label')}
           </Text>
           <Text style={[styles.balanceAmount, { color: '#1F1F1F' }]}>
             ${Math.abs(balance)}
           </Text>
           <Text style={[styles.balanceNote, { color: '#1F1F1F' }]}>
-            {balance >= 0 ? 'Ready to book rides' : 'Add funds to continue'}
+            {balance >= 0 ? t('balance.readyNote') : t('balance.addFundsNote')}
           </Text>
 
           <TouchableOpacity
             style={[styles.addFundsButton, { backgroundColor: '#1F1F1F' }]}
           >
             <Text style={[styles.addFundsText, { color: theme.colors.lime }]}>
-              + Add Funds
+              {t('balance.addFunds')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -161,7 +127,7 @@ export function WalletScreen({ navigation }: any) {
             ]}
           >
             <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              Total Spent
+              {t('stats.totalSpent')}
             </Text>
             <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
               ${spent}
@@ -175,7 +141,7 @@ export function WalletScreen({ navigation }: any) {
             ]}
           >
             <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              Credits Earned
+              {t('stats.creditsEarned')}
             </Text>
             <Text style={[styles.statValue, { color: theme.colors.lime }]}>
               ${credits}
@@ -203,7 +169,7 @@ export function WalletScreen({ navigation }: any) {
                   : { color: theme.colors.textSecondary },
               ]}
             >
-              Overview
+              {t('tabs.overview')}
             </Text>
           </TouchableOpacity>
 
@@ -225,7 +191,7 @@ export function WalletScreen({ navigation }: any) {
                   : { color: theme.colors.textSecondary },
               ]}
             >
-              History
+              {t('tabs.history')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -245,7 +211,7 @@ export function WalletScreen({ navigation }: any) {
           <View style={styles.overviewContainer}>
             <View style={[styles.overviewCard, { backgroundColor: theme.colors.surface }]}>
               <Text style={[styles.overviewTitle, { color: theme.colors.textPrimary }]}>
-                Payment Methods
+                {t('overview.paymentMethods')}
               </Text>
               <TouchableOpacity style={styles.paymentMethod}>
                 <Text style={styles.paymentIcon}>💳</Text>
@@ -254,7 +220,7 @@ export function WalletScreen({ navigation }: any) {
                     Visa •••• 4242
                   </Text>
                   <Text style={[styles.paymentType, { color: theme.colors.textSecondary }]}>
-                    Primary
+                    {t('overview.primary')}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -262,12 +228,12 @@ export function WalletScreen({ navigation }: any) {
 
             <View style={[styles.overviewCard, { backgroundColor: theme.colors.surface }]}>
               <Text style={[styles.overviewTitle, { color: theme.colors.textPrimary }]}>
-                Promotions
+                {t('overview.promotions')}
               </Text>
               <View style={styles.promotionBox}>
                 <Text style={styles.promotionIcon}>🎁</Text>
                 <Text style={[styles.promotionText, { color: theme.colors.textPrimary }]}>
-                  You have $10 in credits from promotions
+                  {t('overview.promotionText')}
                 </Text>
               </View>
             </View>

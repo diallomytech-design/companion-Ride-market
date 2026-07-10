@@ -1,0 +1,32 @@
+{
+  "notFound": "Viaje no encontrado",
+  "back": "← Atrás",
+  "headerTitle": "Detalles del viaje",
+  "defaultDriverName": "Conductor",
+  "timeTBD": "Hora por confirmar",
+  "status": {
+    "ongoing": "🚗 En curso",
+    "confirmed": "📍 Confirmado",
+    "completed": "✓ Completado",
+    "cancelled": "✕ Cancelado",
+    "pending": "⏳ Pendiente"
+  },
+  "cancellationReasonPrefix": "Motivo: {{reason}}",
+  "messageDriver": "💬 Enviar mensaje",
+  "routeFrom": "Origen",
+  "routeTo": "Destino",
+  "departure": "📅 Salida",
+  "vehicle": "🚗 Vehículo",
+  "plate": "📍 Placa",
+  "passengersHeader": "👥 Pasajeros en este viaje",
+  "passengersHeaderWithCount": "👥 Pasajeros en este viaje ({{count}})",
+  "defaultPassengerName": "Pasajero",
+  "you": "Usted",
+  "youBadge": "USTED",
+  "totalPaid": "Total pagado",
+  "leaveTrip": "✕ Abandonar viaje",
+  "alerts": {
+    "errorTitle": "Error",
+    "leaveTripErrorFallback": "Error al abandonar el viaje"
+  }
+}

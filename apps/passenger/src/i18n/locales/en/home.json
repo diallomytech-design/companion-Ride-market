@@ -1,0 +1,47 @@
+{
+  "tagline": "Ride Together",
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "defaultName": "Traveler"
+  },
+  "stats": {
+    "trips_one": "{{count}} trip",
+    "trips_other": "{{count}} trips",
+    "since": "Since {{year}}"
+  },
+  "search": {
+    "leavingFrom": "Leaving from",
+    "pickupPlaceholder": "Enter pickup location",
+    "goingTo": "Going to",
+    "destinationPlaceholder": "Enter destination",
+    "date": "Date",
+    "seats": "Seats",
+    "findRides": "🔍 Find Rides"
+  },
+  "quickActions": {
+    "search": "Search",
+    "messages": "Messages"
+  },
+  "nextTrip": {
+    "title": "Your Next Trip",
+    "empty": "No upcoming trips scheduled"
+  },
+  "leavingSoon": {
+    "title": "Leaving Soon",
+    "viewAll": "View all",
+    "empty": "No rides leaving soon",
+    "perSeat": "/seat"
+  },
+  "suggestedRoutes": "Suggested Routes",
+  "earnCard": {
+    "title": "🚗 Earn money driving",
+    "subtitle": "Share your ride, split the cost",
+    "alertTitle": "Become a Driver",
+    "alertMessage": "Feature coming soon!"
+  },
+  "errorBothCities": "Please enter both cities",
+  "close": "Close",
+  "defaultAvatarInitial": "U"
+}

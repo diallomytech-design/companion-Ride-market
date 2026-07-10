@@ -1,0 +1,29 @@
+{
+  "back": "← Atrás",
+  "title": "Programa de referidos",
+  "lifetimeEarnings": "Ganancias totales",
+  "bonusText_one": "{{count}} amigo/a referido/a • ${{amount}} ganados",
+  "bonusText_other": "{{count}} amigos referidos • ${{amount}} ganados",
+  "yourReferralCode": "SU CÓDIGO DE REFERIDO",
+  "codeLabel": "Comparta este código con sus amigos",
+  "copy": "Copiar",
+  "shareCode": "📤 Compartir código",
+  "howItWorks": "CÓMO FUNCIONA",
+  "steps": {
+    "step1": { "title": "Comparta su código", "desc": "Envíe su código de referido a sus amigos y familiares" },
+    "step2": { "title": "Ellos se registran", "desc": "Su amigo/a crea una cuenta usando su código" },
+    "step3": { "title": "Completan su primer viaje", "desc": "Completan su primer viaje (mín. $15)" },
+    "step4": { "title": "Ganen una bonificación", "desc": "Ambos reciben ${{amount}} en créditos al instante" }
+  },
+  "referredFriends": "AMIGOS REFERIDOS ({{count}})",
+  "pending": "Pendiente",
+  "infoText": "¡Sin límite de referidos! Gane créditos ilimitados al referir amigos.",
+  "copiedAlert": {
+    "title": "¡Copiado!",
+    "message": "Código de referido {{code}} copiado al portapapeles"
+  },
+  "shareAlert": {
+    "title": "Compartir código de referido",
+    "message": "¡Comparta su código {{code}} con sus amigos y gane ${{amount}} por cada referido!"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "conversations": {
+    "headerTitle": "Mensajes",
+    "errorFallback": "Error al cargar las conversaciones",
+    "defaultPassengerName": "Pasajero",
+    "emptyHeading": "Aún no hay conversaciones",
+    "emptySubtext": "Abra la lista de pasajeros de un viaje para iniciar una."
+  },
+  "chat": {
+    "participantRole": "Pasajero",
+    "emptyGreeting": "Salude a {{name}}",
+    "inputPlaceholder": "Escriba un mensaje...",
+    "errorTitle": "Error",
+    "sendErrorFallback": "Error al enviar el mensaje"
+  }
+}

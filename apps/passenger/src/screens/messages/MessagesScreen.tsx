@@ -1,196 +1,171 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  FlatList,
-  TextInput,
-  Alert,
-} from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { Avatar } from '@/components/Avatar';
+import { useSessionStore } from '@/store/session.store';
+import { getConversations } from '@companion/shared';
 
-interface Message {
-  id: string;
-  senderId: string;
-  text: string;
-  timestamp: string;
-  read: boolean;
+// Raw shape from getConversations: one row per trip, already deduped to the
+// latest message server-side, with the other participant's name/avatar and
+// an unread count computed by the same RPC.
+interface RawConversationSummary {
+  trip_id: string;
+  from_location: string;
+  to_location: string;
+  last_message_body: string;
+  last_message_created_at: string;
+  other_first_name: string | null;
+  other_last_name: string | null;
+  other_avatar_url: string | null;
+  unread_count: number;
 }
 
-interface Conversation {
-  id: string;
-  participantName: string;
-  participantImage: string;
-  participantRating: number;
+interface ConversationRow {
+  tripId: string;
+  driverName: string;
+  driverAvatar: string | null;
+  route: string;
   lastMessage: string;
   lastMessageTime: string;
   unreadCount: number;
-  tripId: string;
-  isDriver: boolean;
 }
-
-const CONVERSATIONS: Conversation[] = [
-  {
-    id: '1',
-    participantName: 'Sarah M. (Driver)',
-    participantImage: 'https://api.dicebear.com/7.x/avataaars/png?seed=Sarah&backgroundColor=A4FF00&scale=80',
-    participantRating: 4.9,
-    lastMessage: 'See you at 2:30 PM at Starbucks!',
-    lastMessageTime: '2 min ago',
-    unreadCount: 0,
-    tripId: '1',
-    isDriver: true,
-  },
-  {
-    id: '2',
-    participantName: 'Mike J. (Passenger)',
-    participantImage: 'https://api.dicebear.com/7.x/avataaars/png?seed=Mike&backgroundColor=A4FF00&scale=80',
-    participantRating: 4.8,
-    lastMessage: 'Thanks for the ride! Great driver.',
-    lastMessageTime: '1 hour ago',
-    unreadCount: 0,
-    tripId: '3',
-    isDriver: false,
-  },
-  {
-    id: '3',
-    participantName: 'John D. (Driver)',
-    participantImage: 'https://api.dicebear.com/7.x/avataaars/png?seed=John&backgroundColor=A4FF00&scale=80',
-    participantRating: 4.8,
-    lastMessage: 'On my way! 5 minutes away',
-    lastMessageTime: '3 hours ago',
-    unreadCount: 1,
-    tripId: '2',
-    isDriver: true,
-  },
-];
 
 export function MessagesScreen({ navigation }: any) {
   const theme = useTheme();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { t } = useTranslation('chat');
+  const userId = useSessionStore((s) => s.userId);
 
-  const filteredConversations = CONVERSATIONS.filter((conv) =>
-    conv.participantName.toLowerCase().includes(searchQuery.toLowerCase())
+  const [conversations, setConversations] = useState<ConversationRow[]>([]);
+
+  const {
+    data: response,
+    isLoading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: ['conversations', userId],
+    queryFn: () => getConversations(),
+    enabled: !!userId,
+    staleTime: 15_000,
+  });
+
+  const error = queryError ? (queryError as Error).message : response?.error ? t('conversations.errorFallback') : '';
+
+  useEffect(() => {
+    if (!response || response.error) return;
+    const rows = (response.data || []) as unknown as RawConversationSummary[];
+    setConversations(
+      rows.map((row) => ({
+        tripId: row.trip_id,
+        driverName: [row.other_first_name, row.other_last_name].filter(Boolean).join(' ') || t('conversations.defaultDriverName'),
+        driverAvatar: row.other_avatar_url,
+        route: `${row.from_location} → ${row.to_location}`,
+        lastMessage: row.last_message_body,
+        lastMessageTime: row.last_message_created_at,
+        unreadCount: row.unread_count,
+      }))
+    );
+  }, [response, t]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
   );
 
-  const handleOpenConversation = (conversation: Conversation) => {
-    navigation.navigate('Conversation', { conversation });
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    if (date.toDateString() === now.toDateString()) {
+      return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    }
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   };
-
-  const handleNewMessage = () => {
-    Alert.alert('New Message', 'Select a contact to message', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Browse Contacts', onPress: () => Alert.alert('Contacts', 'Contact list would appear here') },
-    ]);
-  };
-
-  const renderConversationItem = ({ item }: { item: Conversation }) => (
-    <TouchableOpacity
-      style={[
-        styles.conversationItem,
-        {
-          backgroundColor: theme.colors.surface,
-          borderBottomColor: theme.colors.border,
-        },
-      ]}
-      onPress={() => handleOpenConversation(item)}
-    >
-      <Image
-        source={{ uri: item.participantImage }}
-        style={styles.avatar}
-      />
-
-      <View style={{ flex: 1 }}>
-        <View style={styles.nameRow}>
-          <Text style={[styles.participantName, { color: theme.colors.textPrimary }]}>
-            {item.participantName}
-          </Text>
-          <Text style={[styles.timestamp, { color: theme.colors.textSecondary }]}>
-            {item.lastMessageTime}
-          </Text>
-        </View>
-        <Text
-          style={[
-            styles.lastMessage,
-            { color: item.unreadCount > 0 ? theme.colors.textPrimary : theme.colors.textSecondary },
-          ]}
-          numberOfLines={1}
-        >
-          {item.lastMessage}
-        </Text>
-      </View>
-
-      {item.unreadCount > 0 && (
-        <View style={[styles.unreadBadge, { backgroundColor: theme.colors.lime }]}>
-          <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
-        </View>
-      )}
-    </TouchableOpacity>
-  );
 
   return (
     <ScreenContainer edges={['top']}>
-      {/* Header */}
       <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
-        <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-          Messages
-        </Text>
-        <TouchableOpacity
-          style={[styles.newMessageButton, { backgroundColor: theme.colors.lime }]}
-          onPress={handleNewMessage}
-        >
-          <Text style={styles.newMessageButtonText}>✉️</Text>
-        </TouchableOpacity>
+        <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>{t('conversations.headerTitle')}</Text>
       </View>
 
-      {/* Search Bar */}
-      <View style={[styles.searchContainer, { backgroundColor: theme.colors.background }]}>
-        <TextInput
-          style={[
-            styles.searchInput,
-            {
-              backgroundColor: theme.colors.surface,
-              color: theme.colors.textPrimary,
-              borderColor: theme.colors.border,
-            },
-          ]}
-          placeholder="Search messages..."
-          placeholderTextColor={theme.colors.textHint}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
-
-      {/* Conversations List */}
-      <FlatList
-        data={filteredConversations}
-        keyExtractor={(item) => item.id}
-        renderItem={renderConversationItem}
-        scrollEnabled={true}
-        showsVerticalScrollIndicator={true}
-        ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Text style={[styles.emptyIcon, { color: theme.colors.lime }]}>
-              💬
-            </Text>
-            <Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>
-              No messages yet
-            </Text>
+      {isLoading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={theme.colors.lime} />
+        </View>
+      ) : error ? (
+        <View style={styles.centerContainer}>
+          <Text style={[styles.emptyText, { color: theme.colors.error }]}>{error}</Text>
+        </View>
+      ) : (
+        <FlatList
+          data={conversations}
+          keyExtractor={(item) => item.tripId}
+          renderItem={({ item }) => (
             <TouchableOpacity
-              style={[styles.startChatButton, { backgroundColor: theme.colors.lime }]}
-              onPress={handleNewMessage}
+              style={[
+                styles.conversationItem,
+                { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border },
+              ]}
+              onPress={() =>
+                navigation.navigate('Conversation', {
+                  tripId: item.tripId,
+                  participantName: item.driverName,
+                  participantAvatar: item.driverAvatar,
+                })
+              }
             >
-              <Text style={[styles.startChatButtonText, { color: '#1F1F1F' }]}>
-                Start a Conversation
-              </Text>
+              <Avatar imageUri={item.driverAvatar} name={item.driverName} size={56} showBorder />
+
+              <View style={{ flex: 1 }}>
+                <View style={styles.nameRow}>
+                  <Text style={[styles.participantName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+                    {item.driverName}
+                  </Text>
+                  <Text style={[styles.timestamp, { color: theme.colors.textSecondary }]}>
+                    {formatTime(item.lastMessageTime)}
+                  </Text>
+                </View>
+                {!!item.route && (
+                  <Text style={[styles.route, { color: theme.colors.textTertiary }]} numberOfLines={1}>
+                    {item.route}
+                  </Text>
+                )}
+                <Text
+                  style={[
+                    styles.lastMessage,
+                    {
+                      color: item.unreadCount > 0 ? theme.colors.textPrimary : theme.colors.textSecondary,
+                      fontWeight: item.unreadCount > 0 ? '600' : '400',
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.lastMessage}
+                </Text>
+              </View>
+
+              {item.unreadCount > 0 && (
+                <View style={[styles.unreadBadge, { backgroundColor: theme.colors.lime }]}>
+                  <Text style={styles.unreadBadgeText}>{item.unreadCount}</Text>
+                </View>
+              )}
             </TouchableOpacity>
-          </View>
-        }
-      />
+          )}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Text style={[styles.emptyIcon, { color: theme.colors.lime }]}>💬</Text>
+              <Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>{t('conversations.emptyHeading')}</Text>
+              <Text style={[styles.emptySubtext, { color: theme.colors.textSecondary }]}>
+                {t('conversations.emptySubtext')}
+              </Text>
+            </View>
+          }
+        />
+      )}
     </ScreenContainer>
   );
 }
@@ -205,29 +180,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700',
   },
-  newMessageButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+  centerContainer: {
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  newMessageButtonText: {
-    fontSize: 18,
-  },
-  searchContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  searchInput: {
-    height: 40,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
-    borderWidth: 1,
+    paddingHorizontal: 32,
   },
   conversationItem: {
     flexDirection: 'row',
@@ -237,35 +197,34 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     gap: 12,
   },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: '#A4FF00',
-  },
   nameRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   participantName: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
+    flexShrink: 1,
   },
   timestamp: {
     fontSize: 12,
+  },
+  route: {
+    fontSize: 12,
+    marginBottom: 2,
   },
   lastMessage: {
     fontSize: 13,
   },
   unreadBadge: {
-    width: 24,
+    minWidth: 24,
     height: 24,
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: 6,
   },
   unreadBadgeText: {
     fontSize: 12,
@@ -275,6 +234,7 @@ const styles = StyleSheet.create({
   emptyState: {
     alignItems: 'center',
     paddingVertical: 60,
+    paddingHorizontal: 32,
   },
   emptyIcon: {
     fontSize: 64,
@@ -283,15 +243,11 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 24,
+    marginBottom: 6,
+    textAlign: 'center',
   },
-  startChatButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  startChatButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
+  emptySubtext: {
+    fontSize: 13,
+    textAlign: 'center',
   },
 });

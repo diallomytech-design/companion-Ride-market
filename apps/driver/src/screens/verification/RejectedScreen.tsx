@@ -10,6 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
 import { getDriverDocuments, uploadDriverDocument } from '@companion/shared';
@@ -18,20 +19,20 @@ type DocumentType = 'license' | 'insurance' | 'vehicle_registration' | 'selfie';
 
 interface RejectedDocument {
   type: DocumentType;
-  label: string;
   icon: string;
   rejectionReason: string;
 }
 
-const documentLabels: Record<DocumentType, { label: string; icon: string }> = {
-  license: { label: 'Driver License', icon: '🪪' },
-  insurance: { label: 'Insurance Document', icon: '📋' },
-  vehicle_registration: { label: 'Vehicle Registration', icon: '📄' },
-  selfie: { label: 'Selfie with License', icon: '🤳' },
+const documentIcons: Record<DocumentType, string> = {
+  license: '🪪',
+  insurance: '📋',
+  vehicle_registration: '📄',
+  selfie: '🤳',
 };
 
 export function RejectedScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('verification');
   const driverId = useSessionStore((s) => s.driverId);
   const [rejectedDocuments, setRejectedDocuments] = useState<RejectedDocument[]>([]);
   const [selectedDocumentType, setSelectedDocumentType] = useState<DocumentType | null>(null);
@@ -46,7 +47,7 @@ export function RejectedScreen({ navigation }: any) {
 
   const loadRejectedDocuments = async () => {
     try {
-      if (!driverId) throw new Error('Driver ID not found');
+      if (!driverId) throw new Error(t('rejected.errors.missingDriverId'));
 
       const response = await getDriverDocuments(driverId);
       if (response.error) throw response.error;
@@ -56,14 +57,13 @@ export function RejectedScreen({ navigation }: any) {
         .filter((doc) => doc.status === 'rejected')
         .map((doc) => ({
           type: doc.doc_type as DocumentType,
-          label: documentLabels[doc.doc_type as DocumentType]?.label || doc.doc_type,
-          icon: documentLabels[doc.doc_type as DocumentType]?.icon || '📄',
-          rejectionReason: doc.rejection_reason || 'Please resubmit this document',
+          icon: documentIcons[doc.doc_type as DocumentType] || '📄',
+          rejectionReason: doc.rejection_reason || t('rejected.defaultRejectionReason'),
         }));
 
       setRejectedDocuments(rejected);
     } catch (err: any) {
-      setError(err?.message || 'Failed to load rejected documents');
+      setError(err?.message || t('rejected.errors.loadFallback'));
     } finally {
       setIsLoading(false);
     }
@@ -73,7 +73,7 @@ export function RejectedScreen({ navigation }: any) {
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission Needed', 'We need access to your photos to upload documents.');
+        Alert.alert(t('rejected.alerts.permissionTitle'), t('rejected.alerts.permissionMessage'));
         return;
       }
 
@@ -89,7 +89,7 @@ export function RejectedScreen({ navigation }: any) {
         setSelectedImageUri(result.assets[0].uri);
       }
     } catch (err) {
-      Alert.alert('Error', 'Failed to pick image');
+      Alert.alert(t('rejected.alerts.errorTitle'), t('rejected.errors.pickImageFallback'));
     }
   };
 
@@ -100,7 +100,7 @@ export function RejectedScreen({ navigation }: any) {
     setError('');
 
     try {
-      if (!driverId) throw new Error('Driver ID not found');
+      if (!driverId) throw new Error(t('rejected.errors.missingDriverId'));
 
       const response = await uploadDriverDocument(
         driverId,
@@ -111,12 +111,12 @@ export function RejectedScreen({ navigation }: any) {
       if (response.error) throw response.error;
 
       // Show success and reload
-      Alert.alert('Success', 'Document uploaded for review. You will be notified of the results.');
+      Alert.alert(t('rejected.alerts.successTitle'), t('rejected.alerts.successMessage'));
       setSelectedDocumentType(null);
       setSelectedImageUri(null);
       await loadRejectedDocuments();
     } catch (err: any) {
-      setError(err?.message || 'Failed to upload document. Please try again.');
+      setError(err?.message || t('rejected.errors.uploadFallback'));
     } finally {
       setIsUploading(false);
     }
@@ -138,16 +138,16 @@ export function RejectedScreen({ navigation }: any) {
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyIcon}>✓</Text>
           <Text style={[styles.emptyTitle, { color: theme.colors.textPrimary }]}>
-            All Documents Approved!
+            {t('rejected.allApprovedTitle')}
           </Text>
           <Text style={[styles.emptySubtitle, { color: theme.colors.textSecondary }]}>
-            Your documents have been verified. You can now start driving.
+            {t('rejected.allApprovedSubtitle')}
           </Text>
           <TouchableOpacity
             onPress={() => navigation.getParent().navigate('Main')}
             style={[styles.button, { backgroundColor: theme.colors.lime }]}
           >
-            <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>Start Driving</Text>
+            <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>{t('rejected.startDriving')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -159,10 +159,10 @@ export function RejectedScreen({ navigation }: any) {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-            Document Review Status
+            {t('rejected.title')}
           </Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            {rejectedDocuments.length} document(s) need to be resubmitted
+            {t('rejected.subtitle', { count: rejectedDocuments.length })}
           </Text>
         </View>
 
@@ -189,7 +189,7 @@ export function RejectedScreen({ navigation }: any) {
                 <Text style={styles.documentIcon}>{doc.icon}</Text>
                 <View style={styles.documentInfo}>
                   <Text style={[styles.documentLabel, { color: theme.colors.textPrimary }]}>
-                    {doc.label}
+                    {t(`docTypes.${doc.type}`, { ns: 'myDocuments' })}
                   </Text>
                   <Text style={[styles.rejectionReason, { color: theme.colors.error }]}>
                     {doc.rejectionReason}
@@ -216,8 +216,8 @@ export function RejectedScreen({ navigation }: any) {
                 >
                   <Text style={[styles.pickButtonText, { color: '#1F1F1F' }]}>
                     {selectedDocumentType === doc.type && selectedImageUri
-                      ? 'Change Photo'
-                      : 'Select Photo'}
+                      ? t('rejected.changePhoto')
+                      : t('rejected.selectPhoto')}
                   </Text>
                 </TouchableOpacity>
 
@@ -237,7 +237,7 @@ export function RejectedScreen({ navigation }: any) {
                       <ActivityIndicator color="#1F1F1F" size="small" />
                     ) : (
                       <Text style={[styles.uploadButtonText, { color: '#1F1F1F' }]}>
-                        Upload
+                        {t('rejected.upload')}
                       </Text>
                     )}
                   </TouchableOpacity>

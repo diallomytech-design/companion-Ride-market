@@ -1,0 +1,19 @@
+{
+  "title": "Trouver un trajet",
+  "subtitle": "Indiquez les détails de votre trajet",
+  "leavingFromPlaceholder": "Départ de...",
+  "goingToPlaceholder": "Destination...",
+  "date": "Date",
+  "searchButton": "🔍 Rechercher des trajets",
+  "recentSearches": "Recherches récentes",
+  "popularRoutes": "Trajets populaires",
+  "routeInfo": "~{{hours}} h • à partir de {{price}} $",
+  "close": "Fermer",
+  "alerts": {
+    "missingInfoTitle": "Informations manquantes",
+    "missingDeparture": "Veuillez indiquer votre ville de départ",
+    "missingDestination": "Veuillez indiquer votre ville de destination",
+    "sameLocationTitle": "Même lieu",
+    "sameLocationMessage": "Les villes de départ et d'arrivée doivent être différentes"
+  }
+}

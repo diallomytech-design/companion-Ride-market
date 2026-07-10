@@ -1,0 +1,32 @@
+{
+  "back": "← Back",
+  "title": "Notifications",
+  "clearAll": "Clear All",
+  "clearAllAlert": {
+    "title": "Clear All",
+    "message": "Delete all notifications?",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "filters": {
+    "all": "All ({{count}})",
+    "unread": "Unread ({{count}})"
+  },
+  "emptyText": {
+    "unread": "No unread notifications",
+    "all": "No notifications yet"
+  },
+  "emptySubtext": {
+    "unread": "Check back later for updates",
+    "all": "We'll notify you about your trips and offers"
+  },
+  "actionAlertTitle": "Action",
+  "actionAlertMessage": "Perform: {{action}}",
+  "items": {
+    "1": { "title": "Driver Arriving Soon", "message": "Sarah Miller is 5 minutes away. Be ready at the pickup location.", "timestamp": "2 min ago", "actionLabel": "Track Driver" },
+    "2": { "title": "Trip Completed", "message": "Your ride to Baltimore is complete. Total cost: $45.50", "timestamp": "1 hour ago", "actionLabel": "Rate Trip" },
+    "3": { "title": "Special Offer", "message": "Get 25% off your next ride with code SUMMER25", "timestamp": "3 hours ago", "actionLabel": "Apply Code" },
+    "4": { "title": "Enable Notifications", "message": "Turn on notifications to get real-time updates about your rides", "timestamp": "Yesterday" },
+    "5": { "title": "Rate Your Driver", "message": "How was your experience with Mike Johnson? Leave a review.", "timestamp": "2 days ago", "actionLabel": "Rate Now" }
+  }
+}

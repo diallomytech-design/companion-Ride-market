@@ -1,0 +1,19 @@
+{
+  "back": "← Atrás",
+  "title": "Códigos promocionales",
+  "hint": "Ingrese un código promocional al pagar al reservar un viaje para aplicar un descuento.",
+  "availableOffers": "OFERTAS DISPONIBLES",
+  "noExpiration": "Sin vencimiento",
+  "expiresToday": "Vence hoy",
+  "daysLeft_one": "Queda {{count}} día",
+  "daysLeft_other": "Quedan {{count}} días",
+  "minRide": "Viaje mín.",
+  "none": "Ninguno",
+  "expires": "Vence",
+  "usesLeft": "Usos restantes",
+  "unlimited": "Ilimitado",
+  "viewDetails": "Ver detalles",
+  "viewDetailsMessage": "Ingrese este código al pagar al reservar un viaje para aplicar el descuento.",
+  "errorFallback": "Error al cargar los códigos promocionales",
+  "emptyText": "No hay códigos promocionales disponibles en este momento."
+}

@@ -1,0 +1,13 @@
+{
+  "back": "← Retour",
+  "title": "Analyses de trajets",
+  "totalTrips": "Total des trajets",
+  "totalSpent": "Total dépensé",
+  "avgRatingGiven": "Note moyenne donnée",
+  "last6Months": "6 DERNIERS MOIS",
+  "topRoutes": "TRAJETS PRINCIPAUX",
+  "tripCount_one": "{{count}} trajet",
+  "tripCount_other": "{{count}} trajets",
+  "avg": "moy.",
+  "emptyText": "Terminez un trajet pour voir vos statistiques ici"
+}

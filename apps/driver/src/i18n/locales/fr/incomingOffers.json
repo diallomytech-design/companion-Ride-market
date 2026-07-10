@@ -1,0 +1,31 @@
+{
+  "headerTitle": "Offres reçues",
+  "pendingCount_one": "{{count}} demande en attente",
+  "pendingCount_other": "{{count}} demandes en attente",
+  "toastNewOfferFrom": "Nouvelle offre de {{name}} !",
+  "toastNewOffersCount_one": "{{count}} nouvelle offre de trajet !",
+  "toastNewOffersCount_other": "{{count}} nouvelles offres de trajet !",
+  "errorLoadOffers": "Échec du chargement des offres",
+  "errorPrefix": "Erreur : {{message}}",
+  "retry": "Réessayer",
+  "emptyTitle": "Aucune offre reçue",
+  "emptySubtitle": "Lorsque des passagers réservent vos trajets, les offres apparaîtront ici",
+  "driverRequests": {
+    "tabLabel": "Demandes",
+    "defaultPassengerName": "Passager",
+    "seat_one": "{{count}} place",
+    "seat_other": "{{count}} places",
+    "maxPricePerSeat": "Prix maximum par place",
+    "privateBadge": "🔒 Trajet privé — vous serez payé pour chaque place",
+    "postRide": "Publier un trajet pour cette demande",
+    "confirmSeats": "Confirmez les places de votre voiture",
+    "youEarn": "Vous gagnerez",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "acceptedTitle": "Trajet publié !",
+    "acceptedMessage": "Vous avez accepté cette demande et publié le trajet — le passager a été averti.",
+    "acceptError": "Échec de l'acceptation de cette demande. Veuillez réessayer.",
+    "emptyTitle": "Aucune demande ouverte",
+    "emptySubtitle": "Lorsqu'un passager demande un trajet sans correspondance, il apparaîtra ici"
+  }
+}

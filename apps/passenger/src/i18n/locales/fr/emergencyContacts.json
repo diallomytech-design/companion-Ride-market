@@ -1,0 +1,32 @@
+{
+  "back": "← Retour",
+  "title": "Contacts d'urgence",
+  "emptyText": "Aucun contact d'urgence pour le moment",
+  "addEmergencyContact": "+ Ajouter un contact d'urgence",
+  "demoRelation": "Frère",
+  "form": {
+    "title": "Ajouter un contact d'urgence",
+    "name": "Nom",
+    "namePlaceholder": "Nom complet",
+    "relation": "Lien de parenté",
+    "relationPlaceholder": "ex. : Frère, Sœur, Parent",
+    "phone": "Numéro de téléphone",
+    "cancel": "Annuler",
+    "addContact": "Ajouter le contact"
+  },
+  "errors": {
+    "genericTitle": "Erreur",
+    "missingFieldsMessage": "Veuillez remplir tous les champs",
+    "addFailedMessage": "Échec de l'ajout du contact"
+  },
+  "successAlert": {
+    "title": "Succès",
+    "message": "Contact d'urgence ajouté"
+  },
+  "deleteAlert": {
+    "title": "Supprimer le contact",
+    "message": "Voulez-vous vraiment supprimer ce contact d'urgence ?",
+    "cancel": "Annuler",
+    "delete": "Supprimer"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "welcome": {
+    "subtitle": "Su plataforma de viajes compartidos de confianza para desplazamientos sostenibles y asequibles",
+    "features": {
+      "verifiedDrivers": { "title": "Conductores verificados", "desc": "Todos los conductores están verificados y evaluados" },
+      "bestPrices": { "title": "Mejores precios", "desc": "Ahorre hasta un 75 % en comparación con un taxi normal" },
+      "safeReliable": { "title": "Seguro y confiable", "desc": "Calificaciones reales y reseñas de conductores" },
+      "ecoFriendly": { "title": "Ecológico", "desc": "Reduzca su huella de carbono" }
+    }
+  },
+  "profile": {
+    "title": "Complete su perfil",
+    "subtitle": "Ayúdenos a personalizar su experiencia",
+    "addPhoto": "Agregar foto",
+    "firstName": "Nombre",
+    "firstNamePlaceholder": "Ingrese su nombre",
+    "lastName": "Apellido",
+    "lastNamePlaceholder": "Ingrese su apellido",
+    "phone": "Número de teléfono",
+    "phonePlaceholder": "(555) 123-4567"
+  },
+  "identity": {
+    "title": "Verifique su identidad",
+    "subtitle": "Suba una foto clara de su identificación para la verificación",
+    "idFront": "📄 Frente de la identificación",
+    "idBack": "📄 Reverso de la identificación",
+    "tapToUpload": "Toque para subir",
+    "infoText": "Su identificación está cifrada y protegida. Nunca la compartimos con terceros."
+  },
+  "verification": {
+    "title": "Verificando su identidad",
+    "subtitle": "Esto suele tardar de 2 a 3 minutos",
+    "checklist": {
+      "photoUploaded": "Foto subida",
+      "idVerified": "Identificación verificada",
+      "backgroundCheck": "Verificación de antecedentes"
+    },
+    "infoText": "Su verificación está casi completa. ¡Le avisaremos cuando esté lista!"
+  },
+  "ready": {
+    "title": "¡Todo listo!",
+    "subtitle": "Su perfil está completo y verificado",
+    "features": {
+      "bookRides": "🚗 Reserve viajes al instante",
+      "bestDeals": "💰 Acceda a las mejores ofertas",
+      "rateDrivers": "⭐ Califique a los conductores y viajes",
+      "messageDrivers": "💬 Envíe mensajes a los conductores"
+    },
+    "promoTitle": "Primer viaje gratis",
+    "promoText": "Use el código: WELCOME25 para $25 de crédito",
+    "startRiding": "Comenzar"
+  },
+  "skipForNow": "Omitir por ahora",
+  "next": "Siguiente",
+  "alerts": {
+    "permissionNeeded": { "title": "Permiso requerido", "message": "Se requiere acceso a la galería de fotos" },
+    "completeProfile": { "title": "Complete el perfil", "message": "Complete todos los campos" },
+    "verifyIdentity": { "title": "Verifique la identidad", "message": "Suba ambas imágenes de la identificación" },
+    "error": { "title": "Error", "message": "Error al completar el registro" },
+    "skipOnboarding": {
+      "title": "¿Omitir el registro?",
+      "message": "Puede completar esto más tarde en Configuración",
+      "cancel": "Cancelar",
+      "skip": "Omitir"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Este viaje podría ser grabado",
+  "body": "Por seguridad, el audio de este viaje puede ser grabado. La grabación está encriptada y nadie puede escucharla a menos que se presente un informe de seguridad. La ley de Pensilvania exige que usted y su pasajero acepten ambos antes de que pueda comenzar la grabación.",
+  "legalNote": "Esto aplica porque su ruta involucra Pensilvania. Si rechaza, este viaje no será grabado.",
+  "allow": "Permitir grabación",
+  "decline": "No grabar",
+  "errors": {
+    "respondFailed": "Error al guardar su respuesta. Inténtelo de nuevo."
+  }
+}

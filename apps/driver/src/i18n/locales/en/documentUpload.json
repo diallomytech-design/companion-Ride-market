@@ -1,0 +1,28 @@
+{
+  "title": "Upload Documents",
+  "subtitle": "We need to verify your identity and vehicle before you can start driving",
+  "descriptions": {
+    "license": "Clear photo of your driver's license front",
+    "insurance": "Valid insurance certificate or policy",
+    "vehicle_registration": "Registration document for your vehicle",
+    "selfie": "Photo of you holding your license"
+  },
+  "changePhoto": "Change Photo",
+  "uploadPhoto": "Upload Photo",
+  "submitForReview": "Submit for Review",
+  "errors": {
+    "missingDocument": "Please upload {{label}}",
+    "missingDriverId": "Driver ID not found",
+    "missingSpecificDocument": "Missing {{label}}",
+    "uploadFailedWithReason": "{{label}} upload failed: {{reason}}",
+    "uploadNoData": "{{label}} upload returned no data",
+    "uploadIncomplete": "Document upload did not complete properly",
+    "submitFallback": "Failed to upload documents. Please try again."
+  },
+  "alerts": {
+    "permissionTitle": "Permission Needed",
+    "permissionMessage": "We need access to your photos to upload documents.",
+    "errorTitle": "Error",
+    "pickImageFallback": "Failed to pick image"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "defaultName": "Driver",
+  "memberSince": "Member",
+  "yourVehicle": "YOUR VEHICLE",
+  "yearsDriving_one": "{{count}}+ year driving",
+  "yearsDriving_other": "{{count}}+ years driving",
+  "badgesRecognition": "BADGES & RECOGNITION",
+  "badges": {
+    "verified": "Verified",
+    "backgroundChecked": "Background Checked",
+    "insured": "Insured",
+    "noCancellations": "No Cancellations"
+  },
+  "identityVerified": "Identity Verified",
+  "documentsVerified": "Documents verified & approved",
+  "menu": {
+    "editProfile": "Edit Profile",
+    "myDocuments": "My Documents",
+    "earnings": "Earnings",
+    "settings": "Settings",
+    "helpSupport": "Help & Support",
+    "signOut": "Sign Out",
+    "deleteAccount": "Delete Account"
+  },
+  "alerts": {
+    "signOutTitle": "Sign Out",
+    "signOutMessage": "Are you sure you want to sign out?",
+    "cancel": "Cancel",
+    "errorTitle": "Error",
+    "signOutErrorFallback": "Failed to sign out",
+    "supportTitle": "Support",
+    "supportMessage": "Contact support@companion.app",
+    "deleteAccountTitle": "Delete Account",
+    "deleteAccountMessage": "This action cannot be undone. Any active rides will be cancelled and booked passengers fully refunded, and you will no longer be able to sign in. You'll need to confirm your password.",
+    "continue": "Continue"
+  },
+  "reauthModal": {
+    "title": "Confirm your password",
+    "subtitle": "For your security, re-enter your password to permanently delete your account.",
+    "placeholder": "Password",
+    "confirmError": "Could not verify your account. Please sign out and back in, then try again.",
+    "missingPasswordError": "Enter your password to confirm.",
+    "incorrectPasswordError": "Incorrect password.",
+    "deleteErrorFallback": "Failed to delete account. Please try again."
+  }
+}

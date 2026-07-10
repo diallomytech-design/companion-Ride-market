@@ -1,0 +1,18 @@
+{
+  "back": "← Back",
+  "title": "Edit Profile",
+  "firstName": "First Name",
+  "firstNamePlaceholder": "Enter first name",
+  "lastName": "Last Name",
+  "lastNamePlaceholder": "Enter last name",
+  "phone": "Phone",
+  "phonePlaceholder": "Enter phone number",
+  "saveChanges": "Save Changes",
+  "alerts": {
+    "errorTitle": "Error",
+    "missingNameMessage": "Please fill in your first and last name",
+    "successTitle": "Success",
+    "successMessage": "Profile updated successfully",
+    "updateErrorFallback": "Failed to update profile"
+  }
+}

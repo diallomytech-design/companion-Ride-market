@@ -1,0 +1,43 @@
+{
+  "back": "← Retour",
+  "title": "Demander un trajet",
+  "subtitle": "Informez les chauffeurs de ce trajet que vous cherchez un trajet. Nous vous préviendrons dès qu'un trajet correspondant sera publié.",
+  "leavingFromPlaceholder": "Départ de...",
+  "goingToPlaceholder": "Destination...",
+  "date": "Date",
+  "selectDate": "Sélectionner une date",
+  "seats": "Places",
+  "maxPrice": "Prix maximum par place",
+  "submitButton": "Envoyer la demande",
+  "close": "Fermer",
+  "rideType": {
+    "title": "Type de trajet",
+    "shared": {
+      "title": "Partager le trajet",
+      "subtitle": "Payez pour votre/vos place(s) — d'autres passagers peuvent réserver avec vous"
+    },
+    "private": {
+      "title": "Réserver toute la voiture",
+      "subtitle": "Personne d'autre ne pourra se joindre. Une fois qu'un chauffeur publie un trajet, vous paierez le tarif par place pour chaque place de son véhicule — afin qu'il soit justement rémunéré pour ce trajet fait spécialement pour vous."
+    },
+    "perSeatNote": "Votre prix maximum reste par place — vous le paierez pour chaque place du véhicule qui répondra."
+  },
+  "alerts": {
+    "missingInfoTitle": "Informations manquantes",
+    "missingDeparture": "Veuillez indiquer votre ville de départ",
+    "missingDestination": "Veuillez indiquer votre ville de destination",
+    "sameLocationTitle": "Même lieu",
+    "sameLocationMessage": "Les villes de départ et d'arrivée doivent être différentes",
+    "missingDate": "Veuillez sélectionner une date souhaitée",
+    "missingPrice": "Veuillez indiquer un prix maximum par place valide"
+  },
+  "errors": {
+    "genericTitle": "Une erreur est survenue",
+    "submitFailed": "Échec de l'envoi de votre demande de trajet. Veuillez réessayer."
+  },
+  "confirmation": {
+    "title": "Vous êtes sur la liste !",
+    "subtitle": "Nous avons informé les chauffeurs de ce trajet — vous serez averti dès qu'un trajet correspondant sera publié.",
+    "done": "Terminé"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "cancelRide": "Échec de l'annulation du trajet",
+    "loadTripsForRide": "Échec du chargement des passagers du trajet",
+    "loadDriverTrips": "Échec du chargement des trajets du chauffeur",
+    "cancelTrip": "Échec de l'annulation du trajet",
+    "sendMessage": "Échec de l'envoi du message.",
+    "loadPayoutStatus": "Échec du chargement du statut de paiement.",
+    "startPayoutOnboarding": "Échec du démarrage de l'inscription aux paiements.",
+    "cashoutFailed": "Échec du retrait.",
+    "acceptOffer": "Échec de l'acceptation de l'offre.",
+    "declineOffer": "Échec du refus de l'offre.",
+    "cancelOffer": "Échec de l'annulation de l'offre.",
+    "startPayment": "Échec du démarrage du paiement.",
+    "sendRideRequest": "Échec de l'envoi de la demande de trajet.",
+    "validatePromoCode": "Échec de la validation du code promo.",
+    "fulfillRideRequest": "Échec de la réalisation de la demande de trajet.",
+    "finalizeTripRecording": "Échec de l'enregistrement du trajet.",
+    "fileTripSafetyReport": "Échec du dépôt du signalement de sécurité."
+  }
+}

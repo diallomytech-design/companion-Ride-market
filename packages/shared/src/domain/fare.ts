@@ -16,8 +16,8 @@ export const calculateBaseFare = (
   return basePrice + (distance * 0.5) + (duration * 0.1);
 };
 
-export const formatCurrency = (amount: number, currency = 'USD'): string => {
-  const formatter = new Intl.NumberFormat('en-US', {
+export const formatCurrency = (amount: number, currency = 'USD', locale = 'en-US'): string => {
+  const formatter = new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currency,
     minimumFractionDigits: 2,

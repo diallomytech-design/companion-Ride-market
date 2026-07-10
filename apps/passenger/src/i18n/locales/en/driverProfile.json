@@ -1,0 +1,75 @@
+{
+  "back": "← Back",
+  "title": "Driver Profile",
+  "reviewsSuffix": "({{count}} reviews)",
+  "aboutMe": "Professional driver with 4 years of experience. Love meeting new people and sharing good conversations. Music lover and coffee enthusiast!",
+  "badges": {
+    "idVerified": { "title": "ID Verified", "subtitle": "Government-issued ID" },
+    "backgroundChecked": { "title": "Background Checked", "subtitle": "Passed safety screening" },
+    "insuranceVerified": { "title": "Insurance Verified", "subtitle": "Full coverage active" }
+  },
+  "vehicleSection": {
+    "title": "🚗 Vehicle Information",
+    "carModel": "Car Model",
+    "licensePlate": "License Plate",
+    "carFeatures": "Car Features"
+  },
+  "features": {
+    "wifi": "WiFi",
+    "charger": "Charger",
+    "ac": "AC",
+    "music": "Music"
+  },
+  "statsSection": {
+    "title": "📊 Driver Statistics",
+    "trips": "Trips",
+    "yearsActive": "Years Active",
+    "acceptanceRate": "Acceptance Rate",
+    "completionRate": "Completion Rate",
+    "cancellationRate": "Cancellation Rate",
+    "avgResponse": "Avg Response"
+  },
+  "reviewsSection": {
+    "title": "💬 Recent Reviews",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews"
+  },
+  "mockReviews": {
+    "review1": { "date": "2 days ago", "text": "Great driver! Very polite and took a smooth route. Car was clean and well-maintained." },
+    "review2": { "date": "1 week ago", "text": "Excellent service. Arrived early and helped with luggage. Would definitely ride again!" },
+    "review3": { "date": "2 weeks ago", "text": "Good driver, nice conversation. Minor: Could have taken a faster route but still arrived on time." }
+  },
+  "actions": {
+    "callDriver": "Call Driver",
+    "message": "Message",
+    "reportIssue": "⚠️ Report Issue"
+  },
+  "callAlert": {
+    "title": "Call Driver",
+    "message": "Would you like to call {{name}}?",
+    "cancel": "Cancel",
+    "call": "Call"
+  },
+  "callingAlert": {
+    "title": "Calling",
+    "message": "Calling {{phone}}"
+  },
+  "shareMessage": "Check out {{name}}'s profile on Companion Ride! {{reviews}} reviews, {{rating}} rating.",
+  "shareTitle": "{{name}}'s Profile",
+  "shareError": {
+    "title": "Error",
+    "message": "Could not share profile"
+  },
+  "reportAlert": {
+    "title": "Report Driver",
+    "message": "Please describe your concern so we can help",
+    "cancel": "Cancel",
+    "unsafeDriving": "Report Unsafe Driving",
+    "inappropriateBehavior": "Report Inappropriate Behavior",
+    "otherIssue": "Report Other Issue"
+  },
+  "reportSubmittedAlert": {
+    "title": "Report Submitted",
+    "message": "Thank you. We take safety seriously."
+  }
+}

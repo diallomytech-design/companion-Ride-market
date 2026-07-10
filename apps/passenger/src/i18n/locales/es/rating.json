@@ -1,0 +1,33 @@
+{
+  "title": "¿Cómo estuvo su viaje?",
+  "defaultInitial": "P",
+  "rateThisDriver": "Califique a este conductor",
+  "stars": {
+    "1": "Malo",
+    "2": "Regular",
+    "3": "Bueno",
+    "4": "Muy bueno",
+    "5": "Excelente"
+  },
+  "shareFeedback": "Comparta sus comentarios (opcional)",
+  "reviewPlaceholder": "Cuéntenos sobre su experiencia...",
+  "charCount": "{{count}}/300",
+  "suggestions": {
+    "professional": "Profesional",
+    "cleanVehicle": "Vehículo limpio",
+    "onTime": "Puntual",
+    "friendly": "Amable"
+  },
+  "submitReview": "Enviar evaluación",
+  "alerts": {
+    "ratingRequiredTitle": "Calificación requerida",
+    "ratingRequiredMessage": "Seleccione una calificación en estrellas",
+    "missingTripTitle": "Error",
+    "missingTripMessage": "Falta información del viaje. Inténtelo de nuevo.",
+    "submitErrorFallback": "Error al enviar la evaluación. Inténtelo de nuevo.",
+    "reviewSubmittedTitle": "✓ Evaluación enviada",
+    "reviewSubmittedMessage_one": "Calificó a {{name}} con {{count}} estrella",
+    "reviewSubmittedMessage_other": "Calificó a {{name}} con {{count}} estrellas",
+    "ok": "Aceptar"
+  }
+}

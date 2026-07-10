@@ -1,0 +1,69 @@
+{
+  "back": "← Back",
+  "title": "Ride Preferences",
+  "infoBanner": "Personalize your ride experience. Drivers will see your preferences and match their style.",
+  "music": {
+    "title": "Music Preference",
+    "desc": "Control the vibe of your ride",
+    "off": "Off",
+    "soft": "Soft",
+    "normal": "Normal",
+    "loud": "Loud"
+  },
+  "temperature": {
+    "title": "Temperature",
+    "desc": "Set your comfort level",
+    "cold": "❄️ Cold",
+    "normal": "😊 Normal",
+    "warm": "🔥 Warm"
+  },
+  "conversation": {
+    "title": "Conversation Level",
+    "desc": "How chatty do you want your driver?",
+    "quiet": "Quiet",
+    "normal": "Normal",
+    "chatty": "Chatty"
+  },
+  "window": {
+    "title": "Window",
+    "desc": "Fresh air preference",
+    "closed": "Closed",
+    "slightlyOpen": "Slightly Open",
+    "open": "Open"
+  },
+  "route": {
+    "title": "Route Preference",
+    "desc": "How do you like to travel?",
+    "fastest": "⚡ Fastest",
+    "scenic": "🌳 Scenic"
+  },
+  "smoking": {
+    "title": "Smoking Policy",
+    "desc": "Your preference about smoking",
+    "noSmoking": "No Smoking",
+    "okOutside": "OK Outside",
+    "okAnytime": "OK Anytime"
+  },
+  "toggles": {
+    "petFriendly": { "label": "Pet Friendly", "desc": "I have or am comfortable with pets" },
+    "foodAndDrinks": { "label": "Food & Drinks", "desc": "Drivers can offer snacks or drinks" },
+    "shareRide": { "label": "Share Ride with Others", "desc": "I'm comfortable sharing with other passengers" }
+  },
+  "resetToDefault": "Reset to Default",
+  "savePreferences": "💾 Save Preferences",
+  "savedSuccess": "✓ Preferences saved successfully!",
+  "errors": {
+    "genericTitle": "Error",
+    "saveFailed": "Failed to save preferences"
+  },
+  "resetAlert": {
+    "title": "Reset Preferences",
+    "message": "Are you sure you want to reset to default preferences?",
+    "cancel": "Cancel",
+    "reset": "Reset"
+  },
+  "resetCompleteAlert": {
+    "title": "Reset Complete",
+    "message": "Preferences have been reset to defaults."
+  }
+}

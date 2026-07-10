@@ -1,0 +1,17 @@
+{
+  "tripStatus": {
+    "pending": "Pendiente de confirmación",
+    "confirmed": "Confirmado",
+    "ongoing": "En curso",
+    "completed": "Completado",
+    "cancelled": "Cancelado"
+  },
+  "offerStatus": {
+    "pending": "Pendiente de respuesta",
+    "accepted": "Aceptada",
+    "declined": "Rechazada",
+    "expired": "Expirada",
+    "cancelled": "Cancelada",
+    "paymentFailed": "Pago fallido"
+  }
+}

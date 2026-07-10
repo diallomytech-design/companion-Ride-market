@@ -1,33 +1,35 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 
 interface Page {
-  title: string;
-  subtitle: string;
+  titleKey: string;
+  subtitleKey: string;
   icon: string;
 }
 
 const pages: Page[] = [
   {
-    title: 'Drive with Companion',
-    subtitle: 'Earn money on your schedule',
+    titleKey: 'welcome.page1Title',
+    subtitleKey: 'welcome.page1Subtitle',
     icon: '🚗',
   },
   {
-    title: 'Safety First',
-    subtitle: 'Verified drivers, secure platform',
+    titleKey: 'welcome.page2Title',
+    subtitleKey: 'welcome.page2Subtitle',
     icon: '🛡️',
   },
   {
-    title: 'Get Started Now',
-    subtitle: 'Join thousands of drivers',
+    titleKey: 'welcome.page3Title',
+    subtitleKey: 'welcome.page3Subtitle',
     icon: '✨',
   },
 ];
 
 export function WelcomeScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('auth');
   const [currentPage, setCurrentPage] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   const { width } = Dimensions.get('window');
@@ -64,10 +66,10 @@ export function WelcomeScreen({ navigation }: any) {
             <View style={styles.pageContent}>
               <Text style={styles.icon}>{page.icon}</Text>
               <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-                {page.title}
+                {t(page.titleKey)}
               </Text>
               <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-                {page.subtitle}
+                {t(page.subtitleKey)}
               </Text>
             </View>
           </View>
@@ -95,13 +97,13 @@ export function WelcomeScreen({ navigation }: any) {
           style={[styles.button, { backgroundColor: theme.colors.lime }]}
         >
           <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>
-            {currentPage === pages.length - 1 ? 'Get Started' : 'Next'}
+            {currentPage === pages.length - 1 ? t('welcome.getStarted') : t('welcome.next')}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => navigation.replace('SignIn')}>
           <Text style={[styles.linkText, { color: theme.colors.textSecondary }]}>
-            Already have an account? Sign In
+            {t('welcome.haveAccount')}
           </Text>
         </TouchableOpacity>
       </View>

@@ -1,0 +1,11 @@
+{
+  "amenities": {
+    "ac": "Aire acondicionado",
+    "charger": "Cargador",
+    "musicOk": "Música permitida",
+    "luggage": "Equipaje",
+    "quietRide": "Viaje silencioso",
+    "noSmoking": "No fumar",
+    "petsOk": "Mascotas permitidas"
+  }
+}

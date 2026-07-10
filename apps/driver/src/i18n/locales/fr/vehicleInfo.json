@@ -1,0 +1,24 @@
+{
+  "title": "Informations sur le véhicule",
+  "subtitle": "Parlez-nous de votre véhicule",
+  "vehicleType": "Type de véhicule",
+  "licensePlate": "Plaque d'immatriculation",
+  "licensePlatePlaceholder": "ABC 1234",
+  "yearsDriving": "Années de conduite",
+  "vehiclePhoto": "Photo du véhicule",
+  "addVehiclePhoto": "📷 Ajouter une photo du véhicule",
+  "continueToDocuments": "Continuer vers les documents",
+  "errors": {
+    "missingFields": "Veuillez remplir tous les champs obligatoires",
+    "missingPhoto": "Veuillez sélectionner une photo du véhicule",
+    "notAuthenticated": "Utilisateur non authentifié",
+    "profileCreateFailed": "Échec de la création du profil chauffeur",
+    "submitFallback": "Échec de la création du profil. Veuillez réessayer."
+  },
+  "alerts": {
+    "permissionTitle": "Autorisation requise",
+    "permissionMessage": "Nous avons besoin d'accéder à vos photos pour téléverser l'image de votre véhicule.",
+    "errorTitle": "Erreur",
+    "pickImageFallback": "Échec de la sélection de l'image"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "back": "← Atrás",
+  "title": "Editar perfil",
+  "firstName": "Nombre",
+  "firstNamePlaceholder": "Ingrese su nombre",
+  "lastName": "Apellido",
+  "lastNamePlaceholder": "Ingrese su apellido",
+  "phone": "Teléfono",
+  "phonePlaceholder": "Ingrese su número de teléfono",
+  "saveChanges": "Guardar cambios",
+  "alerts": {
+    "errorTitle": "Error",
+    "missingNameMessage": "Ingrese su nombre y apellido",
+    "successTitle": "Éxito",
+    "successMessage": "Perfil actualizado correctamente",
+    "updateErrorFallback": "Error al actualizar el perfil"
+  }
+}

@@ -1,320 +1,203 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { getUserTrips } from '@companion/shared';
 
 const screenWidth = Dimensions.get('window').width;
 
-interface TripStat {
+interface RawTrip {
+  from_location: string;
+  to_location: string;
+  final_price: number;
+  status: string;
+  rating: number | null;
+  created_at: string;
+}
+
+interface RouteSummary {
+  name: string;
+  trips: number;
+  avgCost: number;
+}
+
+interface MonthBucket {
   label: string;
-  value: string;
-  subtext: string;
-  icon: string;
+  trips: number;
+}
+
+function startOfMonth(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function buildMonthlyBreakdown(trips: RawTrip[], monthCount = 6): MonthBucket[] {
+  const now = new Date();
+  const buckets: MonthBucket[] = [];
+
+  for (let i = monthCount - 1; i >= 0; i--) {
+    const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+
+    const tripsInMonth = trips.filter((t) => {
+      const d = new Date(t.created_at);
+      return d >= monthStart && d < monthEnd;
+    });
+
+    buckets.push({
+      label: monthStart.toLocaleDateString(undefined, { month: 'short' }),
+      trips: tripsInMonth.length,
+    });
+  }
+
+  return buckets;
 }
 
 export function TripAnalyticsScreen({ navigation }: any) {
   const theme = useTheme();
-  const [timeRange, setTimeRange] = useState('month');
+  const { t } = useTranslation('tripAnalytics');
+  const userId = useSessionStore((s) => s.userId);
 
-  const stats: TripStat[] = [
-    {
-      label: 'Total Trips',
-      value: '24',
-      subtext: 'This month',
-      icon: '🚗',
-    },
-    {
-      label: 'Distance',
-      value: '342 mi',
-      subtext: 'Total traveled',
-      icon: '📍',
-    },
-    {
-      label: 'Spent',
-      value: '$654.32',
-      subtext: 'Total cost',
-      icon: '💰',
-    },
-    {
-      label: 'Avg. Rating',
-      value: '4.9',
-      subtext: 'Driver ratings',
-      icon: '⭐',
-    },
-  ];
+  const [isLoading, setIsLoading] = useState(true);
+  const [totalTrips, setTotalTrips] = useState(0);
+  const [totalSpent, setTotalSpent] = useState(0);
+  const [avgRating, setAvgRating] = useState<number | null>(null);
+  const [monthlyData, setMonthlyData] = useState<MonthBucket[]>([]);
+  const [favoriteRoutes, setFavoriteRoutes] = useState<RouteSummary[]>([]);
 
-  const monthlyData = [
-    { month: 'Jan', trips: 12, spent: 245 },
-    { month: 'Feb', trips: 15, spent: 320 },
-    { month: 'Mar', trips: 18, spent: 380 },
-    { month: 'Apr', trips: 22, spent: 450 },
-    { month: 'May', trips: 20, spent: 410 },
-    { month: 'Jun', trips: 24, spent: 540 },
-  ];
+  useEffect(() => {
+    const load = async () => {
+      if (!userId) return;
+      try {
+        const response = await getUserTrips(userId);
+        const allTrips = (response.data || []) as unknown as RawTrip[];
+        const completed = allTrips.filter((t) => t.status === 'completed');
 
-  const favoriteRoutes = [
-    { name: 'Home → Work', trips: 12, distance: '24 mi', avgCost: '$18.50' },
-    { name: 'Work → Home', trips: 11, distance: '24 mi', avgCost: '$18.50' },
-    { name: 'Home → Downtown', trips: 8, distance: '14 mi', avgCost: '$12.30' },
-  ];
+        setTotalTrips(completed.length);
+        setTotalSpent(completed.reduce((sum, t) => sum + (t.final_price || 0), 0));
 
-  const carbonSaved = Math.floor(342 * 0.21); // Approximate CO2 saved vs car
+        const rated = completed.filter((t) => t.rating != null) as (RawTrip & { rating: number })[];
+        setAvgRating(rated.length > 0 ? rated.reduce((sum, t) => sum + t.rating, 0) / rated.length : null);
 
-  const maxTrips = Math.max(...monthlyData.map((d) => d.trips));
+        setMonthlyData(buildMonthlyBreakdown(completed));
+
+        const routeMap = new Map<string, { trips: number; totalCost: number }>();
+        completed.forEach((t) => {
+          const key = `${t.from_location} → ${t.to_location}`;
+          const entry = routeMap.get(key) || { trips: 0, totalCost: 0 };
+          entry.trips += 1;
+          entry.totalCost += t.final_price || 0;
+          routeMap.set(key, entry);
+        });
+        const routes = Array.from(routeMap.entries())
+          .map(([name, { trips, totalCost }]) => ({ name, trips, avgCost: totalCost / trips }))
+          .sort((a, b) => b.trips - a.trips)
+          .slice(0, 5);
+        setFavoriteRoutes(routes);
+      } catch (err) {
+        console.error('Failed to load trip analytics:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    load();
+  }, [userId]);
+
+  const maxTrips = Math.max(...monthlyData.map((d) => d.trips), 1);
+
+  if (isLoading) {
+    return (
+      <ScreenContainer edges={['top', 'bottom']}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={theme.colors.lime} />
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer edges={['top', 'bottom']}>
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-      >
-        {/* Header */}
-        <View
-          style={[
-            styles.header,
-            { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border },
-          ]}
-        >
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
-            </Text>
+            <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>{t('back')}</Text>
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Trip Analytics
-          </Text>
+          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>{t('title')}</Text>
           <View style={{ width: 50 }} />
         </View>
 
-        {/* Time Range Filter */}
-        <View
-          style={[
-            styles.filterContainer,
-            { backgroundColor: theme.colors.background },
-          ]}
-        >
-          {['week', 'month', 'year'].map((range) => (
-            <TouchableOpacity
-              key={range}
-              style={[
-                styles.filterButton,
-                {
-                  backgroundColor: timeRange === range ? theme.colors.lime : 'transparent',
-                  borderColor: theme.colors.border,
-                },
-              ]}
-              onPress={() => setTimeRange(range)}
-            >
-              <Text
-                style={[
-                  styles.filterText,
-                  {
-                    color: timeRange === range ? '#1F1F1F' : theme.colors.textSecondary,
-                    fontWeight: timeRange === range ? '700' : '500',
-                  },
-                ]}
-              >
-                {range.charAt(0).toUpperCase() + range.slice(1)}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Stats Grid */}
         <View style={styles.statsGrid}>
-          {stats.map((stat, idx) => (
-            <View
-              key={idx}
-              style={[
-                styles.statCard,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-              ]}
-            >
-              <Text style={styles.statIcon}>{stat.icon}</Text>
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {stat.value}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                {stat.label}
-              </Text>
-              <Text style={[styles.statSubtext, { color: theme.colors.textHint }]}>
-                {stat.subtext}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Environmental Impact */}
-        <View
-          style={[
-            styles.impactCard,
-            {
-              backgroundColor: theme.colors.success + '15',
-              borderColor: theme.colors.success + '40',
-            },
-          ]}
-        >
-          <Text style={styles.impactIcon}>🌱</Text>
-          <View>
-            <Text style={[styles.impactTitle, { color: theme.colors.success }]}>
-              Environmental Impact
-            </Text>
-            <Text style={[styles.impactText, { color: theme.colors.textPrimary }]}>
-              You've saved ~{carbonSaved}kg of CO₂ by choosing shared rides!
-            </Text>
+          <View style={[styles.statCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+            <Text style={styles.statIcon}>🚗</Text>
+            <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>{totalTrips}</Text>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{t('totalTrips')}</Text>
           </View>
+          <View style={[styles.statCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+            <Text style={styles.statIcon}>💰</Text>
+            <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>${totalSpent.toFixed(2)}</Text>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{t('totalSpent')}</Text>
+          </View>
+          {avgRating != null && (
+            <View style={[styles.statCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+              <Text style={styles.statIcon}>⭐</Text>
+              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>{avgRating.toFixed(1)}</Text>
+              <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{t('avgRatingGiven')}</Text>
+            </View>
+          )}
         </View>
 
-        {/* Monthly Trend */}
         <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            MONTHLY TREND
-          </Text>
-
-          <View
-            style={[
-              styles.chartContainer,
-              { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-            ]}
-          >
+          <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>{t('last6Months')}</Text>
+          <View style={[styles.chartContainer, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
             <View style={styles.chart}>
               {monthlyData.map((data, idx) => {
                 const height = (data.trips / maxTrips) * 150;
                 return (
                   <View key={idx} style={styles.chartBar}>
                     <View style={styles.barWrapper}>
-                      <View
-                        style={[
-                          styles.bar,
-                          {
-                            height,
-                            backgroundColor: theme.colors.lime,
-                          },
-                        ]}
-                      />
+                      <View style={[styles.bar, { height: Math.max(height, 2), backgroundColor: theme.colors.lime }]} />
                     </View>
-                    <Text style={[styles.barLabel, { color: theme.colors.textSecondary }]}>
-                      {data.month}
-                    </Text>
+                    <Text style={[styles.barLabel, { color: theme.colors.textSecondary }]}>{data.label}</Text>
                   </View>
                 );
               })}
             </View>
           </View>
-
-          <View
-            style={[
-              styles.chartLegend,
-              { backgroundColor: theme.colors.surface },
-            ]}
-          >
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: theme.colors.lime }]} />
-              <Text style={[styles.legendText, { color: theme.colors.textSecondary }]}>
-                Trips per month
-              </Text>
-            </View>
-          </View>
         </View>
 
-        {/* Favorite Routes */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            TOP ROUTES
-          </Text>
-
-          {favoriteRoutes.map((route, idx) => (
-            <View
-              key={idx}
-              style={[
-                styles.routeCard,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderBottomColor: theme.colors.border,
-                },
-              ]}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.routeName, { color: theme.colors.textPrimary }]}>
-                  {route.name}
-                </Text>
-                <Text style={[styles.routeInfo, { color: theme.colors.textSecondary }]}>
-                  {route.trips} trips • {route.distance}
-                </Text>
+        {favoriteRoutes.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>{t('topRoutes')}</Text>
+            {favoriteRoutes.map((route, idx) => (
+              <View
+                key={idx}
+                style={[styles.routeCard, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.routeName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+                    {route.name}
+                  </Text>
+                  <Text style={[styles.routeInfo, { color: theme.colors.textSecondary }]}>
+                    {t('tripCount', { count: route.trips })}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={[styles.routeCost, { color: theme.colors.lime }]}>${route.avgCost.toFixed(2)}</Text>
+                  <Text style={[styles.routeAvg, { color: theme.colors.textHint }]}>{t('avg')}</Text>
+                </View>
               </View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={[styles.routeCost, { color: theme.colors.lime }]}>
-                  {route.avgCost}
-                </Text>
-                <Text style={[styles.routeAvg, { color: theme.colors.textHint }]}>
-                  avg
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* Achievements */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.colors.textSecondary }]}>
-            ACHIEVEMENTS
-          </Text>
-
-          <View style={styles.achievementGrid}>
-            <View
-              style={[
-                styles.achievementBadge,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-              ]}
-            >
-              <Text style={styles.badgeIcon}>🎯</Text>
-              <Text style={[styles.badgeTitle, { color: theme.colors.textPrimary }]}>
-                500 Mi
-              </Text>
-              <Text style={[styles.badgeDesc, { color: theme.colors.textSecondary }]}>
-                Travel 500 miles
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.achievementBadge,
-                { backgroundColor: theme.colors.lime },
-              ]}
-            >
-              <Text style={styles.badgeIcon}>⭐</Text>
-              <Text style={[styles.badgeTitle, { color: '#1F1F1F' }]}>
-                5 Star
-              </Text>
-              <Text style={[styles.badgeDesc, { color: '#1F1F1F' }]}>
-                Maintain 4.8+ rating
-              </Text>
-            </View>
-
-            <View
-              style={[
-                styles.achievementBadge,
-                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
-              ]}
-            >
-              <Text style={styles.badgeIcon}>🎁</Text>
-              <Text style={[styles.badgeTitle, { color: theme.colors.textPrimary }]}>
-                Referrer
-              </Text>
-              <Text style={[styles.badgeDesc, { color: theme.colors.textSecondary }]}>
-                Refer 5 friends
-              </Text>
-            </View>
+            ))}
           </View>
-        </View>
+        )}
+
+        {totalTrips === 0 && (
+          <View style={styles.centerContainer}>
+            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+              {t('emptyText')}
+            </Text>
+          </View>
+        )}
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
@@ -325,6 +208,17 @@ export function TripAnalyticsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 60,
+    paddingHorizontal: 20,
+  },
+  emptyText: {
+    fontSize: 14,
+    textAlign: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -341,23 +235,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-  },
-  filterContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  filterButton: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: 'center',
-  },
-  filterText: {
-    fontSize: 12,
   },
   statsGrid: {
     flexDirection: 'row',
@@ -384,30 +261,6 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 12,
     fontWeight: '600',
-  },
-  statSubtext: {
-    fontSize: 11,
-  },
-  impactCard: {
-    flexDirection: 'row',
-    marginHorizontal: 16,
-    marginVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 16,
-    gap: 12,
-  },
-  impactIcon: {
-    fontSize: 28,
-  },
-  impactTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    marginBottom: 2,
-  },
-  impactText: {
-    fontSize: 12,
-    lineHeight: 16,
   },
   section: {
     marginVertical: 12,
@@ -451,27 +304,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
-  chartLegend: {
-    marginHorizontal: 16,
-    marginVertical: 8,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  legendText: {
-    fontSize: 12,
-  },
   routeCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -496,32 +328,6 @@ const styles = StyleSheet.create({
   },
   routeAvg: {
     fontSize: 10,
-  },
-  achievementGrid: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    gap: 12,
-  },
-  achievementBadge: {
-    flex: 1,
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 16,
-    alignItems: 'center',
-    gap: 4,
-  },
-  badgeIcon: {
-    fontSize: 32,
-    marginBottom: 4,
-  },
-  badgeTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  badgeDesc: {
-    fontSize: 10,
-    textAlign: 'center',
   },
   bottomSpacer: {
     height: 20,

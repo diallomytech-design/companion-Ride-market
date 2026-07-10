@@ -1,0 +1,19 @@
+{
+  "back": "← Back",
+  "title": "Promo Codes",
+  "hint": "Enter a promo code at checkout when booking a ride to apply a discount.",
+  "availableOffers": "AVAILABLE OFFERS",
+  "noExpiration": "No expiration",
+  "expiresToday": "Expires today",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left",
+  "minRide": "Min. Ride",
+  "none": "None",
+  "expires": "Expires",
+  "usesLeft": "Uses Left",
+  "unlimited": "Unlimited",
+  "viewDetails": "View Details",
+  "viewDetailsMessage": "Enter this code at checkout when booking a ride to apply the discount.",
+  "errorFallback": "Failed to load promo codes",
+  "emptyText": "No promo codes available right now."
+}

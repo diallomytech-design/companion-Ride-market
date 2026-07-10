@@ -1,0 +1,21 @@
+{
+  "tabs": {
+    "home": "Home",
+    "post": "Post",
+    "myRides": "My Rides",
+    "offers": "Offers",
+    "trips": "Trips",
+    "messages": "Messages",
+    "profile": "Profile"
+  },
+  "titles": {
+    "editProfile": "Edit Profile",
+    "myDocuments": "My Documents",
+    "earnings": "Earnings",
+    "cashOut": "Cash Out",
+    "rideDetails": "Ride Details",
+    "ratePassenger": "Rate Passenger",
+    "performance": "Performance",
+    "settings": "Settings"
+  }
+}

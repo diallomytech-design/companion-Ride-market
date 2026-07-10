@@ -1,0 +1,33 @@
+{
+  "back": "← Atrás",
+  "headerTitle": "Confirmar y pagar",
+  "departure": "📅 Salida",
+  "promoCode": {
+    "title": "Código promocional",
+    "placeholder": "Ingrese el código promocional",
+    "apply": "Aplicar",
+    "applied": "✓ {{code}} aplicado"
+  },
+  "priceBreakdown": {
+    "title": "Desglose del precio",
+    "oneSeat": "1 asiento",
+    "seatsSubtotal": "${{price}} × {{count}} asientos",
+    "discount": "Descuento",
+    "total": "Total"
+  },
+  "disclaimer": "Su tarjeta se autorizará ahora, pero no se le cobrará. Solo se le cobrará si {{name}} acepta su solicitud; si la rechaza, la retención se libera automáticamente.",
+  "payButton": "Confirmar y pagar ${{amount}}",
+  "success": {
+    "title": "¡Solicitud enviada!",
+    "subtitle": "Su tarjeta ha sido autorizada; no se le cobrará a menos que {{name}} acepte. Se le notificará cuando responda.",
+    "done": "Listo"
+  },
+  "alerts": {
+    "errorTitle": "Error",
+    "promoValidationError": "Error al validar el código promocional",
+    "invalidCodeTitle": "Código inválido",
+    "invalidCodeMessage": "Este código promocional no se puede aplicar",
+    "paymentFailedTitle": "Error en el pago",
+    "paymentErrorFallback": "Error al completar el pago"
+  }
+}

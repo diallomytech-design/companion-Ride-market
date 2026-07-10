@@ -1,0 +1,39 @@
+{
+  "headerTitle": "Viajes",
+  "tripCount_one": "{{count}} viaje en total",
+  "tripCount_other": "{{count}} viajes en total",
+  "timeTBD": "Hora por confirmar",
+  "defaultPassengerName": "Pasajero",
+  "status": {
+    "ongoing": "🚗 En curso",
+    "confirmed": "📍 Confirmado",
+    "completed": "✓ Completado",
+    "cancelled": "✕ Cancelado",
+    "pending": "Pendiente"
+  },
+  "cancellationReasonPrefix": "Motivo: {{reason}}",
+  "fare": "Tarifa",
+  "cancel": "Cancelar",
+  "startTrip": "Iniciar viaje",
+  "completeTrip": "Finalizar viaje",
+  "ratePassenger": "⭐ Calificar al pasajero",
+  "removeFromHistory": "Quitar del historial",
+  "sectionUpcoming": "Próximos",
+  "sectionPast": "Anteriores",
+  "emptyTitle": "Aún no hay viajes",
+  "emptySubtitle": "Las ofertas aceptadas y el historial de viajes aparecerán aquí",
+  "errorPrefix": "Error: {{message}}",
+  "retry": "Reintentar",
+  "removeTripAlert": {
+    "title": "Quitar viaje",
+    "message": "¿Quitar este viaje de su historial? Esto no afectará los registros del pasajero.",
+    "cancel": "Cancelar",
+    "confirm": "Quitar"
+  },
+  "errors": {
+    "loadTrips": "Error al cargar los viajes",
+    "updateTrip": "Error al actualizar el viaje",
+    "cancelTrip": "Error al cancelar el viaje",
+    "removeTrip": "Error al quitar el viaje"
+  }
+}

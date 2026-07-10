@@ -1,0 +1,46 @@
+{
+  "back": "← Back",
+  "title": "Safety",
+  "sosLabel": "EMERGENCY SOS",
+  "sosButton": {
+    "active": "SOS ACTIVE",
+    "inactive": "TAP FOR SOS"
+  },
+  "sosDescription": "Press and hold to trigger emergency. Notifies all emergency contacts with your location.",
+  "statusActive": "🔴 SOS ACTIVE - Location shared for 5 minutes",
+  "sosAlert": {
+    "title": "🚨 SOS Activated",
+    "message": "Emergency contacts will be notified with your location.\n\nTrip location shared for 5 minutes.",
+    "cancelSos": "Cancel SOS",
+    "contactPolice": "Contact Police"
+  },
+  "emergencyAlert": {
+    "title": "Emergency",
+    "message": "Contacting emergency services..."
+  },
+  "safetyFeatures": {
+    "title": "SAFETY FEATURES",
+    "shareTrip": { "title": "Share Trip Details", "desc": "Share live location with friends & family" },
+    "fakeCall": { "title": "Fake Call", "desc": "Get an automated call to exit uncomfortable situations" },
+    "audioRecording": { "title": "Audio Recording", "desc": "Encrypted, automatic on eligible trips — nobody can listen unless you file a safety report. Tap to learn more." }
+  },
+  "emergencyContacts": {
+    "title": "EMERGENCY CONTACTS",
+    "addButton": "+ Add Emergency Contact"
+  },
+  "callAlert": {
+    "title": "Call",
+    "message": "Calling {{name}}..."
+  },
+  "deleteAlert": {
+    "title": "Delete Contact",
+    "message": "Remove this emergency contact?",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "defaultContacts": {
+    "mom": { "name": "Mom", "relation": "Family" },
+    "friend": { "name": "Best Friend Sarah", "relation": "Friend" },
+    "emergencyServices": { "name": "Emergency Services", "relation": "Police" }
+  }
+}

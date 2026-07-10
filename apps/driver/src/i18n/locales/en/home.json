@@ -1,0 +1,69 @@
+{
+  "greeting": {
+    "morning": "Good morning 👋",
+    "afternoon": "Good afternoon 👋",
+    "evening": "Good evening 👋"
+  },
+  "header": {
+    "tagline": "Driver",
+    "idVerified": "ID Verified",
+    "driverBadge": "Driver",
+    "defaultName": "Driver"
+  },
+  "onlineToggle": {
+    "onlineTitle": "You're Online",
+    "offlineTitle": "You're Offline",
+    "onlineSubtitle": "Ready to receive ride requests",
+    "offlineSubtitle": "Go online to start receiving requests"
+  },
+  "stats": {
+    "performance": "Your Performance",
+    "earned": "Earned",
+    "trips": "Trips",
+    "rating": "Rating",
+    "acceptance": "Acceptance"
+  },
+  "quickActions": {
+    "postRide": "Post a Ride",
+    "myRides": "My Rides",
+    "offers": "Offers",
+    "trips": "Trips"
+  },
+  "hotCities": {
+    "title": "Hot Cities Right Now",
+    "requestCount_one": "{{count}} request",
+    "requestCount_other": "{{count}} requests",
+    "empty": "No demand data available right now"
+  },
+  "upcomingTrips": {
+    "title": "Upcoming Trips",
+    "viewAll": "View all",
+    "empty": "No upcoming trips yet"
+  },
+  "recentActivity": {
+    "title": "Recent Activity",
+    "empty": "No completed trips yet"
+  },
+  "offerPopup": {
+    "title": "New Ride Request",
+    "moreWaiting": "+{{count}} more waiting"
+  },
+  "offerCard": {
+    "seat_one": "{{count}} seat",
+    "seat_other": "{{count}} seats",
+    "expired": "Expired",
+    "expiresInMinutes": "Expires in {{count}}m",
+    "expiresInHours": "Expires in {{count}}h",
+    "decline": "Decline",
+    "accept": "Accept",
+    "totalOffered": "Total offered",
+    "aboveAskingPrice": "${{amount}} above your asking price",
+    "belowAskingPrice": "${{amount}} below your asking price"
+  },
+  "alerts": {
+    "offerAcceptedTitle": "Success",
+    "offerAcceptedMessage": "Offer accepted! A trip has been created.",
+    "acceptOfferError": "Failed to accept offer",
+    "declineOfferError": "Failed to decline offer"
+  }
+}

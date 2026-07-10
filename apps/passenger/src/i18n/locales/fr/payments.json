@@ -1,0 +1,33 @@
+{
+  "methods": {
+    "back": "← Retour",
+    "title": "Moyens de paiement",
+    "cardEndingIn": "•••• •••• •••• {{last4}}",
+    "default": "Par défaut",
+    "addPaymentMethod": "+ Ajouter un moyen de paiement",
+    "alerts": {
+      "detailsTitle": "Moyen de paiement",
+      "detailsMessage": "{{type}} se terminant par {{last4}}",
+      "addTitle": "Ajouter un moyen de paiement",
+      "addMessage": "Cette fonctionnalité ouvrira la configuration du paiement Stripe"
+    }
+  },
+  "history": {
+    "back": "← Retour",
+    "title": "Historique des paiements",
+    "emptyText": "Aucune transaction pour le moment",
+    "statusCompleted": "✓ {{status}}",
+    "rides": {
+      "airport": "Trajet vers l'aéroport",
+      "downtown": "Trajet vers le centre-ville",
+      "restaurant": "Trajet vers le restaurant"
+    },
+    "statuses": {
+      "completed": "Terminé"
+    },
+    "alerts": {
+      "detailsTitle": "Détails de la transaction",
+      "detailsMessage": "{{description}}\n{{amount}} $\nStatut : {{status}}"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "title": "How was your trip?",
+  "defaultInitial": "P",
+  "rateThisDriver": "Rate this driver",
+  "stars": {
+    "1": "Poor",
+    "2": "Fair",
+    "3": "Good",
+    "4": "Great",
+    "5": "Excellent"
+  },
+  "shareFeedback": "Share feedback (optional)",
+  "reviewPlaceholder": "Tell us about your experience...",
+  "charCount": "{{count}}/300",
+  "suggestions": {
+    "professional": "Professional",
+    "cleanVehicle": "Clean Vehicle",
+    "onTime": "On Time",
+    "friendly": "Friendly"
+  },
+  "submitReview": "Submit Review",
+  "alerts": {
+    "ratingRequiredTitle": "Rating Required",
+    "ratingRequiredMessage": "Please select a star rating",
+    "missingTripTitle": "Error",
+    "missingTripMessage": "Missing trip information. Please try again.",
+    "submitErrorFallback": "Failed to submit review. Please try again.",
+    "reviewSubmittedTitle": "✓ Review Submitted",
+    "reviewSubmittedMessage_one": "You rated {{name}} {{count}} star",
+    "reviewSubmittedMessage_other": "You rated {{name}} {{count}} stars",
+    "ok": "OK"
+  }
+}

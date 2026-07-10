@@ -1,0 +1,33 @@
+{
+  "methods": {
+    "back": "← Back",
+    "title": "Payment Methods",
+    "cardEndingIn": "•••• •••• •••• {{last4}}",
+    "default": "Default",
+    "addPaymentMethod": "+ Add Payment Method",
+    "alerts": {
+      "detailsTitle": "Payment Method",
+      "detailsMessage": "{{type}} ending in {{last4}}",
+      "addTitle": "Add Payment Method",
+      "addMessage": "This feature will open Stripe payment setup"
+    }
+  },
+  "history": {
+    "back": "← Back",
+    "title": "Payment History",
+    "emptyText": "No transactions yet",
+    "statusCompleted": "✓ {{status}}",
+    "rides": {
+      "airport": "Ride to Airport",
+      "downtown": "Ride to Downtown",
+      "restaurant": "Ride to Restaurant"
+    },
+    "statuses": {
+      "completed": "Completed"
+    },
+    "alerts": {
+      "detailsTitle": "Transaction Details",
+      "detailsMessage": "{{description}}\n${{amount}}\nStatus: {{status}}"
+    }
+  }
+}

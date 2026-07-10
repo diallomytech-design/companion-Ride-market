@@ -1,0 +1,69 @@
+{
+  "back": "← Atrás",
+  "title": "Preferencias de viaje",
+  "infoBanner": "Personalice su experiencia de viaje. Los conductores verán sus preferencias y adaptarán su estilo.",
+  "music": {
+    "title": "Preferencia musical",
+    "desc": "Controle el ambiente de su viaje",
+    "off": "Apagada",
+    "soft": "Suave",
+    "normal": "Normal",
+    "loud": "Alta"
+  },
+  "temperature": {
+    "title": "Temperatura",
+    "desc": "Establezca su nivel de confort",
+    "cold": "❄️ Frío",
+    "normal": "😊 Normal",
+    "warm": "🔥 Cálido"
+  },
+  "conversation": {
+    "title": "Nivel de conversación",
+    "desc": "¿Qué tan conversador quiere que sea su conductor?",
+    "quiet": "Callado",
+    "normal": "Normal",
+    "chatty": "Conversador"
+  },
+  "window": {
+    "title": "Ventana",
+    "desc": "Preferencia de aire fresco",
+    "closed": "Cerrada",
+    "slightlyOpen": "Ligeramente abierta",
+    "open": "Abierta"
+  },
+  "route": {
+    "title": "Preferencia de ruta",
+    "desc": "¿Cómo le gusta viajar?",
+    "fastest": "⚡ Más rápida",
+    "scenic": "🌳 Panorámica"
+  },
+  "smoking": {
+    "title": "Política de fumar",
+    "desc": "Su preferencia sobre fumar",
+    "noSmoking": "No fumar",
+    "okOutside": "Permitido afuera",
+    "okAnytime": "Permitido en cualquier momento"
+  },
+  "toggles": {
+    "petFriendly": { "label": "Apto para mascotas", "desc": "Tengo mascotas o me siento cómodo/a con ellas" },
+    "foodAndDrinks": { "label": "Comida y bebidas", "desc": "Los conductores pueden ofrecer bocadillos o bebidas" },
+    "shareRide": { "label": "Compartir viaje con otros", "desc": "Me siento cómodo/a compartiendo con otros pasajeros" }
+  },
+  "resetToDefault": "Restablecer valores predeterminados",
+  "savePreferences": "💾 Guardar preferencias",
+  "savedSuccess": "✓ ¡Preferencias guardadas con éxito!",
+  "errors": {
+    "genericTitle": "Error",
+    "saveFailed": "Error al guardar las preferencias"
+  },
+  "resetAlert": {
+    "title": "Restablecer preferencias",
+    "message": "¿Está seguro/a de que desea restablecer las preferencias predeterminadas?",
+    "cancel": "Cancelar",
+    "reset": "Restablecer"
+  },
+  "resetCompleteAlert": {
+    "title": "Restablecimiento completo",
+    "message": "Las preferencias se han restablecido a los valores predeterminados."
+  }
+}

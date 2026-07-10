@@ -1,0 +1,24 @@
+{
+  "personalInfo": "Información personal",
+  "firstName": "Nombre",
+  "lastName": "Apellido",
+  "phone": "Teléfono",
+  "vehicle": "Vehículo",
+  "licensePlate": "Placa",
+  "yearsDriving": "Años de experiencia",
+  "saveChanges": "Guardar cambios",
+  "vehicleTypes": {
+    "sedan": "Sedán",
+    "suv": "SUV",
+    "van": "Camioneta",
+    "truck": "Camión",
+    "hybrid": "Híbrido",
+    "electric": "Eléctrico"
+  },
+  "errorMissingName": "Ingrese su nombre y apellido",
+  "errorInvalidVehicleInfo": "Ingrese una placa válida y los años de experiencia",
+  "errorMissingSession": "Falta la sesión del usuario",
+  "errorSaveFallback": "Error al guardar los cambios. Inténtelo de nuevo.",
+  "successTitle": "Éxito",
+  "successMessage": "Su perfil ha sido actualizado."
+}

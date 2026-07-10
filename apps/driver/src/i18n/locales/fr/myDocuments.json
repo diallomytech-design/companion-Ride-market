@@ -1,0 +1,25 @@
+{
+  "subtitle": "Statut de vérification de vos documents téléversés",
+  "docTypes": {
+    "license": "Permis de conduire",
+    "insurance": "Document d'assurance",
+    "vehicle_registration": "Carte grise du véhicule",
+    "selfie": "Selfie avec le permis"
+  },
+  "status": {
+    "approved": "Approuvé",
+    "rejected": "Rejeté",
+    "pending": "En cours d'examen",
+    "notUploaded": "Non téléversé"
+  },
+  "reupload": "Retéléverser",
+  "upload": "Téléverser",
+  "alerts": {
+    "permissionTitle": "Autorisation requise",
+    "permissionMessage": "Nous avons besoin d'accéder à vos photos pour téléverser des documents.",
+    "successTitle": "Succès",
+    "successMessage": "Document téléversé. Il sera examiné sous peu.",
+    "uploadFailedTitle": "Échec du téléversement",
+    "uploadErrorFallback": "Impossible de téléverser le document. Veuillez réessayer."
+  }
+}

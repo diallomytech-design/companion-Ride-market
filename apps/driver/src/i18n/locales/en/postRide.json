@@ -1,0 +1,41 @@
+{
+  "title": "Post a Ride",
+  "subtitle": "Share your ride and earn money",
+  "sectionWhere": "Where",
+  "sectionWhen": "When",
+  "sectionPriceSeats": "Price & Seats",
+  "sectionVehicle": "Your Vehicle",
+  "sectionComfort": "Comfort Level",
+  "sectionAmenities": "Amenities",
+  "postButton": "Post Ride",
+  "errorMissingRoute": "Please enter your origin and destination",
+  "errorSameRoute": "Origin and destination must be different",
+  "errorInvalidPrice": "Please enter a valid price per seat",
+  "errorMissingDriverId": "Driver ID not found",
+  "errorFallback": "Failed to post ride. Please try again.",
+  "successTitle": "Success",
+  "successMessage": "Ride posted! Passengers can now see and book your ride.",
+  "route": {
+    "leavingFrom": "Leaving from...",
+    "goingTo": "Going to..."
+  },
+  "dateTime": {
+    "departure": "Departure",
+    "estimatedArrival": "Estimated arrival",
+    "close": "Close",
+    "done": "Done"
+  },
+  "pricing": {
+    "perSeatSuffix": "/seat"
+  },
+  "vehicle": {
+    "loading": "Loading vehicle...",
+    "noVehicle": "No vehicle on file",
+    "plate": "Plate {{plate}}"
+  },
+  "comfortLevel": {
+    "economy": "Economy",
+    "comfort": "Comfort",
+    "premium": "Premium"
+  }
+}

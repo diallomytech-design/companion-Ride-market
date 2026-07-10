@@ -1,0 +1,50 @@
+{
+  "back": "← Atrás",
+  "rideCount_one": "{{count}} viaje",
+  "rideCount_other": "{{count}} viajes",
+  "defaultDriverName": "Conductor",
+  "defaultVehicleType": "Vehículo",
+  "sort": {
+    "cheapest": "💰 Más barato",
+    "earliest": "🕐 Más temprano",
+    "bestRated": "⭐ Mejor calificado"
+  },
+  "filtersButton": "🔽 Filtros",
+  "perSeat": "por asiento",
+  "comfortBadge": {
+    "premium": "👑 Premium",
+    "comfort": "⭐ Confort"
+  },
+  "stops_one": "{{count}} parada",
+  "stops_other": "{{count}} paradas",
+  "direct": "Directo",
+  "seatsLeft_one": "{{count}} asiento disponible",
+  "seatsLeft_other": "{{count}} asientos disponibles",
+  "requestToBook": "Solicitar reserva",
+  "errorPrefix": "Error: {{message}}",
+  "errorFallback": "Error al buscar viajes",
+  "retry": "Reintentar",
+  "empty": {
+    "title": "Ningún conductor ha publicado esta ruta todavía",
+    "subtitle": "Vuelva más tarde o pruebe otro destino",
+    "requestRideButton": "Solicitar este viaje"
+  },
+  "filterModal": {
+    "title": "Filtros",
+    "priceRange": "💰 Rango de precio",
+    "priceDisplay": "${{min}} - ${{max}}",
+    "allPrices": "Todos los precios",
+    "underPrice": "Menos de ${{max}}",
+    "comfortLevel": "🚗 Nivel de confort",
+    "all": "Todos",
+    "amenities": "✨ Comodidades",
+    "minimumRating": "⭐ Calificación mínima",
+    "ratingPlus": "{{rating}}+",
+    "applyFilters": "✓ Aplicar filtros"
+  },
+  "comfortLevel": {
+    "economy": "Económico",
+    "comfort": "Confort",
+    "premium": "Premium"
+  }
+}

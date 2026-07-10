@@ -1,0 +1,33 @@
+{
+  "back": "← Back",
+  "headerTitle": "Confirm & Pay",
+  "departure": "📅 Departure",
+  "promoCode": {
+    "title": "Promo Code",
+    "placeholder": "Enter promo code",
+    "apply": "Apply",
+    "applied": "✓ {{code}} applied"
+  },
+  "priceBreakdown": {
+    "title": "Price Breakdown",
+    "oneSeat": "1 seat",
+    "seatsSubtotal": "${{price}} × {{count}} seats",
+    "discount": "Discount",
+    "total": "Total"
+  },
+  "disclaimer": "Your card will be authorized now but not charged. You're only charged if {{name}} accepts your request — if they decline, the hold is released automatically.",
+  "payButton": "Confirm & Pay ${{amount}}",
+  "success": {
+    "title": "Request Sent!",
+    "subtitle": "Your card has been authorized — you won't be charged unless {{name}} accepts. You'll be notified when they respond.",
+    "done": "Done"
+  },
+  "alerts": {
+    "errorTitle": "Error",
+    "promoValidationError": "Failed to validate promo code",
+    "invalidCodeTitle": "Invalid Code",
+    "invalidCodeMessage": "This promo code cannot be applied",
+    "paymentFailedTitle": "Payment failed",
+    "paymentErrorFallback": "Failed to complete payment"
+  }
+}

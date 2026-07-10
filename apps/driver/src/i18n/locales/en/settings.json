@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "privacySecurity": "PRIVACY & SECURITY"
+  },
+  "toggles": {
+    "biometric": {
+      "label": "App Lock",
+      "desc": "Require Face ID, Touch ID, or your passcode to open the app"
+    }
+  },
+  "alerts": {
+    "noBiometricsTitle": "Not Available",
+    "noBiometricsMessage": "Set up Face ID, Touch ID, or a passcode on your device to use App Lock."
+  }
+}

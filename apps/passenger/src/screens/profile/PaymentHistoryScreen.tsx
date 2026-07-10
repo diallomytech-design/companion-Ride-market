@@ -7,32 +7,34 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
 export function PaymentHistoryScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('payments');
   const [transactions] = useState([
     {
       id: 1,
       date: 'Jul 2, 2026',
-      description: 'Ride to Airport',
+      description: t('history.rides.airport'),
       amount: '18.50',
-      status: 'Completed',
+      status: t('history.statuses.completed'),
     },
     {
       id: 2,
       date: 'Jul 1, 2026',
-      description: 'Ride to Downtown',
+      description: t('history.rides.downtown'),
       amount: '12.30',
-      status: 'Completed',
+      status: t('history.statuses.completed'),
     },
     {
       id: 3,
       date: 'Jun 30, 2026',
-      description: 'Ride to Restaurant',
+      description: t('history.rides.restaurant'),
       amount: '8.75',
-      status: 'Completed',
+      status: t('history.statuses.completed'),
     },
   ]);
 
@@ -46,7 +48,7 @@ export function PaymentHistoryScreen({ navigation }: any) {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-            ← Back
+            {t('history.back')}
           </Text>
         </TouchableOpacity>
         <Text
@@ -55,7 +57,7 @@ export function PaymentHistoryScreen({ navigation }: any) {
             { color: theme.colors.textPrimary },
           ]}
         >
-          Payment History
+          {t('history.title')}
         </Text>
       </View>
 
@@ -68,8 +70,12 @@ export function PaymentHistoryScreen({ navigation }: any) {
               activeOpacity={0.7}
               onPress={() => {
                 Alert.alert(
-                  'Transaction Details',
-                  `${transaction.description}\n$${transaction.amount}\nStatus: ${transaction.status}`
+                  t('history.alerts.detailsTitle'),
+                  t('history.alerts.detailsMessage', {
+                    description: transaction.description,
+                    amount: transaction.amount,
+                    status: transaction.status,
+                  })
                 );
               }}
             >
@@ -115,7 +121,7 @@ export function PaymentHistoryScreen({ navigation }: any) {
                       { color: '#00C896' },
                     ]}
                   >
-                    ✓ {transaction.status}
+                    {t('history.statusCompleted', { status: transaction.status })}
                   </Text>
                 </View>
               </View>
@@ -124,7 +130,7 @@ export function PaymentHistoryScreen({ navigation }: any) {
         ) : (
           <View style={styles.emptyState}>
             <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-              No transactions yet
+              {t('history.emptyText')}
             </Text>
           </View>
         )}

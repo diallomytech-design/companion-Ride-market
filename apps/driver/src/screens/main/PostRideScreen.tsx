@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
@@ -11,100 +10,157 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
-import { createRide, getDriverProfile } from '@companion/shared';
+import { createRide, getDriverProfile, fulfillRideRequest } from '@companion/shared';
 
-interface DriverVehicle {
-  vehicle_type: string;
-  license_plate: string;
+import { RouteCard } from '../../components/post-ride/RouteCard';
+import { DateTimeCard } from '../../components/post-ride/DateTimeCard';
+import { PricingSeatsCard } from '../../components/post-ride/PricingSeatsCard';
+import { VehicleCard } from '../../components/post-ride/VehicleCard';
+import { ComfortLevelSelector, type ComfortLevel } from '../../components/post-ride/ComfortLevelSelector';
+import { AmenitiesSelector } from '../../components/post-ride/AmenitiesSelector';
+
+function defaultDeparture() {
+  const d = new Date();
+  d.setMinutes(0, 0, 0);
+  d.setHours(d.getHours() + 1);
+  return d;
 }
 
-export function PostRideScreen({ navigation }: any) {
+function SectionLabel({ children }: { children: string }) {
   const theme = useTheme();
-  const userId = useSessionStore((s) => s.userId);
+  return (
+    <Text style={[styles.sectionLabel, { color: theme.colors.textPrimary }]}>{children}</Text>
+  );
+}
+
+export function PostRideScreen({ route }: any) {
+  const theme = useTheme();
+  const { t } = useTranslation('postRide');
+  const insets = useSafeAreaInsets();
   const driverId = useSessionStore((s) => s.driverId);
 
-  const [origin, setOrigin] = useState('');
-  const [destination, setDestination] = useState('');
-  const [departureDate, setDepartureDate] = useState(new Date());
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [seats, setSeats] = useState('4');
-  const [farePerSeat, setFarePerSeat] = useState('');
-  const [vehicleType, setVehicleType] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  // Prefilled when arriving from a passenger's ride request (Requests tab
+  // on IncomingOffersScreen, "Post a ride for this"). Kept as state (not
+  // read directly from route.params) so it clears after one use and a
+  // second post in the same visit doesn't re-fulfill the same request.
+  const prefill = route?.params;
+  const [fulfillingRequestId, setFulfillingRequestId] = useState<string | undefined>(
+    prefill?.fulfillingRequestId
+  );
+
+  const [origin, setOrigin] = useState(prefill?.from ?? '');
+  const [destination, setDestination] = useState(prefill?.to ?? '');
+  const [departure, setDeparture] = useState(
+    prefill?.desiredDepartureTime ? new Date(prefill.desiredDepartureTime) : defaultDeparture()
+  );
+  // Arrival is an estimate the system computes — the driver has no way of
+  // knowing the actual arrival time, so it's never independently editable.
+  const estimatedArrival = useMemo(() => new Date(departure.getTime() + 3600000), [departure]);
+  const [pricePerSeat, setPricePerSeat] = useState('');
+  const [seats, setSeats] = useState(prefill?.seats ?? 4);
+  const [comfortLevel, setComfortLevel] = useState<ComfortLevel>('economy');
+  const [amenities, setAmenities] = useState<string[]>([]);
+
+  const [vehicleType, setVehicleType] = useState<string | null>(null);
+  const [licensePlate, setLicensePlate] = useState<string | null>(null);
+  const [isLoadingVehicle, setIsLoadingVehicle] = useState(true);
+
+  const [isPosting, setIsPosting] = useState(false);
   const [error, setError] = useState('');
-  const [vehicle, setVehicle] = useState<DriverVehicle | null>(null);
 
   useEffect(() => {
-    loadVehicleInfo();
-  }, []);
-
-  const loadVehicleInfo = async () => {
-    try {
+    const loadVehicle = async () => {
       if (!driverId) return;
-      const response = await getDriverProfile(driverId);
-      if (response.data) {
-        setVehicle(response.data);
-        setVehicleType(response.data.vehicle_type || '');
+      try {
+        const response = await getDriverProfile(driverId);
+        if (response.data) {
+          setVehicleType(response.data.vehicle_type);
+          setLicensePlate(response.data.license_plate);
+        }
+      } catch (err) {
+        console.error('Failed to load vehicle info:', err);
+      } finally {
+        setIsLoadingVehicle(false);
       }
-    } catch (err) {
-      console.error('Failed to load vehicle info:', err);
-    }
+    };
+    loadVehicle();
+  }, [driverId]);
+
+  const handleSwap = () => {
+    setOrigin(destination);
+    setDestination(origin);
   };
 
-  const handleDateChange = (event: any, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowDatePicker(false);
-    }
-    if (selectedDate) {
-      setDepartureDate(selectedDate);
-    }
+  const toggleAmenity = (amenity: string) => {
+    setAmenities((prev) =>
+      prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity]
+    );
+  };
+
+  const resetForm = () => {
+    setOrigin('');
+    setDestination('');
+    setDeparture(defaultDeparture());
+    setPricePerSeat('');
+    setSeats(4);
+    setComfortLevel('economy');
+    setAmenities([]);
   };
 
   const handlePostRide = async () => {
-    if (!origin.trim() || !destination.trim() || !farePerSeat.trim()) {
-      setError('Please fill in all required fields');
+    if (!origin.trim() || !destination.trim()) {
+      setError(t('errorMissingRoute'));
       return;
     }
-
-    if (parseInt(seats, 10) < 1 || parseInt(seats, 10) > 8) {
-      setError('Seats must be between 1 and 8');
+    if (origin.trim().toLowerCase() === destination.trim().toLowerCase()) {
+      setError(t('errorSameRoute'));
       return;
     }
-
-    setIsLoading(true);
+    const price = parseFloat(pricePerSeat);
+    if (!pricePerSeat.trim() || isNaN(price) || price <= 0) {
+      setError(t('errorInvalidPrice'));
+      return;
+    }
+    setIsPosting(true);
     setError('');
 
     try {
-      if (!driverId) throw new Error('Driver ID not found');
-
-      const numSeats = parseInt(seats, 10);
-      const pricePerSeat = parseFloat(farePerSeat);
-      const basePrice = pricePerSeat * 1.2; // Add 20% base price
+      if (!driverId) throw new Error(t('errorMissingDriverId'));
 
       const response = await createRide(driverId, {
-        from_location: origin,
-        to_location: destination,
-        departure_time: departureDate.toISOString(),
-        arrival_time: new Date(departureDate.getTime() + 3600000).toISOString(), // Add 1 hour for arrival
-        seats_available: numSeats,
-        price_per_seat: pricePerSeat,
-        base_price: basePrice,
+        from_location: origin.trim(),
+        to_location: destination.trim(),
+        departure_time: departure.toISOString(),
+        arrival_time: estimatedArrival.toISOString(),
+        seats_available: seats,
+        price_per_seat: price,
+        base_price: price * 1.2,
+        comfort_level: comfortLevel,
+        amenities,
       });
 
       if (response.error) throw response.error;
 
-      Alert.alert('Success', 'Ride posted! Passengers can now see and book your ride.');
-      setOrigin('');
-      setDestination('');
-      setSeats('4');
-      setFarePerSeat('');
-      setDepartureDate(new Date());
+      if (fulfillingRequestId && response.data) {
+        // Additive, best-effort: the ride itself is already posted at this
+        // point regardless of whether linking it back to the request succeeds.
+        const fulfillResult = await fulfillRideRequest(fulfillingRequestId, response.data.id);
+        if (fulfillResult.error) {
+          console.error('Failed to link posted ride to request:', fulfillResult.error);
+        }
+        setFulfillingRequestId(undefined);
+      }
+
+      Alert.alert(t('successTitle'), t('successMessage'));
+      resetForm();
     } catch (err: any) {
-      setError(err?.message || 'Failed to post ride. Please try again.');
-      setIsLoading(false);
+      setError(err?.message || t('errorFallback'));
+    } finally {
+      setIsPosting(false);
     }
   };
 
@@ -113,11 +169,15 @@ export function PostRideScreen({ navigation }: any) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: theme.colors.background }]}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingTop: 20 + insets.top }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Post a Ride</Text>
+          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{t('title')}</Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            Share your ride and earn money
+            {t('subtitle')}
           </Text>
         </View>
 
@@ -127,149 +187,70 @@ export function PostRideScreen({ navigation }: any) {
           </View>
         ) : null}
 
-        <View style={styles.formContainer}>
-          <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>From</Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  color: theme.colors.textPrimary,
-                },
-              ]}
-              placeholder="Pickup location"
-              placeholderTextColor={theme.colors.textSecondary}
-              value={origin}
-              onChangeText={setOrigin}
-              editable={!isLoading}
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>To</Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                  color: theme.colors.textPrimary,
-                },
-              ]}
-              placeholder="Destination"
-              placeholderTextColor={theme.colors.textSecondary}
-              value={destination}
-              onChangeText={setDestination}
-              editable={!isLoading}
-            />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Departure Date & Time</Text>
-            <TouchableOpacity
-              onPress={() => setShowDatePicker(true)}
-              disabled={isLoading}
-              style={[
-                styles.dateButton,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              <Text style={[styles.dateButtonText, { color: theme.colors.textPrimary }]}>
-                {departureDate.toLocaleString()}
-              </Text>
-            </TouchableOpacity>
-
-            {showDatePicker && (
-              <DateTimePicker
-                value={departureDate}
-                mode="datetime"
-                display="spinner"
-                onChange={handleDateChange}
-              />
-            )}
-          </View>
-
-          <View style={styles.rowContainer}>
-            <View style={[styles.inputGroup, styles.flex]}>
-              <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Available Seats</Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    color: theme.colors.textPrimary,
-                  },
-                ]}
-                placeholder="4"
-                placeholderTextColor={theme.colors.textSecondary}
-                value={seats}
-                onChangeText={setSeats}
-                keyboardType="number-pad"
-                editable={!isLoading}
-              />
-            </View>
-
-            <View style={[styles.inputGroup, styles.flex]}>
-              <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Fare per Seat</Text>
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.border,
-                    color: theme.colors.textPrimary,
-                  },
-                ]}
-                placeholder="25.00"
-                placeholderTextColor={theme.colors.textSecondary}
-                value={farePerSeat}
-                onChangeText={setFarePerSeat}
-                keyboardType="decimal-pad"
-                editable={!isLoading}
-              />
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Vehicle</Text>
-            <View
-              style={[
-                styles.vehicleDisplay,
-                {
-                  backgroundColor: theme.colors.surface,
-                  borderColor: theme.colors.border,
-                },
-              ]}
-            >
-              <Text style={[styles.vehicleText, { color: theme.colors.textPrimary }]}>
-                {vehicleType && vehicle ? `${vehicleType.toUpperCase()} • ${vehicle.license_plate}` : 'Loading...'}
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handlePostRide}
-            disabled={isLoading}
-            style={[
-              styles.button,
-              {
-                backgroundColor: isLoading ? theme.colors.lime + '80' : theme.colors.lime,
-              },
-            ]}
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#1F1F1F" />
-            ) : (
-              <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>Post Ride</Text>
-            )}
-          </TouchableOpacity>
+        <View style={styles.section}>
+          <SectionLabel>{t('sectionWhere')}</SectionLabel>
+          <RouteCard
+            origin={origin}
+            destination={destination}
+            onOriginChange={setOrigin}
+            onDestinationChange={setDestination}
+            onSwap={handleSwap}
+            editable={!isPosting}
+          />
         </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{t('sectionWhen')}</SectionLabel>
+          <DateTimeCard
+            departure={departure}
+            estimatedArrival={estimatedArrival}
+            onDepartureChange={setDeparture}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{t('sectionPriceSeats')}</SectionLabel>
+          <PricingSeatsCard
+            pricePerSeat={pricePerSeat}
+            onPricePerSeatChange={setPricePerSeat}
+            seats={seats}
+            onSeatsChange={setSeats}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{t('sectionVehicle')}</SectionLabel>
+          <VehicleCard
+            vehicleType={vehicleType}
+            licensePlate={licensePlate}
+            isLoading={isLoadingVehicle}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{t('sectionComfort')}</SectionLabel>
+          <ComfortLevelSelector value={comfortLevel} onChange={setComfortLevel} />
+        </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{t('sectionAmenities')}</SectionLabel>
+          <AmenitiesSelector selected={amenities} onToggle={toggleAmenity} />
+        </View>
+
+        <TouchableOpacity
+          onPress={handlePostRide}
+          disabled={isPosting}
+          style={[
+            styles.button,
+            { backgroundColor: isPosting ? theme.colors.lime + '80' : theme.colors.lime },
+          ]}
+        >
+          {isPosting ? (
+            <ActivityIndicator color="#1F1F1F" />
+          ) : (
+            <Text style={styles.buttonText}>{t('postButton')}</Text>
+          )}
+        </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -281,10 +262,11 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingTop: 20,
+    paddingBottom: 40,
   },
   header: {
-    marginBottom: 30,
+    marginBottom: 24,
   },
   title: {
     fontSize: 28,
@@ -299,67 +281,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
-    marginBottom: 24,
+    marginBottom: 20,
   },
   errorText: {
     fontSize: 14,
     fontWeight: '500',
   },
-  formContainer: {
-    gap: 20,
-    marginBottom: 30,
+  section: {
+    marginBottom: 24,
   },
-  inputGroup: {
-    gap: 8,
-  },
-  label: {
-    fontSize: 14,
+  sectionLabel: {
+    fontSize: 15,
     fontWeight: '600',
-  },
-  input: {
-    height: 56,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    fontSize: 16,
-  },
-  dateButton: {
-    height: 56,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-  },
-  dateButtonText: {
-    fontSize: 16,
-  },
-  rowContainer: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  flex: {
-    flex: 1,
-  },
-  vehicleDisplay: {
-    height: 56,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    justifyContent: 'center',
-  },
-  vehicleText: {
-    fontSize: 16,
-    fontWeight: '500',
+    marginBottom: 12,
   },
   button: {
     height: 56,
     borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 8,
   },
   buttonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
+    color: '#1F1F1F',
   },
 });

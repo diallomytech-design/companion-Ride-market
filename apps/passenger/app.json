@@ -18,7 +18,11 @@
       "adaptiveIcon": {
         "backgroundColor": "#1F1F1F",
         "foregroundImage": "./assets/images/icon.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "allowBackup": false
     },
     "web": {
       "output": "single",
@@ -38,13 +42,34 @@
         }
       ],
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Companion to use Face ID to lock the app."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      [
+        "@stripe/stripe-react-native",
+        {}
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "15.1"
+          }
+        }
+      ]
     ],
     "experiments": {},
     "extra": {
       "eas": {
-        "projectId": "companion-passenger"
+        "projectId": "dd5799c2-a7bc-47f8-b463-01a9572facaf"
       }
-    }
+    },
+    "owner": "cmahwa529"
   }
 }

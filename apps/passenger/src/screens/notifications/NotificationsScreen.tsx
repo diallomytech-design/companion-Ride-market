@@ -8,6 +8,7 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -15,67 +16,21 @@ interface Notification {
   id: string;
   type: 'trip' | 'driver' | 'promo' | 'system';
   icon: string;
-  title: string;
-  message: string;
-  timestamp: string;
   read: boolean;
-  actionLabel?: string;
+  hasAction: boolean;
 }
 
 const NOTIFICATIONS: Notification[] = [
-  {
-    id: '1',
-    type: 'driver',
-    icon: '🚗',
-    title: 'Driver Arriving Soon',
-    message: 'Sarah Miller is 5 minutes away. Be ready at the pickup location.',
-    timestamp: '2 min ago',
-    read: false,
-    actionLabel: 'Track Driver',
-  },
-  {
-    id: '2',
-    type: 'trip',
-    icon: '✓',
-    title: 'Trip Completed',
-    message: 'Your ride to Baltimore is complete. Total cost: $45.50',
-    timestamp: '1 hour ago',
-    read: false,
-    actionLabel: 'Rate Trip',
-  },
-  {
-    id: '3',
-    type: 'promo',
-    icon: '🎉',
-    title: 'Special Offer',
-    message: 'Get 25% off your next ride with code SUMMER25',
-    timestamp: '3 hours ago',
-    read: true,
-    actionLabel: 'Apply Code',
-  },
-  {
-    id: '4',
-    type: 'system',
-    icon: '🔔',
-    title: 'Enable Notifications',
-    message: 'Turn on notifications to get real-time updates about your rides',
-    timestamp: 'Yesterday',
-    read: true,
-  },
-  {
-    id: '5',
-    type: 'trip',
-    icon: '⭐',
-    title: 'Rate Your Driver',
-    message: 'How was your experience with Mike Johnson? Leave a review.',
-    timestamp: '2 days ago',
-    read: true,
-    actionLabel: 'Rate Now',
-  },
+  { id: '1', type: 'driver', icon: '🚗', read: false, hasAction: true },
+  { id: '2', type: 'trip', icon: '✓', read: false, hasAction: true },
+  { id: '3', type: 'promo', icon: '🎉', read: true, hasAction: true },
+  { id: '4', type: 'system', icon: '🔔', read: true, hasAction: false },
+  { id: '5', type: 'trip', icon: '⭐', read: true, hasAction: true },
 ];
 
 export function NotificationsScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('notifications');
   const [notifications, setNotifications] = useState<Notification[]>(NOTIFICATIONS);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
@@ -90,10 +45,10 @@ export function NotificationsScreen({ navigation }: any) {
   };
 
   const handleClearAll = () => {
-    Alert.alert('Clear All', 'Delete all notifications?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('clearAllAlert.title'), t('clearAllAlert.message'), [
+      { text: t('clearAllAlert.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('clearAllAlert.delete'),
         style: 'destructive',
         onPress: () => setNotifications([]),
       },
@@ -122,7 +77,7 @@ export function NotificationsScreen({ navigation }: any) {
       <View style={{ flex: 1 }}>
         <View style={styles.titleRow}>
           <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-            {item.title}
+            {t(`items.${item.id}.title`)}
           </Text>
           {!item.read && (
             <View
@@ -140,25 +95,25 @@ export function NotificationsScreen({ navigation }: any) {
           ]}
           numberOfLines={2}
         >
-          {item.message}
+          {t(`items.${item.id}.message`)}
         </Text>
         <Text style={[styles.timestamp, { color: theme.colors.textHint }]}>
-          {item.timestamp}
+          {t(`items.${item.id}.timestamp`)}
         </Text>
       </View>
 
       <View style={styles.notificationActions}>
-        {item.actionLabel && (
+        {item.hasAction && (
           <TouchableOpacity
             style={[
               styles.actionButton,
               { backgroundColor: theme.colors.lime },
             ]}
             onPress={() =>
-              Alert.alert('Action', `Perform: ${item.actionLabel}`)
+              Alert.alert(t('actionAlertTitle'), t('actionAlertMessage', { action: t(`items.${item.id}.actionLabel`) }))
             }
           >
-            <Text style={styles.actionButtonText}>{item.actionLabel}</Text>
+            <Text style={styles.actionButtonText}>{t(`items.${item.id}.actionLabel`)}</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -184,12 +139,12 @@ export function NotificationsScreen({ navigation }: any) {
       >
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-            ← Back
+            {t('back')}
           </Text>
         </TouchableOpacity>
         <View style={styles.headerTitle}>
           <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-            Notifications
+            {t('title')}
           </Text>
           {unreadCount > 0 && (
             <View
@@ -205,7 +160,7 @@ export function NotificationsScreen({ navigation }: any) {
         {notifications.length > 0 && (
           <TouchableOpacity onPress={handleClearAll}>
             <Text style={[styles.clearButton, { color: theme.colors.error }]}>
-              Clear All
+              {t('clearAll')}
             </Text>
           </TouchableOpacity>
         )}
@@ -232,7 +187,7 @@ export function NotificationsScreen({ navigation }: any) {
                   : { color: theme.colors.textSecondary },
               ]}
             >
-              All ({notifications.length})
+              {t('filters.all', { count: notifications.length })}
             </Text>
           </TouchableOpacity>
 
@@ -254,7 +209,7 @@ export function NotificationsScreen({ navigation }: any) {
                   : { color: theme.colors.textSecondary },
               ]}
             >
-              Unread ({unreadCount})
+              {t('filters.unread', { count: unreadCount })}
             </Text>
           </TouchableOpacity>
         </View>
@@ -276,7 +231,7 @@ export function NotificationsScreen({ navigation }: any) {
           <Text
             style={[styles.emptyText, { color: theme.colors.textPrimary }]}
           >
-            {filter === 'unread' ? 'No unread notifications' : 'No notifications yet'}
+            {filter === 'unread' ? t('emptyText.unread') : t('emptyText.all')}
           </Text>
           <Text
             style={[
@@ -284,9 +239,7 @@ export function NotificationsScreen({ navigation }: any) {
               { color: theme.colors.textSecondary },
             ]}
           >
-            {filter === 'unread'
-              ? 'Check back later for updates'
-              : 'We\'ll notify you about your trips and offers'}
+            {filter === 'unread' ? t('emptySubtext.unread') : t('emptySubtext.all')}
           </Text>
         </View>
       )}

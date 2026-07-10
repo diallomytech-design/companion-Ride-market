@@ -1,0 +1,32 @@
+{
+  "back": "← Atrás",
+  "title": "Notificaciones",
+  "clearAll": "Borrar todo",
+  "clearAllAlert": {
+    "title": "Borrar todo",
+    "message": "¿Eliminar todas las notificaciones?",
+    "cancel": "Cancelar",
+    "delete": "Eliminar"
+  },
+  "filters": {
+    "all": "Todas ({{count}})",
+    "unread": "No leídas ({{count}})"
+  },
+  "emptyText": {
+    "unread": "No hay notificaciones sin leer",
+    "all": "Aún no hay notificaciones"
+  },
+  "emptySubtext": {
+    "unread": "Vuelva más tarde para ver actualizaciones",
+    "all": "Le avisaremos sobre sus viajes y ofertas"
+  },
+  "actionAlertTitle": "Acción",
+  "actionAlertMessage": "Realizar: {{action}}",
+  "items": {
+    "1": { "title": "El conductor llegará pronto", "message": "Sarah Miller está a 5 minutos. Esté listo/a en el lugar de recogida.", "timestamp": "hace 2 min", "actionLabel": "Rastrear conductor" },
+    "2": { "title": "Viaje completado", "message": "Su viaje a Baltimore ha finalizado. Costo total: $45.50", "timestamp": "hace 1 hora", "actionLabel": "Calificar viaje" },
+    "3": { "title": "Oferta especial", "message": "Obtenga un 25 % de descuento en su próximo viaje con el código SUMMER25", "timestamp": "hace 3 horas", "actionLabel": "Aplicar código" },
+    "4": { "title": "Activar notificaciones", "message": "Active las notificaciones para recibir actualizaciones en tiempo real sobre sus viajes", "timestamp": "Ayer" },
+    "5": { "title": "Califique a su conductor", "message": "¿Cómo fue su experiencia con Mike Johnson? Deje una reseña.", "timestamp": "hace 2 días", "actionLabel": "Calificar ahora" }
+  }
+}

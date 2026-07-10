@@ -9,6 +9,7 @@ import {
   Alert,
   Share,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -16,8 +17,6 @@ interface DriverReview {
   id: string;
   passengerName: string;
   rating: number;
-  date: string;
-  text: string;
   avatar: string;
 }
 
@@ -35,24 +34,18 @@ const MOCK_REVIEWS: DriverReview[] = [
     id: '1',
     passengerName: 'Alex J.',
     rating: 5.0,
-    date: '2 days ago',
-    text: 'Great driver! Very polite and took a smooth route. Car was clean and well-maintained.',
     avatar: 'https://api.dicebear.com/7.x/avataaars/png?seed=Alex&backgroundColor=A4FF00&scale=80',
   },
   {
     id: '2',
     passengerName: 'Maria S.',
     rating: 5.0,
-    date: '1 week ago',
-    text: 'Excellent service. Arrived early and helped with luggage. Would definitely ride again!',
     avatar: 'https://api.dicebear.com/7.x/avataaars/png?seed=Maria&backgroundColor=A4FF00&scale=80',
   },
   {
     id: '3',
     passengerName: 'James T.',
     rating: 4.0,
-    date: '2 weeks ago',
-    text: 'Good driver, nice conversation. Minor: Could have taken a faster route but still arrived on time.',
     avatar: 'https://api.dicebear.com/7.x/avataaars/png?seed=James&backgroundColor=A4FF00&scale=80',
   },
 ];
@@ -68,6 +61,7 @@ const DRIVER_STATS: DriverStats = {
 
 export function DriverProfileScreen({ navigation, route }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('driverProfile');
   const { driverId = '3' } = route.params || {};
   const [reviewsExpanded, setReviewsExpanded] = useState(false);
 
@@ -82,7 +76,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
     carType: 'Tesla Model 3',
     carLicense: 'PAB 9876',
     carImage: 'https://images.unsplash.com/photo-1560958089-b8a63dd89c94?w=400&h=300&fit=crop',
-    aboutMe: 'Professional driver with 4 years of experience. Love meeting new people and sharing good conversations. Music lover and coffee enthusiast!',
+    aboutMe: t('aboutMe'),
     verified: true,
     backgroundChecked: true,
     insuranceVerified: true,
@@ -90,9 +84,9 @@ export function DriverProfileScreen({ navigation, route }: any) {
   };
 
   const handleCall = () => {
-    Alert.alert('Call Driver', `Would you like to call ${driver.name}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Call', onPress: () => Alert.alert('Calling', `Calling ${driver.phone}`) },
+    Alert.alert(t('callAlert.title'), t('callAlert.message', { name: driver.name }), [
+      { text: t('callAlert.cancel'), style: 'cancel' },
+      { text: t('callAlert.call'), onPress: () => Alert.alert(t('callingAlert.title'), t('callingAlert.message', { phone: driver.phone })) },
     ]);
   };
 
@@ -103,31 +97,31 @@ export function DriverProfileScreen({ navigation, route }: any) {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Check out ${driver.name}'s profile on Companion Ride! ${driver.reviews} reviews, ${driver.rating} rating.`,
-        title: `${driver.name}'s Profile`,
+        message: t('shareMessage', { name: driver.name, reviews: driver.reviews, rating: driver.rating }),
+        title: t('shareTitle', { name: driver.name }),
       });
     } catch (error) {
-      Alert.alert('Error', 'Could not share profile');
+      Alert.alert(t('shareError.title'), t('shareError.message'));
     }
   };
 
   const handleReport = () => {
     Alert.alert(
-      'Report Driver',
-      'Please describe your concern so we can help',
+      t('reportAlert.title'),
+      t('reportAlert.message'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('reportAlert.cancel'), style: 'cancel' },
         {
-          text: 'Report Unsafe Driving',
-          onPress: () => Alert.alert('Report Submitted', 'Thank you. We take safety seriously.'),
+          text: t('reportAlert.unsafeDriving'),
+          onPress: () => Alert.alert(t('reportSubmittedAlert.title'), t('reportSubmittedAlert.message')),
         },
         {
-          text: 'Report Inappropriate Behavior',
-          onPress: () => Alert.alert('Report Submitted', 'Thank you. We take safety seriously.'),
+          text: t('reportAlert.inappropriateBehavior'),
+          onPress: () => Alert.alert(t('reportSubmittedAlert.title'), t('reportSubmittedAlert.message')),
         },
         {
-          text: 'Report Other Issue',
-          onPress: () => Alert.alert('Report Submitted', 'Thank you. We take safety seriously.'),
+          text: t('reportAlert.otherIssue'),
+          onPress: () => Alert.alert(t('reportSubmittedAlert.title'), t('reportSubmittedAlert.message')),
         },
       ]
     );
@@ -143,10 +137,10 @@ export function DriverProfileScreen({ navigation, route }: any) {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Text style={[styles.backButtonText, { color: theme.colors.lime }]}>← Back</Text>
+            <Text style={[styles.backButtonText, { color: theme.colors.lime }]}>{t('back')}</Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Driver Profile
+            {t('title')}
           </Text>
           <TouchableOpacity onPress={handleShare} style={styles.shareButton}>
             <Text style={styles.shareIcon}>↗️</Text>
@@ -175,7 +169,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
               <View style={styles.ratingDisplay}>
                 <Text style={styles.ratingStars}>⭐ {driver.rating}</Text>
                 <Text style={[styles.ratingCount, { color: theme.colors.textSecondary }]}>
-                  ({driver.reviews} reviews)
+                  {t('reviewsSuffix', { count: driver.reviews })}
                 </Text>
               </View>
               <View
@@ -210,10 +204,10 @@ export function DriverProfileScreen({ navigation, route }: any) {
             <Text style={styles.badgeIcon}>🔐</Text>
             <View style={styles.badgeContent}>
               <Text style={[styles.badgeTitle, { color: theme.colors.textPrimary }]}>
-                ID Verified
+                {t('badges.idVerified.title')}
               </Text>
               <Text style={[styles.badgeSubtitle, { color: theme.colors.textSecondary }]}>
-                Government-issued ID
+                {t('badges.idVerified.subtitle')}
               </Text>
             </View>
           </View>
@@ -230,10 +224,10 @@ export function DriverProfileScreen({ navigation, route }: any) {
             <Text style={styles.badgeIcon}>✓</Text>
             <View style={styles.badgeContent}>
               <Text style={[styles.badgeTitle, { color: theme.colors.textPrimary }]}>
-                Background Checked
+                {t('badges.backgroundChecked.title')}
               </Text>
               <Text style={[styles.badgeSubtitle, { color: theme.colors.textSecondary }]}>
-                Passed safety screening
+                {t('badges.backgroundChecked.subtitle')}
               </Text>
             </View>
           </View>
@@ -250,10 +244,10 @@ export function DriverProfileScreen({ navigation, route }: any) {
             <Text style={styles.badgeIcon}>🛡️</Text>
             <View style={styles.badgeContent}>
               <Text style={[styles.badgeTitle, { color: theme.colors.textPrimary }]}>
-                Insurance Verified
+                {t('badges.insuranceVerified.title')}
               </Text>
               <Text style={[styles.badgeSubtitle, { color: theme.colors.textSecondary }]}>
-                Full coverage active
+                {t('badges.insuranceVerified.subtitle')}
               </Text>
             </View>
           </View>
@@ -262,7 +256,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
         {/* Vehicle Information */}
         <View style={[styles.section, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-            🚗 Vehicle Information
+            {t('vehicleSection.title')}
           </Text>
 
           <View style={styles.vehicleImage}>
@@ -276,7 +270,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
           <View style={styles.vehicleDetails}>
             <View style={styles.vehicleDetailRow}>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                Car Model
+                {t('vehicleSection.carModel')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
                 {driver.carType}
@@ -287,7 +281,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
 
             <View style={styles.vehicleDetailRow}>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                License Plate
+                {t('vehicleSection.licensePlate')}
               </Text>
               <Text style={[styles.detailValue, { color: theme.colors.textPrimary }]}>
                 {driver.carLicense}
@@ -298,10 +292,10 @@ export function DriverProfileScreen({ navigation, route }: any) {
 
             <View style={styles.vehicleDetailRow}>
               <Text style={[styles.detailLabel, { color: theme.colors.textSecondary }]}>
-                Car Features
+                {t('vehicleSection.carFeatures')}
               </Text>
               <View style={styles.featureTags}>
-                {['WiFi', 'Charger', 'AC', 'Music'].map((feature, index) => (
+                {[t('features.wifi'), t('features.charger'), t('features.ac'), t('features.music')].map((feature, index) => (
                   <View key={index} style={[styles.featureTag, { backgroundColor: theme.colors.lime + '20' }]}>
                     <Text style={[styles.featureTagText, { color: theme.colors.lime }]}>
                       {feature}
@@ -316,7 +310,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
         {/* Driver Statistics */}
         <View style={[styles.statsGrid, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary, marginBottom: 12 }]}>
-            📊 Driver Statistics
+            {t('statsSection.title')}
           </Text>
 
           <View style={styles.statsRow}>
@@ -325,7 +319,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
                 {DRIVER_STATS.totalTrips}
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Trips
+                {t('statsSection.trips')}
               </Text>
             </View>
 
@@ -334,7 +328,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
                 {DRIVER_STATS.yearsActive}
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Years Active
+                {t('statsSection.yearsActive')}
               </Text>
             </View>
 
@@ -343,7 +337,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
                 {DRIVER_STATS.acceptanceRate}%
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Acceptance Rate
+                {t('statsSection.acceptanceRate')}
               </Text>
             </View>
           </View>
@@ -354,7 +348,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
                 {DRIVER_STATS.completionRate}%
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Completion Rate
+                {t('statsSection.completionRate')}
               </Text>
             </View>
 
@@ -363,7 +357,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
                 {DRIVER_STATS.cancellationRate}%
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Cancellation Rate
+                {t('statsSection.cancellationRate')}
               </Text>
             </View>
 
@@ -372,7 +366,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
                 {DRIVER_STATS.avgResponseTime}m
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Avg Response
+                {t('statsSection.avgResponse')}
               </Text>
             </View>
           </View>
@@ -392,10 +386,10 @@ export function DriverProfileScreen({ navigation, route }: any) {
           >
             <View style={styles.reviewsHeaderContent}>
               <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-                💬 Recent Reviews
+                {t('reviewsSection.title')}
               </Text>
               <Text style={[styles.reviewsCount, { color: theme.colors.textSecondary }]}>
-                {MOCK_REVIEWS.length} reviews
+                {t('reviewsSection.count', { count: MOCK_REVIEWS.length })}
               </Text>
             </View>
             <Text style={{ color: theme.colors.textSecondary }}>
@@ -426,12 +420,12 @@ export function DriverProfileScreen({ navigation, route }: any) {
                         <Text style={styles.reviewRating}>⭐ {review.rating}</Text>
                       </View>
                       <Text style={[styles.reviewDate, { color: theme.colors.textSecondary }]}>
-                        {review.date}
+                        {t(`mockReviews.review${review.id}.date`)}
                       </Text>
                     </View>
                   </View>
                   <Text style={[styles.reviewText, { color: theme.colors.textSecondary }]}>
-                    {review.text}
+                    {t(`mockReviews.review${review.id}.text`)}
                   </Text>
                 </View>
               ))}
@@ -446,7 +440,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
             onPress={handleCall}
           >
             <Text style={styles.actionIcon}>📞</Text>
-            <Text style={[styles.actionButtonText, { color: '#1F1F1F' }]}>Call Driver</Text>
+            <Text style={[styles.actionButtonText, { color: '#1F1F1F' }]}>{t('actions.callDriver')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -462,7 +456,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
           >
             <Text style={styles.actionIcon}>💬</Text>
             <Text style={[styles.actionButtonText, { color: theme.colors.textPrimary }]}>
-              Message
+              {t('actions.message')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -479,7 +473,7 @@ export function DriverProfileScreen({ navigation, route }: any) {
           onPress={handleReport}
         >
           <Text style={[styles.reportText, { color: theme.colors.error }]}>
-            ⚠️ Report Issue
+            {t('actions.reportIssue')}
           </Text>
         </TouchableOpacity>
 

@@ -1,0 +1,16 @@
+{
+  "conversations": {
+    "headerTitle": "Mensajes",
+    "errorFallback": "Error al cargar las conversaciones",
+    "defaultDriverName": "Conductor",
+    "emptyHeading": "Aún no hay mensajes",
+    "emptySubtext": "Envíe un mensaje a su conductor desde los detalles de un próximo viaje"
+  },
+  "chat": {
+    "participantRole": "Conductor",
+    "emptyGreeting": "Salude a {{name}}",
+    "inputPlaceholder": "Escriba un mensaje...",
+    "errorTitle": "Error",
+    "sendErrorFallback": "Error al enviar el mensaje"
+  }
+}

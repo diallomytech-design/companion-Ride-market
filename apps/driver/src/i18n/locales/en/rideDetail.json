@@ -1,0 +1,19 @@
+{
+  "departure": "Departure",
+  "pricePerSeat": "Price per seat",
+  "seatsRemaining": "Seats remaining",
+  "passengersHeader": "Passengers",
+  "passengersHeaderWithCount": "Passengers ({{count}})",
+  "errorLoadPassengers": "Failed to load passengers",
+  "errorPrefix": "Error: {{message}}",
+  "emptyPassengers": "No one has booked this ride yet",
+  "defaultPassengerName": "Passenger",
+  "status": {
+    "ongoing": "Ongoing",
+    "confirmed": "Confirmed",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "pending": "Pending"
+  },
+  "message": "💬 Message"
+}

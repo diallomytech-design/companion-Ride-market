@@ -1,0 +1,26 @@
+{
+  "cashout": {
+    "availableToCashOut": "Disponible para retirar",
+    "setupHelperText": "Configure los pagos con Stripe para recibir sus ganancias directamente en su cuenta bancaria.",
+    "setUpPayouts": "Configurar pagos",
+    "cashOutAmount": "Retirar {{amount}}",
+    "noBalanceAvailable": "Aún no hay saldo disponible",
+    "alerts": {
+      "errorTitle": "Error",
+      "setupErrorFallback": "Error al iniciar la configuración de pagos",
+      "successTitle": "Éxito",
+      "successMessage": "Su retiro está en camino: los fondos suelen llegar en 1 a 2 días hábiles.",
+      "cashoutFailedTitle": "Error en el retiro",
+      "cashoutErrorFallback": "Error al retirar fondos"
+    }
+  },
+  "earnings": {
+    "totalEarnings": "Ganancias totales",
+    "completedTrips_one": "{{count}} viaje completado",
+    "completedTrips_other": "{{count}} viajes completados",
+    "cashOut": "💵 Retirar",
+    "thisWeek": "Esta semana",
+    "thisMonth": "Este mes",
+    "last6Weeks": "Últimas 6 semanas"
+  }
+}

@@ -1,135 +1,171 @@
-import React from 'react';
-import Link from 'next/link';
-import { createServiceRoleSupabase } from '@/lib/supabase/server';
-import { requireAdmin } from '@/lib/supabase/admin-guard';
+'use client';
 
-async function getAnalytics() {
-  await requireAdmin();
-  const supabase = createServiceRoleSupabase();
+import { useEffect, useState } from 'react';
+import {
+  AreaChart,
+  Area,
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
+import { PageHeader } from '@/components/PageHeader';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const [
-    driversRes,
-    passengersRes,
-    ridesRes,
-    completedTripsRes,
-    todayRidesRes,
-    totalRevenueRes,
-    avgRatingRes,
-  ] = await Promise.all([
-    supabase.from('drivers').select('id', { count: 'exact', head: true }),
-    supabase.from('users').select('id', { count: 'exact', head: true }).neq('role', 'admin'),
-    supabase.from('rides').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('trips').select('id', { count: 'exact', head: true }).eq('status', 'completed'),
-    supabase
-      .from('rides')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'active')
-      .gte('created_at', today.toISOString()),
-    supabase
-      .from('trips')
-      .select('price_per_seat', { head: false })
-      .eq('status', 'completed')
-      .limit(1000),
-    supabase
-      .from('trips')
-      .select('rating')
-      .not('rating', 'is', null)
-      .limit(100),
-  ]);
-
-  let totalRevenue = 0;
-  if (totalRevenueRes.data) {
-    totalRevenue = totalRevenueRes.data.reduce((sum: number, trip: any) => sum + (trip.price_per_seat || 0), 0);
-  }
-
-  let avgRating = 0;
-  if (avgRatingRes.data && avgRatingRes.data.length > 0) {
-    avgRating =
-      avgRatingRes.data.reduce((sum: number, trip: any) => sum + (trip.rating || 0), 0) / avgRatingRes.data.length;
-  }
-
-  return {
-    totalDrivers: driversRes.count || 0,
-    totalPassengers: passengersRes.count || 0,
-    activeRides: ridesRes.count || 0,
-    completedTrips: completedTripsRes.count || 0,
-    todayRides: todayRidesRes.count || 0,
-    totalRevenue,
-    avgRating,
-  };
+interface AnalyticsData {
+  userGrowth: { month: string; value: number }[];
+  revenueGrowth: { month: string; value: number }[];
+  topCities: { city: string; count: number }[];
+  peakHours: { hour: string; value: number }[];
+  driverPerformance: { name: string; value: number }[];
+  passengerRetention: { week: string; value: number }[];
 }
 
-export default async function AnalyticsPage() {
-  const analytics = await getAnalytics();
+const PIE_COLORS = ['#22c55e', '#6366f1', '#f59e0b', '#ef4444'];
 
-  const MetricCard = ({ label, value, icon }: { label: string; value: string | number; icon: string }) => (
-    <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-gray-500 text-sm font-medium">{label}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
-        </div>
-        <div className="text-4xl">{icon}</div>
-      </div>
-    </div>
-  );
+export default function AnalyticsPage() {
+  const [data, setData] = useState<AnalyticsData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/analytics')
+      .then((res) => res.json())
+      .then(setData)
+      .catch((err) => console.error('Error fetching analytics:', err))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Analytics & Insights</h1>
-              <p className="text-gray-600 mt-1">Platform metrics and performance overview</p>
-            </div>
-            <Link href="/drivers">
-              <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
-                ← Back to Dashboard
-              </button>
-            </Link>
-          </div>
-        </div>
-      </div>
+    <main>
+      <PageHeader title="Analytics" subtitle="Platform performance insights" />
 
-      {/* Metrics */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <MetricCard label="Total Drivers" value={analytics.totalDrivers} icon="🚗" />
-          <MetricCard label="Total Passengers" value={analytics.totalPassengers} icon="👥" />
-          <MetricCard label="Active Rides" value={analytics.activeRides} icon="🛣️" />
-          <MetricCard label="Completed Trips" value={analytics.completedTrips} icon="✅" />
-          <MetricCard label="Rides Today" value={analytics.todayRides} icon="📅" />
-          <MetricCard label="Total Revenue" value={`$${analytics.totalRevenue.toFixed(2)}`} icon="💰" />
-          <MetricCard label="Avg Rating" value={analytics.avgRating.toFixed(1)} icon="⭐" />
-        </div>
+      {loading ? (
+        <div className="py-16 text-center text-muted-foreground">Loading...</div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Card>
+            <CardHeader><CardTitle>Monthly User Growth</CardTitle></CardHeader>
+            <CardContent className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data?.userGrowth || []}>
+                  <defs>
+                    <linearGradient id="userGrowthFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6366f1" stopOpacity={0.3} />
+                      <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                  <Area type="monotone" dataKey="value" stroke="#6366f1" strokeWidth={2} fill="url(#userGrowthFill)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
 
-        {/* Insights */}
-        <div className="mt-8 bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Key Insights</h2>
-          <div className="space-y-3 text-gray-600">
-            <p>
-              ✓ You have <strong>{analytics.totalDrivers}</strong> verified drivers offering rides
-            </p>
-            <p>
-              ✓ <strong>{analytics.totalPassengers}</strong> passengers have joined the platform
-            </p>
-            <p>
-              ✓ <strong>{analytics.completedTrips}</strong> trips have been successfully completed
-            </p>
-            <p>
-              ✓ Average rating: <strong>{analytics.avgRating.toFixed(1)}/5.0</strong> ⭐
-            </p>
-            <p>
-              ✓ Total platform revenue: <strong>${analytics.totalRevenue.toFixed(2)}</strong>
-            </p>
-          </div>
+          <Card>
+            <CardHeader><CardTitle>Revenue Growth</CardTitle></CardHeader>
+            <CardContent className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={data?.revenueGrowth || []}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                  <Line type="monotone" dataKey="value" stroke="#14b8a6" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Top Cities by Trips</CardTitle></CardHeader>
+            <CardContent className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data?.topCities || []} layout="vertical" margin={{ left: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="hsl(var(--border))" />
+                  <XAxis type="number" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis type="category" dataKey="city" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" width={80} />
+                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                  <Bar dataKey="count" fill="#a855f7" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Peak Hours</CardTitle></CardHeader>
+            <CardContent className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data?.peakHours || []}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis dataKey="hour" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                  <Bar dataKey="value" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Driver Performance Distribution</CardTitle></CardHeader>
+            <CardContent className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={data?.driverPerformance || []}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={60}
+                    outerRadius={90}
+                    paddingAngle={2}
+                  >
+                    {(data?.driverPerformance || []).map((_, index) => (
+                      <Cell key={index} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Passenger Retention</CardTitle>
+            </CardHeader>
+            <CardContent className="h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data?.passengerRetention || []}>
+                  <defs>
+                    <linearGradient id="retentionFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ef4444" stopOpacity={0.25} />
+                      <stop offset="100%" stopColor="#ef4444" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                  <XAxis dataKey="week" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
+                  <YAxis tick={{ fontSize: 12 }} unit="%" stroke="hsl(var(--muted-foreground))" />
+                  <Tooltip contentStyle={{ borderRadius: 8, fontSize: 12 }} formatter={(v: number) => `${v}%`} />
+                  <Area type="monotone" dataKey="value" stroke="#ef4444" strokeWidth={2} fill="url(#retentionFill)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
         </div>
-      </div>
+      )}
     </main>
   );
 }

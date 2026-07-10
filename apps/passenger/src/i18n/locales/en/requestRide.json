@@ -1,0 +1,43 @@
+{
+  "back": "← Back",
+  "title": "Request a Ride",
+  "subtitle": "Let drivers on this route know you're looking for a ride. We'll notify you the moment one is posted.",
+  "leavingFromPlaceholder": "Leaving from...",
+  "goingToPlaceholder": "Going to...",
+  "date": "Date",
+  "selectDate": "Select a date",
+  "seats": "Seats",
+  "maxPrice": "Max price per seat",
+  "submitButton": "Submit Request",
+  "close": "Close",
+  "rideType": {
+    "title": "Ride type",
+    "shared": {
+      "title": "Share the ride",
+      "subtitle": "Pay for your seat(s) — other passengers can book alongside you"
+    },
+    "private": {
+      "title": "Book the entire car",
+      "subtitle": "No one else can join. Once a driver posts, you'll pay the per-seat rate for every seat in their car — so they're paid fairly for making the trip just for you."
+    },
+    "perSeatNote": "Your max price is still per seat — you'll pay it for every seat in whatever vehicle responds."
+  },
+  "alerts": {
+    "missingInfoTitle": "Missing Info",
+    "missingDeparture": "Please enter your departure city",
+    "missingDestination": "Please enter your destination city",
+    "sameLocationTitle": "Same Location",
+    "sameLocationMessage": "Departure and arrival cities must be different",
+    "missingDate": "Please select a desired date",
+    "missingPrice": "Please enter a valid maximum price per seat"
+  },
+  "errors": {
+    "genericTitle": "Something Went Wrong",
+    "submitFailed": "Failed to submit your ride request. Please try again."
+  },
+  "confirmation": {
+    "title": "You're on the list!",
+    "subtitle": "We've let drivers on this route know — you'll be notified the moment one posts a matching ride.",
+    "done": "Done"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "subtitle": "Verification status for your uploaded documents",
+  "docTypes": {
+    "license": "Driver License",
+    "insurance": "Insurance Document",
+    "vehicle_registration": "Vehicle Registration",
+    "selfie": "Selfie with License"
+  },
+  "status": {
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "pending": "Under Review",
+    "notUploaded": "Not Uploaded"
+  },
+  "reupload": "Re-upload",
+  "upload": "Upload",
+  "alerts": {
+    "permissionTitle": "Permission Needed",
+    "permissionMessage": "We need access to your photos to upload documents.",
+    "successTitle": "Success",
+    "successMessage": "Document uploaded. It will be reviewed shortly.",
+    "uploadFailedTitle": "Upload Failed",
+    "uploadErrorFallback": "Could not upload document. Please try again."
+  }
+}

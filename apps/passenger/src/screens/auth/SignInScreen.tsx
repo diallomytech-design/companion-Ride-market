@@ -9,12 +9,14 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
 export function SignInScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,7 +28,7 @@ export function SignInScreen({ navigation }: any) {
 
   const handleSignIn = async () => {
     if (!email || !password) {
-      Alert.alert('Error', 'Please enter email and password');
+      Alert.alert(t('error', { ns: 'common' }), t('signIn.errorMissingFields'));
       return;
     }
 
@@ -35,7 +37,7 @@ export function SignInScreen({ navigation }: any) {
       await signIn(email, password);
       navigation.replace('Main');
     } catch (error) {
-      Alert.alert('Sign In Error', error instanceof Error ? error.message : 'Failed to sign in');
+      Alert.alert(t('signIn.errorTitle'), error instanceof Error ? error.message : t('signIn.errorFallback'));
     } finally {
       setLoading(false);
     }
@@ -49,24 +51,24 @@ export function SignInScreen({ navigation }: any) {
         <View style={styles.headerTop}>
           <TouchableOpacity onPress={handleBack} disabled={loading}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              ← {t('back', { ns: 'common' })}
             </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.header}>
           <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-            Welcome Back
+            {t('signIn.title')}
           </Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            Sign in to your Companion account
+            {t('signIn.subtitle')}
           </Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: theme.colors.textPrimary }]}>
-              Email
+              {t('signIn.emailLabel')}
             </Text>
             <TextInput
               style={[
@@ -77,7 +79,7 @@ export function SignInScreen({ navigation }: any) {
                   backgroundColor: theme.colors.surface,
                 },
               ]}
-              placeholder="your@email.com"
+              placeholder={t('signIn.emailPlaceholder')}
               placeholderTextColor={theme.colors.textHint}
               value={email}
               onChangeText={setEmail}
@@ -89,7 +91,7 @@ export function SignInScreen({ navigation }: any) {
 
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: theme.colors.textPrimary }]}>
-              Password
+              {t('signIn.passwordLabel')}
             </Text>
             <TextInput
               style={[
@@ -123,18 +125,18 @@ export function SignInScreen({ navigation }: any) {
             <ActivityIndicator color="#1F1F1F" />
           ) : (
             <Text style={[styles.signInBtnText, { color: '#1F1F1F' }]}>
-              Sign In
+              {t('signIn.submit')}
             </Text>
           )}
         </TouchableOpacity>
 
         <View style={styles.footer}>
           <Text style={[styles.footerText, { color: theme.colors.textSecondary }]}>
-            Don't have an account?{' '}
+            {t('signIn.noAccount')}
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignUp')} disabled={loading}>
             <Text style={[styles.signUpLink, { color: theme.colors.textPrimary }]}>
-              Sign Up
+              {t('signIn.signUpLink')}
             </Text>
           </TouchableOpacity>
         </View>

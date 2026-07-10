@@ -1,7 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { Star } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { DataTableToolbar } from '@/components/DataTableToolbar';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 interface Driver {
   id: string;
@@ -11,6 +17,8 @@ interface Driver {
   last_name: string;
   vehicle_type: string;
   license_plate: string;
+  rating: number;
+  total_trips: number;
   verified: boolean;
 }
 
@@ -18,157 +26,102 @@ export default function DriversPage() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
 
   useEffect(() => {
-    const fetchDrivers = async () => {
-      try {
-        const res = await fetch('/api/drivers/pending', { credentials: 'include' });
-        const data = await res.json();
-        
-        if (res.ok && Array.isArray(data)) {
-          setDrivers(data);
-        } else if (res.ok) {
-          setDrivers([]);
-        } else {
-          setError(data.error || 'Failed to fetch drivers');
-        }
-      } catch (err) {
-        console.error('Error fetching drivers:', err);
-        setError('Failed to fetch drivers');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDrivers();
+    fetch('/api/drivers/pending', { credentials: 'include' })
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) return setError(data.error || 'Failed to fetch drivers');
+        setDrivers(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setError('Failed to fetch drivers'))
+      .finally(() => setLoading(false));
   }, []);
 
-  const pendingCount = Array.isArray(drivers) ? drivers.filter((d: Driver) => !d.verified).length : 0;
+  const filtered = useMemo(() => {
+    return drivers.filter((d) => {
+      const name = `${d.first_name} ${d.last_name}`.toLowerCase();
+      const matchesSearch = !search || name.includes(search.toLowerCase()) || d.email.toLowerCase().includes(search.toLowerCase());
+      const matchesStatus = status === 'all' || (status === 'verified' ? d.verified : !d.verified);
+      return matchesSearch && matchesStatus;
+    });
+  }, [drivers, search, status]);
 
   return (
     <main>
-      <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '28px', fontWeight: '700', color: '#0f172a', marginBottom: '8px' }}>Driver Management</h1>
-        <p style={{ fontSize: '14px', color: '#64748b' }}>Review and verify pending driver applications</p>
-      </div>
+      <PageHeader title="Driver Management" subtitle={`${drivers.length} registered drivers`} />
 
-      {error && (
-        <div style={{
-          backgroundColor: '#fee2e2',
-          border: '1px solid #fca5a5',
-          color: '#991b1b',
-          padding: '12px',
-          borderRadius: '8px',
-          marginBottom: '16px',
-          fontSize: '14px',
-        }}>
-          {error}
-        </div>
-      )}
+      {error && <p className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-        gap: '16px',
-        marginBottom: '24px',
-      }}>
-        <div style={{
-          backgroundColor: 'white',
-          padding: '16px',
-          borderRadius: '8px',
-          borderLeft: '4px solid #f59e0b',
-        }}>
-          <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>Pending Review</div>
-          <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a' }}>{loading ? '-' : pendingCount}</div>
-        </div>
-        <div style={{
-          backgroundColor: 'white',
-          padding: '16px',
-          borderRadius: '8px',
-          borderLeft: '4px solid #10b981',
-        }}>
-          <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '4px' }}>Total Drivers</div>
-          <div style={{ fontSize: '24px', fontWeight: '700', color: '#0f172a' }}>{loading ? '-' : drivers.length}</div>
-        </div>
-      </div>
+      <DataTableToolbar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search drivers..."
+        statusValue={status}
+        onStatusChange={setStatus}
+        statusOptions={[
+          { value: 'all', label: 'All Status' },
+          { value: 'verified', label: 'Verified' },
+          { value: 'pending', label: 'Pending' },
+        ]}
+      />
 
-      <div style={{
-        backgroundColor: 'white',
-        borderRadius: '12px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-        overflow: 'hidden',
-      }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead style={{ backgroundColor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-            <tr>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Name</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Email</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Vehicle</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Status</th>
-              <th style={{ padding: '16px', textAlign: 'left', fontSize: '12px', fontWeight: '600', color: '#64748b' }}>Action</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Driver</TableHead>
+              <TableHead>Vehicle</TableHead>
+              <TableHead>Plate</TableHead>
+              <TableHead>Rating</TableHead>
+              <TableHead>Trips</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loading ? (
-              <tr>
-                <td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
-                  Loading...
-                </td>
-              </tr>
-            ) : !Array.isArray(drivers) || drivers.length === 0 ? (
-              <tr>
-                <td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8' }}>
-                  No drivers found
-                </td>
-              </tr>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">Loading...</TableCell></TableRow>
+            ) : filtered.length === 0 ? (
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">No drivers found</TableCell></TableRow>
             ) : (
-              drivers.map((driver: Driver) => (
-                <tr key={driver.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                  <td style={{ padding: '16px', fontSize: '14px', color: '#0f172a', fontWeight: '500' }}>
-                    {driver.first_name} {driver.last_name}
-                  </td>
-                  <td style={{ padding: '16px', fontSize: '14px', color: '#64748b' }}>{driver.email}</td>
-                  <td style={{ padding: '16px', fontSize: '14px', color: '#64748b' }}>
-                    {driver.vehicle_type} • {driver.license_plate}
-                  </td>
-                  <td style={{ padding: '16px' }}>
-                    <span style={{
-                      display: 'inline-block',
-                      padding: '4px 12px',
-                      borderRadius: '20px',
-                      fontSize: '12px',
-                      fontWeight: '600',
-                      backgroundColor: driver.verified ? '#d1fae5' : '#fef3c7',
-                      color: driver.verified ? '#065f46' : '#92400e',
-                    }}>
-                      {driver.verified ? '✓ Verified' : '⏳ Pending'}
+              filtered.map((driver) => (
+                <TableRow key={driver.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="gradient-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
+                        {(driver.first_name || driver.email).charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <div className="font-medium text-foreground">{driver.first_name} {driver.last_name}</div>
+                        <div className="text-xs text-muted-foreground">{driver.email}</div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{driver.vehicle_type}</TableCell>
+                  <TableCell className="text-muted-foreground">{driver.license_plate}</TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-1">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      {Number(driver.rating).toFixed(1)}
                     </span>
-                  </td>
-                  <td style={{ padding: '16px' }}>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{driver.total_trips}</TableCell>
+                  <TableCell>
+                    <Badge variant={driver.verified ? 'success' : 'warning'}>{driver.verified ? 'Verified' : 'Pending'}</Badge>
+                  </TableCell>
+                  <TableCell>
                     <Link href={`/drivers/${driver.id}`}>
-                      <button style={{
-                        padding: '8px 16px',
-                        backgroundColor: '#a1f000',
-                        color: '#0f172a',
-                        border: 'none',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        fontWeight: '600',
-                        fontSize: '12px',
-                        transition: 'background-color 0.2s',
-                      }}
-                        onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#84cc16')}
-                        onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#a1f000')}
-                      >
-                        Review
-                      </button>
+                      <Button size="sm" variant="outline">Review</Button>
                     </Link>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </main>
   );

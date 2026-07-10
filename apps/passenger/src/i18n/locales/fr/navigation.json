@@ -1,0 +1,9 @@
+{
+  "tabs": {
+    "home": "Accueil",
+    "search": "Rechercher",
+    "trips": "Trajets",
+    "messages": "Messages",
+    "profile": "Profil"
+  }
+}

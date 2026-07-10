@@ -1,95 +1,92 @@
-import React from 'react';
-import Link from 'next/link';
-import { createServiceRoleSupabase } from '@/lib/supabase/server';
-import { requireAdmin } from '@/lib/supabase/admin-guard';
+'use client';
 
-async function getPassengers() {
-  await requireAdmin();
-  const supabase = createServiceRoleSupabase();
+import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '@/components/PageHeader';
+import { DataTableToolbar } from '@/components/DataTableToolbar';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 
-  const { data, error } = await supabase
-    .from('users')
-    .select('id, email, first_name, last_name, avatar_url, created_at')
-    .neq('role', 'admin')
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-  return data || [];
+interface Passenger {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  avatar_url?: string;
+  created_at: string;
+  deleted_at: string | null;
 }
 
-export default async function PassengersPage() {
-  const passengers = await getPassengers();
+export default function PassengersPage() {
+  const [passengers, setPassengers] = useState<Passenger[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    fetch('/api/passengers')
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) return setError(data.error || 'Failed to fetch passengers');
+        setPassengers(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setError('Failed to fetch passengers'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+  const filtered = useMemo(() => {
+    if (!search) return passengers;
+    const q = search.toLowerCase();
+    return passengers.filter(
+      (p) => `${p.first_name || ''} ${p.last_name || ''}`.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)
+    );
+  }, [passengers, search]);
 
   return (
-    <main className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Passengers</h1>
-              <p className="text-gray-600 mt-1">Manage passenger accounts and monitor activity</p>
-            </div>
-            <Link href="/drivers">
-              <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
-                ← Back to Dashboard
-              </button>
-            </Link>
-          </div>
-        </div>
-      </div>
+    <main>
+      <PageHeader title="Passengers" subtitle={`${passengers.length} registered passengers`} />
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {passengers.length === 0 ? (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <p className="text-gray-500">No passengers found</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Name</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Email</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Joined</th>
-                  <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {passengers.map((passenger: any) => (
-                  <tr key={passenger.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        {passenger.avatar_url && (
-                          <img
-                            src={passenger.avatar_url}
-                            alt={passenger.first_name}
-                            className="w-10 h-10 rounded-full"
-                          />
-                        )}
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {passenger.first_name} {passenger.last_name}
-                          </p>
-                        </div>
+      {error && <p className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+
+      <DataTableToolbar searchValue={search} onSearchChange={setSearch} searchPlaceholder="Search passengers..." />
+
+      <div className="rounded-lg border border-border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Passenger</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Joined</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">Loading...</TableCell></TableRow>
+            ) : filtered.length === 0 ? (
+              <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">No passengers found</TableCell></TableRow>
+            ) : (
+              filtered.map((passenger) => (
+                <TableRow key={passenger.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="gradient-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
+                        {(passenger.first_name || passenger.email).charAt(0).toUpperCase()}
                       </div>
-                    </td>
-                    <td className="px-6 py-4 text-gray-600">{passenger.email}</td>
-                    <td className="px-6 py-4 text-gray-600 text-sm">
-                      {new Date(passenger.created_at).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4">
-                      <button className="text-blue-600 hover:text-blue-900 text-sm font-medium">
-                        View Details
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                      <span className="font-medium text-foreground">
+                        {passenger.first_name || passenger.last_name ? `${passenger.first_name || ''} ${passenger.last_name || ''}`.trim() : 'Unnamed user'}
+                      </span>
+                      {passenger.deleted_at && <Badge variant="destructive">Deleted</Badge>}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{passenger.email}</TableCell>
+                  <TableCell className="text-muted-foreground">{formatDate(passenger.created_at)}</TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
     </main>
   );

@@ -9,6 +9,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
 
@@ -21,8 +22,9 @@ interface Contact {
 
 export function EmergencyContactsScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('emergencyContacts');
   const [contacts, setContacts] = useState<Contact[]>([
-    { id: 1, name: 'John Doe', phone: '+1 (555) 123-4567', relation: 'Brother' },
+    { id: 1, name: 'John Doe', phone: '+1 (555) 123-4567', relation: t('demoRelation') },
   ]);
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,7 +34,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
 
   const handleAddContact = async () => {
     if (!name || !phone || !relation) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert(t('errors.genericTitle'), t('errors.missingFieldsMessage'));
       return;
     }
 
@@ -49,9 +51,9 @@ export function EmergencyContactsScreen({ navigation }: any) {
       setPhone('');
       setRelation('');
       setShowForm(false);
-      Alert.alert('Success', 'Emergency contact added');
+      Alert.alert(t('successAlert.title'), t('successAlert.message'));
     } catch (error) {
-      Alert.alert('Error', 'Failed to add contact');
+      Alert.alert(t('errors.genericTitle'), t('errors.addFailedMessage'));
     } finally {
       setLoading(false);
     }
@@ -59,12 +61,12 @@ export function EmergencyContactsScreen({ navigation }: any) {
 
   const handleDeleteContact = (id: number) => {
     Alert.alert(
-      'Delete Contact',
-      'Are you sure you want to remove this emergency contact?',
+      t('deleteAlert.title'),
+      t('deleteAlert.message'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('deleteAlert.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('deleteAlert.delete'),
           style: 'destructive',
           onPress: () => {
             setContacts(contacts.filter((c) => c.id !== id));
@@ -84,7 +86,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text style={[styles.backButton, { color: '#1F1F1F' }]}>
-            ← Back
+            {t('back')}
           </Text>
         </TouchableOpacity>
         <Text
@@ -93,7 +95,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
             { color: '#1F1F1F' },
           ]}
         >
-          Emergency Contacts
+          {t('title')}
         </Text>
       </View>
 
@@ -152,7 +154,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                 { color: theme.colors.textSecondary },
               ]}
             >
-              No emergency contacts yet
+              {t('emptyText')}
             </Text>
           </View>
         )}
@@ -175,7 +177,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
               { color: '#1F1F1F' },
             ]}
           >
-            Add Emergency Contact
+            {t('form.title')}
           </Text>
 
           <View style={styles.formGroup}>
@@ -185,7 +187,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                 { color: '#1F1F1F' },
               ]}
             >
-              Name
+              {t('form.name')}
             </Text>
             <TextInput
               style={[
@@ -196,7 +198,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                   backgroundColor: theme.colors.surface,
                 },
               ]}
-              placeholder="Full name"
+              placeholder={t('form.namePlaceholder')}
               placeholderTextColor={theme.colors.textHint}
               value={name}
               onChangeText={setName}
@@ -211,7 +213,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                 { color: '#1F1F1F' },
               ]}
             >
-              Relation
+              {t('form.relation')}
             </Text>
             <TextInput
               style={[
@@ -222,7 +224,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                   backgroundColor: theme.colors.surface,
                 },
               ]}
-              placeholder="e.g., Brother, Sister, Parent"
+              placeholder={t('form.relationPlaceholder')}
               placeholderTextColor={theme.colors.textHint}
               value={relation}
               onChangeText={setRelation}
@@ -237,7 +239,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                 { color: '#1F1F1F' },
               ]}
             >
-              Phone Number
+              {t('form.phone')}
             </Text>
             <TextInput
               style={[
@@ -277,7 +279,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                   { color: '#1F1F1F' },
                 ]}
               >
-                Cancel
+                {t('form.cancel')}
               </Text>
             </TouchableOpacity>
 
@@ -299,7 +301,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
                     { color: '#1F1F1F' },
                   ]}
                 >
-                  Add Contact
+                  {t('form.addContact')}
                 </Text>
               )}
             </TouchableOpacity>
@@ -319,7 +321,7 @@ export function EmergencyContactsScreen({ navigation }: any) {
               { color: '#1F1F1F' },
             ]}
           >
-            + Add Emergency Contact
+            {t('addEmergencyContact')}
           </Text>
         </TouchableOpacity>
       )}

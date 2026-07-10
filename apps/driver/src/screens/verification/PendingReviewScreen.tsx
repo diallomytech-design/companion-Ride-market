@@ -1,27 +1,54 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { supabase, getDriverProfileWithDocuments } from '@companion/shared';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
+import { computeVerificationStatus } from '../../utils/verificationStatus';
 
 export function PendingReviewScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('verification');
   const verificationStatus = useSessionStore((s) => s.verificationStatus);
+  const userId = useSessionStore((s) => s.userId);
+  const driverId = useSessionStore((s) => s.driverId);
   const setSession = useSessionStore((s) => s.setSession);
 
   useEffect(() => {
-    // Simulate polling or realtime subscription to verify status changes
-    const checkVerificationInterval = setInterval(async () => {
-      // In a real app, this would subscribe to realtime changes on driver_documents
-      // For now, we're relying on the parent component's navigation logic to handle transitions
-    }, 2000);
+    if (!driverId || !userId) return;
 
-    return () => clearInterval(checkVerificationInterval);
-  }, []);
+    const refresh = async () => {
+      const driverRes = await getDriverProfileWithDocuments(userId);
+      if (!driverRes.data) return;
+      const status = computeVerificationStatus(driverRes.data.verified, driverRes.documents);
+      setSession({ verificationStatus: status });
+    };
+
+    const channel = supabase
+      .channel(`pending-review-${driverId}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'drivers', filter: `id=eq.${driverId}` },
+        refresh
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'driver_documents', filter: `driver_id=eq.${driverId}` },
+        refresh
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [driverId, userId, setSession]);
 
   // Auto-advance when verification status changes
   useEffect(() => {
     if (verificationStatus === 'verified') {
       navigation.getParent().navigate('Main');
+    } else if (verificationStatus === 'rejected') {
+      navigation.getParent().navigate('Rejected');
     }
   }, [verificationStatus, navigation]);
 
@@ -33,11 +60,11 @@ export function PendingReviewScreen({ navigation }: any) {
         </View>
 
         <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-          Documents Under Review
+          {t('pending.title')}
         </Text>
 
         <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-          Our team is verifying your documents. This usually takes 24-48 hours.
+          {t('pending.subtitle')}
         </Text>
 
         <View style={styles.loaderContainer}>
@@ -47,18 +74,16 @@ export function PendingReviewScreen({ navigation }: any) {
             style={styles.loader}
           />
           <Text style={[styles.loaderText, { color: theme.colors.textSecondary }]}>
-            Waiting for review...
+            {t('pending.waitingForReview')}
           </Text>
         </View>
 
         <View style={styles.infoBox}>
           <Text style={[styles.infoTitle, { color: theme.colors.textPrimary }]}>
-            What happens next?
+            {t('pending.whatHappensNext')}
           </Text>
           <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-            • Your documents will be reviewed by our team{'\n'}
-            • You'll receive a notification when approved{'\n'}
-            • Once verified, you can start accepting rides
+            {t('pending.steps')}
           </Text>
         </View>
       </View>

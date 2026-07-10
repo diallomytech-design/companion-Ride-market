@@ -29,7 +29,7 @@ export async function requireAdmin() {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet: { name: string; value: string; options: any }[]) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options)
@@ -64,4 +64,17 @@ export async function requireAdmin() {
   if (!adminRow) throw new ForbiddenError('Not an admin');
 
   return { user, adminRow, serviceClient };
+}
+
+// Same identity/membership check as requireAdmin(), plus a role check for
+// actions that must never be reachable by a 'reviewer' admin: creating or
+// removing other admins, granting superadmin, and other platform-wide
+// changes. Reuses requireAdmin() rather than duplicating the cookie/session
+// logic, so there's exactly one place that establishes "who is this caller."
+export async function requireSuperAdmin() {
+  const result = await requireAdmin();
+  if (result.adminRow.role !== 'superadmin') {
+    throw new ForbiddenError('Superadmin access required');
+  }
+  return result;
 }

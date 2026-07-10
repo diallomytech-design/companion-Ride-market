@@ -1,0 +1,69 @@
+{
+  "greeting": {
+    "morning": "Buenos días 👋",
+    "afternoon": "Buenas tardes 👋",
+    "evening": "Buenas noches 👋"
+  },
+  "header": {
+    "tagline": "Conductor",
+    "idVerified": "Identidad verificada",
+    "driverBadge": "Conductor",
+    "defaultName": "Conductor"
+  },
+  "onlineToggle": {
+    "onlineTitle": "Está en línea",
+    "offlineTitle": "Está desconectado",
+    "onlineSubtitle": "Listo para recibir solicitudes de viaje",
+    "offlineSubtitle": "Conéctese para empezar a recibir solicitudes"
+  },
+  "stats": {
+    "performance": "Su rendimiento",
+    "earned": "Ganado",
+    "trips": "Viajes",
+    "rating": "Calificación",
+    "acceptance": "Aceptación"
+  },
+  "quickActions": {
+    "postRide": "Publicar un viaje",
+    "myRides": "Mis viajes",
+    "offers": "Ofertas",
+    "trips": "Viajes"
+  },
+  "hotCities": {
+    "title": "Ciudades con mayor demanda",
+    "requestCount_one": "{{count}} solicitud",
+    "requestCount_other": "{{count}} solicitudes",
+    "empty": "No hay datos de demanda disponibles por el momento"
+  },
+  "upcomingTrips": {
+    "title": "Próximos viajes",
+    "viewAll": "Ver todo",
+    "empty": "Aún no hay próximos viajes"
+  },
+  "recentActivity": {
+    "title": "Actividad reciente",
+    "empty": "Aún no hay viajes completados"
+  },
+  "offerPopup": {
+    "title": "Nueva solicitud de viaje",
+    "moreWaiting": "+{{count}} más en espera"
+  },
+  "offerCard": {
+    "seat_one": "{{count}} asiento",
+    "seat_other": "{{count}} asientos",
+    "expired": "Expirada",
+    "expiresInMinutes": "Expira en {{count}} min",
+    "expiresInHours": "Expira en {{count}} h",
+    "decline": "Rechazar",
+    "accept": "Aceptar",
+    "totalOffered": "Total ofrecido",
+    "aboveAskingPrice": "${{amount}} por encima de su precio solicitado",
+    "belowAskingPrice": "${{amount}} por debajo de su precio solicitado"
+  },
+  "alerts": {
+    "offerAcceptedTitle": "Éxito",
+    "offerAcceptedMessage": "¡Oferta aceptada! Se ha creado un viaje.",
+    "acceptOfferError": "Error al aceptar la oferta",
+    "declineOfferError": "Error al rechazar la oferta"
+  }
+}

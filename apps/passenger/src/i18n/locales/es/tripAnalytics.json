@@ -1,0 +1,13 @@
+{
+  "back": "← Atrás",
+  "title": "Análisis de viajes",
+  "totalTrips": "Total de viajes",
+  "totalSpent": "Total gastado",
+  "avgRatingGiven": "Calificación promedio otorgada",
+  "last6Months": "ÚLTIMOS 6 MESES",
+  "topRoutes": "RUTAS PRINCIPALES",
+  "tripCount_one": "{{count}} viaje",
+  "tripCount_other": "{{count}} viajes",
+  "avg": "prom.",
+  "emptyText": "Complete un viaje para ver sus estadísticas aquí"
+}

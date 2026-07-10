@@ -1,0 +1,27 @@
+{
+  "back": "← Back",
+  "title": "Audio Recording",
+  "intro": "For your safety, some trips are recorded. Here's exactly how it works.",
+  "points": {
+    "automatic": {
+      "title": "Automatic on eligible trips",
+      "body": "Recording starts automatically once your trip is underway — you don't need to turn anything on."
+    },
+    "encrypted": {
+      "title": "Encrypted and private",
+      "body": "Recordings are stored securely. Neither you, your driver, nor Companion staff can listen to them under normal circumstances."
+    },
+    "reviewOnly": {
+      "title": "Only reviewed if there's a report",
+      "body": "A recording is only ever accessed if you or your driver files a safety report about that trip."
+    },
+    "autoDelete": {
+      "title": "Automatically deleted",
+      "body": "If no report is filed, recordings are permanently deleted a short time after the trip ends."
+    },
+    "consent": {
+      "title": "Your consent matters",
+      "body": "Some states require both you and your driver to agree before a trip can be recorded. You'll be asked when that applies."
+    }
+  }
+}

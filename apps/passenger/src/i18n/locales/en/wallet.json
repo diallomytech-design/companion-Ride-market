@@ -1,0 +1,31 @@
+{
+  "back": "← Back",
+  "title": "Wallet",
+  "balance": {
+    "label": "Account Balance",
+    "readyNote": "Ready to book rides",
+    "addFundsNote": "Add funds to continue",
+    "addFunds": "+ Add Funds"
+  },
+  "stats": {
+    "totalSpent": "Total Spent",
+    "creditsEarned": "Credits Earned"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "history": "History"
+  },
+  "overview": {
+    "paymentMethods": "Payment Methods",
+    "primary": "Primary",
+    "promotions": "Promotions",
+    "promotionText": "You have $10 in credits from promotions"
+  },
+  "transactions": {
+    "1": { "description": "Ride to Baltimore" },
+    "2": { "description": "Summer Promo Code" },
+    "3": { "description": "Ride to Washington DC" },
+    "4": { "description": "Added Credit Card" },
+    "5": { "description": "Trip Cancellation Refund" }
+  }
+}

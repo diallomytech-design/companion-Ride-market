@@ -1,0 +1,33 @@
+{
+  "title": "Comment s'est passé votre trajet ?",
+  "defaultInitial": "P",
+  "rateThisDriver": "Évaluez ce chauffeur",
+  "stars": {
+    "1": "Médiocre",
+    "2": "Correct",
+    "3": "Bien",
+    "4": "Très bien",
+    "5": "Excellent"
+  },
+  "shareFeedback": "Partagez votre avis (facultatif)",
+  "reviewPlaceholder": "Parlez-nous de votre expérience...",
+  "charCount": "{{count}}/300",
+  "suggestions": {
+    "professional": "Professionnel",
+    "cleanVehicle": "Véhicule propre",
+    "onTime": "Ponctuel",
+    "friendly": "Sympathique"
+  },
+  "submitReview": "Envoyer l'évaluation",
+  "alerts": {
+    "ratingRequiredTitle": "Note requise",
+    "ratingRequiredMessage": "Veuillez sélectionner une note en étoiles",
+    "missingTripTitle": "Erreur",
+    "missingTripMessage": "Informations de trajet manquantes. Veuillez réessayer.",
+    "submitErrorFallback": "Échec de l'envoi de l'évaluation. Veuillez réessayer.",
+    "reviewSubmittedTitle": "✓ Évaluation envoyée",
+    "reviewSubmittedMessage_one": "Vous avez donné à {{name}} {{count}} étoile",
+    "reviewSubmittedMessage_other": "Vous avez donné à {{name}} {{count}} étoiles",
+    "ok": "OK"
+  }
+}

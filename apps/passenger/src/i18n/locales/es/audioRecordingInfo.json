@@ -1,0 +1,27 @@
+{
+  "back": "← Atrás",
+  "title": "Grabación de audio",
+  "intro": "Por su seguridad, algunos viajes se graban. Así es exactamente cómo funciona.",
+  "points": {
+    "automatic": {
+      "title": "Automática en viajes elegibles",
+      "body": "La grabación comienza automáticamente en cuanto su viaje está en curso — no necesita activar nada."
+    },
+    "encrypted": {
+      "title": "Encriptada y privada",
+      "body": "Las grabaciones se almacenan de forma segura. Ni usted, ni su conductor, ni el personal de Companion pueden escucharlas en circunstancias normales."
+    },
+    "reviewOnly": {
+      "title": "Solo se revisa si hay un informe",
+      "body": "Una grabación solo se consulta si usted o su conductor presentan un informe de seguridad sobre ese viaje."
+    },
+    "autoDelete": {
+      "title": "Se elimina automáticamente",
+      "body": "Si no se presenta ningún informe, las grabaciones se eliminan permanentemente poco después de que finaliza el viaje."
+    },
+    "consent": {
+      "title": "Su consentimiento importa",
+      "body": "Algunos estados requieren que usted y su conductor acepten ambos antes de que un viaje pueda grabarse. Se le preguntará cuando esto aplique."
+    }
+  }
+}

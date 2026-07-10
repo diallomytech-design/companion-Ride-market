@@ -1,0 +1,31 @@
+{
+  "back": "← Atrás",
+  "title": "Billetera",
+  "balance": {
+    "label": "Saldo de la cuenta",
+    "readyNote": "Listo para reservar viajes",
+    "addFundsNote": "Agregue fondos para continuar",
+    "addFunds": "+ Agregar fondos"
+  },
+  "stats": {
+    "totalSpent": "Total gastado",
+    "creditsEarned": "Créditos ganados"
+  },
+  "tabs": {
+    "overview": "Resumen",
+    "history": "Historial"
+  },
+  "overview": {
+    "paymentMethods": "Métodos de pago",
+    "primary": "Principal",
+    "promotions": "Promociones",
+    "promotionText": "Tiene $10 en créditos de promociones"
+  },
+  "transactions": {
+    "1": { "description": "Viaje a Baltimore" },
+    "2": { "description": "Código promocional de verano" },
+    "3": { "description": "Viaje a Washington DC" },
+    "4": { "description": "Tarjeta de crédito agregada" },
+    "5": { "description": "Reembolso por cancelación de viaje" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "back": "← Back",
+  "title": "Referral Program",
+  "lifetimeEarnings": "Lifetime Earnings",
+  "bonusText_one": "{{count}} friend referred • ${{amount}} earned",
+  "bonusText_other": "{{count}} friends referred • ${{amount}} earned",
+  "yourReferralCode": "YOUR REFERRAL CODE",
+  "codeLabel": "Share this code with friends",
+  "copy": "Copy",
+  "shareCode": "📤 Share Code",
+  "howItWorks": "HOW IT WORKS",
+  "steps": {
+    "step1": { "title": "Share Your Code", "desc": "Send your referral code to friends and family" },
+    "step2": { "title": "They Sign Up", "desc": "Your friend creates account using your code" },
+    "step3": { "title": "Complete First Ride", "desc": "They complete their first ride (min $15)" },
+    "step4": { "title": "Earn Bonus", "desc": "Both get ${{amount}} in credits instantly" }
+  },
+  "referredFriends": "REFERRED FRIENDS ({{count}})",
+  "pending": "Pending",
+  "infoText": "No limit on referrals! Earn unlimited credits by referring friends.",
+  "copiedAlert": {
+    "title": "Copied!",
+    "message": "Referral code {{code}} copied to clipboard"
+  },
+  "shareAlert": {
+    "title": "Share Referral Code",
+    "message": "Share your code {{code}} with friends and earn ${{amount}} per referral!"
+  }
+}

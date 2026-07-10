@@ -1,452 +1,358 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Alert,
-  Animated,
-} from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Alert, ActivityIndicator } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { CancellationReasonModal } from '@/components/CancellationReasonModal';
+import {
+  getTripById,
+  getTripsForRide,
+  cancelTrip,
+  getCancellationPolicy,
+  previewTripCancellation,
+  PASSENGER_CANCELLATION_REASONS,
+} from '@companion/shared';
+import { translateErrorMessage } from '@/i18n';
 
-interface Passenger {
+type TripStatus = 'pending' | 'confirmed' | 'ongoing' | 'completed' | 'cancelled';
+
+// The full trip object passed via navigation params from TripsScreen — same
+// shape as its RawTrip (a `trips` row joined with the driver's own drivers +
+// users rows). Real column names, not display-friendly renaming.
+interface TripParam {
   id: string;
-  name: string;
-  image: string;
-  rating: number;
-  joinedAt: string;
+  reference_code: string;
+  ride_id: string;
+  from_location: string;
+  to_location: string;
+  departure_time: string | null;
+  final_price: number;
+  status: TripStatus;
+  cancellation_reason: string | null;
+  driver: {
+    vehicle_type: string;
+    license_plate: string;
+    rating: number;
+    user: {
+      first_name: string | null;
+      last_name: string | null;
+      avatar_url: string | null;
+    } | null;
+  } | null;
 }
 
-interface Trip {
+// Raw shape returned by getTripsForRide: every `trips` row sharing the same
+// ride_id, joined with each row's own passenger (users row).
+interface RawCoPassengerTrip {
   id: string;
-  driverName: string;
-  driverImage: string;
-  driverRating: number;
-  from: string;
-  to: string;
-  date: string;
-  departureTime: string;
-  arrivalTime: string;
-  status: 'upcoming' | 'completed';
-  price: number;
-  carType: string;
-  carColor: string;
-  carLicense: string;
-  totalSeats: number;
-  currentPassengers: Passenger[];
-  meetPoint?: string;
-  route: string;
-  stops: number;
-  bookedDate: string;
+  status: TripStatus;
+  passenger: {
+    id: string;
+    first_name: string | null;
+    last_name: string | null;
+    avatar_url: string | null;
+  } | null;
 }
 
-const AVAILABLE_PASSENGERS = [
-  { id: 'p1', name: 'Mike J.', image: 'https://api.dicebear.com/7.x/avataaars/png?seed=Mike&backgroundColor=A4FF00&scale=80', rating: 4.8 },
-  { id: 'p2', name: 'Lisa P.', image: 'https://api.dicebear.com/7.x/avataaars/png?seed=Lisa&backgroundColor=A4FF00&scale=80', rating: 5.0 },
-  { id: 'p3', name: 'David K.', image: 'https://api.dicebear.com/7.x/avataaars/png?seed=David&backgroundColor=A4FF00&scale=80', rating: 4.7 },
-  { id: 'p4', name: 'Emma W.', image: 'https://api.dicebear.com/7.x/avataaars/png?seed=Emma&backgroundColor=A4FF00&scale=80', rating: 4.9 },
-];
+function formatDate(dateString: string | null, t: TFunction) {
+  if (!dateString) return t('timeTBD');
+  return new Date(dateString).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function statusLabel(status: TripStatus, t: TFunction) {
+  if (status === 'ongoing') return t('status.ongoing');
+  if (status === 'confirmed') return t('status.confirmed');
+  if (status === 'completed') return t('status.completed');
+  if (status === 'cancelled') return t('status.cancelled');
+  return t('status.pending');
+}
 
 export function TripDetailPassengerScreen({ navigation, route }: any) {
   const theme = useTheme();
-  const tripData = route?.params?.trip || {};
+  const { t } = useTranslation('tripDetail');
+  const initialTrip: TripParam = route?.params?.trip;
+  const userId = useSessionStore((s) => s.userId);
 
-  const [trip, setTrip] = useState<Trip>({
-    id: tripData.id || '1',
-    driverName: tripData.driverName || 'Sarah M.',
-    driverImage: 'https://api.dicebear.com/7.x/avataaars/png?seed=Sarah&backgroundColor=A4FF00&scale=80',
-    driverRating: 4.9,
-    from: tripData.from || 'Philadelphia',
-    to: tripData.to || 'Baltimore',
-    date: tripData.date || '3 Thu Jul',
-    departureTime: tripData.departureTime || '2:30 PM',
-    arrivalTime: '3:45 PM',
-    status: tripData.status || 'upcoming',
-    price: tripData.price || 28,
-    carType: 'Honda Civic',
-    carColor: 'Silver',
-    carLicense: 'PAB 4287',
-    totalSeats: 4,
-    currentPassengers: [
-      {
-        id: 'self',
-        name: 'You',
-        image: 'https://api.dicebear.com/7.x/avataaars/png?seed=You&backgroundColor=A4FF00&scale=80',
-        rating: 0,
-        joinedAt: 'now',
-      },
-    ],
-    meetPoint: 'Starbucks - Market St',
-    route: 'I-95 North → Direct',
-    stops: 0,
-    bookedDate: '1 Jul 2026',
-  });
+  // Render the nav param immediately for instant paint, then replace it with
+  // a fresh fetch by id on focus — the param alone would otherwise show a
+  // stale status/cancellation-reason snapshot if the driver changed the trip
+  // (e.g. cancelled it) while this screen is open.
+  const [trip, setTrip] = useState<TripParam>(initialTrip);
+  const [coPassengers, setCoPassengers] = useState<RawCoPassengerTrip[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [showReasonModal, setShowReasonModal] = useState(false);
+  const [previewMessage, setPreviewMessage] = useState('');
 
-  const [newPassengerIndex, setNewPassengerIndex] = useState(0);
-  const scaleAnim = React.useRef(new Animated.Value(0.8)).current;
-
-  // Simulate real-time passenger updates for upcoming trips
-  useEffect(() => {
-    if (trip.status !== 'upcoming' || trip.currentPassengers.length >= trip.totalSeats) {
-      return;
+  const loadTrip = useCallback(async () => {
+    if (!initialTrip?.id) return;
+    try {
+      const response = await getTripById(initialTrip.id);
+      if (response.error) throw response.error;
+      if (response.data) setTrip(response.data as unknown as TripParam);
+    } catch (err) {
+      console.error('Failed to refresh trip:', err);
     }
+  }, [initialTrip?.id]);
 
-    const interval = setInterval(() => {
-      setTrip((prevTrip) => {
-        if (prevTrip.currentPassengers.length < prevTrip.totalSeats && newPassengerIndex < AVAILABLE_PASSENGERS.length) {
-          const newPassenger: Passenger = {
-            ...AVAILABLE_PASSENGERS[newPassengerIndex],
-            joinedAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-          };
+  const loadCoPassengers = useCallback(async () => {
+    if (!trip?.ride_id) return;
+    try {
+      const response = await getTripsForRide(trip.ride_id);
+      if (response.error) throw response.error;
+      setCoPassengers((response.data || []) as unknown as RawCoPassengerTrip[]);
+    } catch (err) {
+      console.error('Failed to load co-passengers:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [trip?.ride_id]);
 
-          // Animate new passenger
-          Animated.timing(scaleAnim, {
-            toValue: 1,
-            duration: 500,
-            useNativeDriver: true,
-          }).start();
+  useFocusEffect(
+    useCallback(() => {
+      loadTrip();
+      loadCoPassengers();
+    }, [loadTrip, loadCoPassengers])
+  );
 
-          setNewPassengerIndex((prev) => prev + 1);
-
-          return {
-            ...prevTrip,
-            currentPassengers: [...prevTrip.currentPassengers, newPassenger],
-          };
-        }
-        return prevTrip;
-      });
-    }, 4000); // Add new passenger every 4 seconds
-
-    return () => clearInterval(interval);
-  }, [newPassengerIndex, trip.status, trip.totalSeats, trip.currentPassengers.length, scaleAnim]);
-
-  const seatsAvailable = trip.totalSeats - trip.currentPassengers.length;
-  const isFull = seatsAvailable === 0;
-
-  const handleContactPassenger = (passenger: Passenger) => {
-    if (passenger.id === 'self') return;
-    Alert.alert(
-      'Contact Passenger',
-      `Message ${passenger.name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Message', onPress: () => Alert.alert('Chat opened', `You can now message ${passenger.name}`) },
-      ]
+  if (!trip) {
+    return (
+      <ScreenContainer edges={['top']}>
+        <View style={styles.centerContainer}>
+          <Text style={{ color: theme.colors.textSecondary }}>{t('notFound')}</Text>
+        </View>
+      </ScreenContainer>
     );
+  }
+
+  const driverName =
+    [trip.driver?.user?.first_name, trip.driver?.user?.last_name].filter(Boolean).join(' ') || t('defaultDriverName');
+  const isUpcoming = trip.status === 'pending' || trip.status === 'confirmed' || trip.status === 'ongoing';
+
+  const handleLeaveTrip = async () => {
+    const { data: policy } = await getCancellationPolicy();
+    const preview = previewTripCancellation({
+      departureTime: trip.departure_time,
+      finalPrice: trip.final_price,
+      isDriver: false,
+      policy,
+    });
+    setPreviewMessage(preview.message);
+    setShowReasonModal(true);
   };
 
-  const handleLeaveTrip = () => {
-    Alert.alert(
-      'Leave Trip',
-      'Are you sure you want to leave this trip?',
-      [
-        { text: 'Keep Seat', style: 'cancel' },
-        {
-          text: 'Leave Trip',
-          style: 'destructive',
-          onPress: () => {
-            Alert.alert('Trip Cancelled', 'You have left this trip.');
-            navigation.goBack();
-          },
-        },
-      ]
-    );
+  const handleConfirmCancel = async (reason: string) => {
+    setIsCancelling(true);
+    try {
+      const response = await cancelTrip(trip.id, reason);
+      if (response.error) throw response.error;
+      setShowReasonModal(false);
+      navigation.goBack();
+    } catch (err: any) {
+      Alert.alert(t('alerts.errorTitle'), err?.message ? translateErrorMessage(err.message) : t('alerts.leaveTripErrorFallback'));
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   return (
     <ScreenContainer edges={['top']}>
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-      >
-        {/* Header */}
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border }]}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>← Back</Text>
+            <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>{t('back')}</Text>
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Trip Details</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>{t('headerTitle')}</Text>
+            <Text style={[styles.headerReferenceCode, { color: theme.colors.textSecondary }]}>
+              {trip.reference_code}
+            </Text>
+          </View>
         </View>
 
-        {/* Trip Summary */}
+        {/* Driver + route */}
         <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
           <View style={styles.driverSection}>
-            <Image
-              source={{ uri: trip.driverImage }}
-              style={styles.driverImage}
-            />
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.driverName, { color: theme.colors.textPrimary }]}>
-                {trip.driverName}
-              </Text>
-              <View style={styles.ratingRow}>
-                <Text style={styles.ratingStar}>⭐</Text>
-                <Text style={[styles.ratingText, { color: theme.colors.textSecondary }]}>
-                  {trip.driverRating}
+            {trip.driver?.user?.avatar_url ? (
+              <Image source={{ uri: trip.driver.user.avatar_url }} style={styles.driverImage} />
+            ) : (
+              <View style={[styles.driverImage, styles.avatarPlaceholder, { backgroundColor: theme.colors.lime + '30' }]}>
+                <Text style={{ color: theme.colors.lime, fontWeight: '700', fontSize: 18 }}>
+                  {driverName.charAt(0).toUpperCase()}
                 </Text>
               </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.driverName, { color: theme.colors.textPrimary }]}>{driverName}</Text>
+              {trip.driver && (
+                <View style={styles.ratingRow}>
+                  <Text style={styles.ratingStar}>⭐</Text>
+                  <Text style={[styles.ratingText, { color: theme.colors.textSecondary }]}>
+                    {trip.driver.rating.toFixed(1)}
+                  </Text>
+                </View>
+              )}
             </View>
-            <View
-              style={[
-                styles.statusBadge,
-                { backgroundColor: trip.status === 'upcoming' ? theme.colors.lime : theme.colors.lime },
-              ]}
-            >
-              <Text style={[styles.statusText, { color: '#1F1F1F' }]}>
-                {trip.status === 'upcoming' ? '📍 Live' : '✓ Completed'}
-              </Text>
+            <View style={[styles.statusBadge, { backgroundColor: theme.colors.lime }]}>
+              <Text style={[styles.statusText, { color: '#1F1F1F' }]}>{statusLabel(trip.status, t)}</Text>
             </View>
           </View>
 
+          {trip.status === 'cancelled' && trip.cancellation_reason && (
+            <Text style={[styles.cancellationReasonText, { color: theme.colors.textSecondary }]}>
+              {t('cancellationReasonPrefix', { reason: trip.cancellation_reason })}
+            </Text>
+          )}
+
+          {trip.status !== 'cancelled' && (
+            <TouchableOpacity
+              style={[styles.messageDriverButton, { backgroundColor: theme.colors.lime + '20' }]}
+              onPress={() =>
+                navigation.navigate('MessagesTab', {
+                  screen: 'Conversation',
+                  params: {
+                    tripId: trip.id,
+                    participantName: driverName,
+                    participantAvatar: trip.driver?.user?.avatar_url ?? null,
+                  },
+                })
+              }
+            >
+              <Text style={[styles.messageDriverButtonText, { color: theme.colors.lime }]}>{t('messageDriver')}</Text>
+            </TouchableOpacity>
+          )}
+
           <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
 
-          {/* Route */}
           <View style={styles.routeSection}>
             <View style={styles.routePoint}>
               <View style={[styles.routeDot, { backgroundColor: theme.colors.lime }]} />
               <View>
-                <Text style={[styles.routeLabel, { color: theme.colors.textSecondary }]}>From</Text>
-                <Text style={[styles.routeCity, { color: theme.colors.textPrimary }]}>{trip.from}</Text>
+                <Text style={[styles.routeLabel, { color: theme.colors.textSecondary }]}>{t('routeFrom')}</Text>
+                <Text style={[styles.routeCity, { color: theme.colors.textPrimary }]}>{trip.from_location}</Text>
               </View>
             </View>
             <View style={[styles.routeLine, { backgroundColor: theme.colors.border }]} />
             <View style={styles.routePoint}>
               <View style={[styles.routeDot, { backgroundColor: '#FF6B6B' }]} />
               <View>
-                <Text style={[styles.routeLabel, { color: theme.colors.textSecondary }]}>To</Text>
-                <Text style={[styles.routeCity, { color: theme.colors.textPrimary }]}>{trip.to}</Text>
+                <Text style={[styles.routeLabel, { color: theme.colors.textSecondary }]}>{t('routeTo')}</Text>
+                <Text style={[styles.routeCity, { color: theme.colors.textPrimary }]}>{trip.to_location}</Text>
               </View>
             </View>
           </View>
 
           <View style={[styles.divider, { backgroundColor: theme.colors.border }]} />
 
-          {/* Trip Info */}
           <View style={styles.infoGrid}>
             <View style={styles.infoItem}>
-              <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>📅 Date</Text>
-              <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.date}</Text>
-            </View>
-            <View style={styles.infoItem}>
-              <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>🕐 Time</Text>
-              <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.departureTime}</Text>
+              <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>{t('departure')}</Text>
+              <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>
+                {formatDate(trip.departure_time, t)}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>🚗 Car</Text>
-              <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.carType}</Text>
-            </View>
-            <View style={styles.infoItem}>
-              <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>📍 Plate</Text>
-              <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.carLicense}</Text>
-            </View>
-          </View>
-
-          {trip.meetPoint && (
+          {trip.driver && (
             <View style={styles.infoGrid}>
               <View style={styles.infoItem}>
-                <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>📍 Meet At</Text>
-                <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.meetPoint}</Text>
+                <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>{t('vehicle')}</Text>
+                <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.driver.vehicle_type}</Text>
+              </View>
+              <View style={styles.infoItem}>
+                <Text style={[styles.infoLabel, { color: theme.colors.textSecondary }]}>{t('plate')}</Text>
+                <Text style={[styles.infoValue, { color: theme.colors.textPrimary }]}>{trip.driver.license_plate}</Text>
               </View>
             </View>
           )}
         </View>
 
-        {/* Seats Info */}
+        {/* Co-passengers */}
         <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
           <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
-            🎫 Seat Status
+            {coPassengers.length > 0 ? t('passengersHeaderWithCount', { count: coPassengers.length }) : t('passengersHeader')}
           </Text>
 
-          <View style={styles.seatsInfo}>
-            <View style={styles.seatCounter}>
-              <Text style={[styles.seatLabel, { color: theme.colors.textSecondary }]}>
-                Booked
-              </Text>
-              <Text style={[styles.seatNumber, { color: theme.colors.textPrimary }]}>
-                {trip.currentPassengers.length}
-              </Text>
-            </View>
-            <View style={styles.dividerVertical} />
-            <View style={styles.seatCounter}>
-              <Text style={[styles.seatLabel, { color: theme.colors.textSecondary }]}>
-                Available
-              </Text>
-              <Text
-                style={[
-                  styles.seatNumber,
-                  { color: isFull ? '#FF6B6B' : theme.colors.lime },
-                ]}
-              >
-                {seatsAvailable}
-              </Text>
-            </View>
-            <View style={styles.dividerVertical} />
-            <View style={styles.seatCounter}>
-              <Text style={[styles.seatLabel, { color: theme.colors.textSecondary }]}>
-                Total
-              </Text>
-              <Text style={[styles.seatNumber, { color: theme.colors.textPrimary }]}>
-                {trip.totalSeats}
-              </Text>
-            </View>
-          </View>
+          {isLoading ? (
+            <ActivityIndicator size="small" color={theme.colors.lime} />
+          ) : (
+            <View style={styles.passengersGrid}>
+              {coPassengers.map((co) => {
+                const isYou = co.passenger?.id === userId;
+                const name =
+                  [co.passenger?.first_name, co.passenger?.last_name].filter(Boolean).join(' ') || t('defaultPassengerName');
 
-          {isFull && (
-            <View
-              style={[
-                styles.fullBadge,
-                { backgroundColor: '#FF6B6B' },
-              ]}
-            >
-              <Text style={[styles.fullBadgeText, { color: '#FFF' }]}>
-                ⚠️ Trip is Full
-              </Text>
-            </View>
-          )}
-
-          {trip.status === 'upcoming' && !isFull && (
-            <Text style={[styles.liveUpdateText, { color: theme.colors.lime }]}>
-              🔴 Live - New passengers joining...
-            </Text>
-          )}
-        </View>
-
-        {/* Passengers List */}
-        <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-          <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
-            👥 Passengers on this Trip ({trip.currentPassengers.length})
-          </Text>
-
-          <View style={styles.passengersGrid}>
-            {trip.currentPassengers.map((passenger, index) => (
-              <Animated.View
-                key={passenger.id}
-                style={[
-                  styles.passengerCard,
-                  index === trip.currentPassengers.length - 1 && passenger.id !== 'self'
-                    ? { transform: [{ scale: scaleAnim }] }
-                    : {},
-                ]}
-              >
-                <TouchableOpacity
-                  onPress={() => handleContactPassenger(passenger)}
-                  style={styles.passengerImageContainer}
-                >
-                  <Image
-                    source={{ uri: passenger.image }}
-                    style={styles.passengerImage}
-                  />
-                  {passenger.id === 'self' && (
-                    <View
-                      style={[
-                        styles.selfBadge,
-                        { backgroundColor: theme.colors.lime },
-                      ]}
-                    >
-                      <Text style={styles.selfBadgeText}>YOU</Text>
+                return (
+                  <View key={co.id} style={styles.passengerCard}>
+                    <View style={styles.passengerImageContainer}>
+                      {co.passenger?.avatar_url ? (
+                        <Image source={{ uri: co.passenger.avatar_url }} style={styles.passengerImage} />
+                      ) : (
+                        <View style={[styles.passengerImage, styles.avatarPlaceholder, { backgroundColor: theme.colors.lime + '30' }]}>
+                          <Text style={{ color: theme.colors.lime, fontWeight: '700' }}>
+                            {name.charAt(0).toUpperCase()}
+                          </Text>
+                        </View>
+                      )}
+                      {isYou && (
+                        <View style={[styles.selfBadge, { backgroundColor: theme.colors.lime }]}>
+                          <Text style={styles.selfBadgeText}>{t('youBadge')}</Text>
+                        </View>
+                      )}
                     </View>
-                  )}
-                </TouchableOpacity>
-
-                <Text
-                  style={[
-                    styles.passengerName,
-                    { color: theme.colors.textPrimary },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {passenger.name}
-                </Text>
-
-                {passenger.rating > 0 && (
-                  <View style={styles.passengerRating}>
-                    <Text style={styles.ratingStar}>⭐</Text>
-                    <Text
-                      style={[
-                        styles.ratingValue,
-                        { color: theme.colors.textSecondary },
-                      ]}
-                    >
-                      {passenger.rating}
+                    <Text style={[styles.passengerName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+                      {isYou ? t('you') : name}
                     </Text>
                   </View>
-                )}
-
-                {passenger.joinedAt && (
-                  <Text
-                    style={[
-                      styles.joinedTime,
-                      { color: theme.colors.textHint },
-                    ]}
-                  >
-                    {passenger.joinedAt}
-                  </Text>
-                )}
-              </Animated.View>
-            ))}
-
-            {/* Empty Seats */}
-            {Array.from({ length: seatsAvailable }).map((_, index) => (
-              <View
-                key={`empty-${index}`}
-                style={[
-                  styles.passengerCard,
-                  {
-                    backgroundColor: theme.colors.background,
-                    borderStyle: 'dashed',
-                  },
-                ]}
-              >
-                <View style={[styles.emptySlot, { borderColor: theme.colors.border }]}>
-                  <Text style={[styles.emptySlotText, { color: theme.colors.textHint }]}>
-                    ?
-                  </Text>
-                </View>
-                <Text
-                  style={[
-                    styles.passengerName,
-                    { color: theme.colors.textHint },
-                  ]}
-                >
-                  Empty Seat
-                </Text>
-              </View>
-            ))}
-          </View>
+                );
+              })}
+            </View>
+          )}
         </View>
 
         {/* Price */}
         <View style={[styles.card, { backgroundColor: theme.colors.lime }]}>
           <View style={styles.priceRow}>
-            <Text style={[styles.priceLabel, { color: '#1F1F1F' }]}>Total Paid</Text>
-            <Text style={[styles.priceValue, { color: '#1F1F1F' }]}>
-              ${trip.price}
-            </Text>
+            <Text style={[styles.priceLabel, { color: '#1F1F1F' }]}>{t('totalPaid')}</Text>
+            <Text style={[styles.priceValue, { color: '#1F1F1F' }]}>${trip.final_price.toFixed(2)}</Text>
           </View>
         </View>
 
-        {/* Action Button */}
-        {trip.status === 'upcoming' && (
+        {isUpcoming && (
           <View style={styles.actionContainer}>
             <TouchableOpacity
-              style={[styles.leaveButton, { borderColor: '#FF6B6B', borderWidth: 2 }]}
+              style={[styles.leaveButton, { borderColor: '#FF6B6B', borderWidth: 2, opacity: isCancelling ? 0.6 : 1 }]}
               onPress={handleLeaveTrip}
+              disabled={isCancelling}
             >
-              <Text style={[styles.leaveButtonText, { color: '#FF6B6B' }]}>
-                ✕ Leave Trip
-              </Text>
+              {isCancelling ? (
+                <ActivityIndicator size="small" color="#FF6B6B" />
+              ) : (
+                <Text style={[styles.leaveButtonText, { color: '#FF6B6B' }]}>{t('leaveTrip')}</Text>
+              )}
             </TouchableOpacity>
           </View>
         )}
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+
+      <CancellationReasonModal
+        visible={showReasonModal}
+        reasons={PASSENGER_CANCELLATION_REASONS}
+        previewMessage={previewMessage}
+        isSubmitting={isCancelling}
+        onClose={() => setShowReasonModal(false)}
+        onConfirm={handleConfirmCancel}
+      />
     </ScreenContainer>
   );
 }
@@ -454,6 +360,11 @@ export function TripDetailPassengerScreen({ navigation, route }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',
@@ -471,6 +382,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     flex: 1,
+  },
+  headerReferenceCode: {
+    fontSize: 12,
+    marginTop: 2,
   },
   card: {
     marginHorizontal: 16,
@@ -494,8 +409,10 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    borderWidth: 2,
-    borderColor: '#A4FF00',
+  },
+  avatarPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   driverName: {
     fontSize: 16,
@@ -524,13 +441,24 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
   },
+  cancellationReasonText: {
+    fontSize: 13,
+    fontStyle: 'italic',
+    marginBottom: 12,
+  },
+  messageDriverButton: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  messageDriverButtonText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
   divider: {
     height: 1,
     marginVertical: 12,
-  },
-  dividerVertical: {
-    width: 1,
-    height: 40,
   },
   routeSection: {
     gap: 8,
@@ -578,41 +506,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  seatsInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  seatCounter: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  seatLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  seatNumber: {
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  fullBadge: {
-    borderRadius: 8,
-    paddingVertical: 8,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  fullBadgeText: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  liveUpdateText: {
-    fontSize: 12,
-    fontWeight: '700',
-    textAlign: 'center',
-    marginTop: 12,
-  },
   passengersGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -631,8 +524,6 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    borderWidth: 2,
-    borderColor: '#A4FF00',
   },
   selfBadge: {
     position: 'absolute',
@@ -651,35 +542,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     textAlign: 'center',
-    marginBottom: 4,
-  },
-  passengerRating: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    justifyContent: 'center',
-  },
-  ratingValue: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  joinedTime: {
-    fontSize: 10,
-    marginTop: 4,
-  },
-  emptySlot: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  emptySlotText: {
-    fontSize: 24,
-    fontWeight: '700',
   },
   priceRow: {
     flexDirection: 'row',

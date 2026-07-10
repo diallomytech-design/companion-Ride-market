@@ -1,0 +1,11 @@
+{
+  "totalEarnings": "Gains totaux",
+  "stats": {
+    "trips": "Trajets totaux",
+    "rating": "Note",
+    "acceptanceRate": "Taux d'acceptation",
+    "completionRate": "Taux d'achèvement",
+    "cancellationRate": "Taux d'annulation",
+    "yearsActive": "Années d'activité"
+  }
+}

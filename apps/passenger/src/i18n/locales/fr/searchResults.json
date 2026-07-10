@@ -1,0 +1,50 @@
+{
+  "back": "← Retour",
+  "rideCount_one": "{{count}} trajet",
+  "rideCount_other": "{{count}} trajets",
+  "defaultDriverName": "Chauffeur",
+  "defaultVehicleType": "Véhicule",
+  "sort": {
+    "cheapest": "💰 Moins cher",
+    "earliest": "🕐 Le plus tôt",
+    "bestRated": "⭐ Mieux noté"
+  },
+  "filtersButton": "🔽 Filtres",
+  "perSeat": "par place",
+  "comfortBadge": {
+    "premium": "👑 Premium",
+    "comfort": "⭐ Confort"
+  },
+  "stops_one": "{{count}} arrêt",
+  "stops_other": "{{count}} arrêts",
+  "direct": "Direct",
+  "seatsLeft_one": "{{count}} place restante",
+  "seatsLeft_other": "{{count}} places restantes",
+  "requestToBook": "Demander à réserver",
+  "errorPrefix": "Erreur : {{message}}",
+  "errorFallback": "Échec de la recherche de trajets",
+  "retry": "Réessayer",
+  "empty": {
+    "title": "Aucun chauffeur n'a encore publié ce trajet",
+    "subtitle": "Revenez plus tard ou essayez une autre destination",
+    "requestRideButton": "Demander ce trajet"
+  },
+  "filterModal": {
+    "title": "Filtres",
+    "priceRange": "💰 Fourchette de prix",
+    "priceDisplay": "{{min}} $ - {{max}} $",
+    "allPrices": "Tous les prix",
+    "underPrice": "Moins de {{max}} $",
+    "comfortLevel": "🚗 Niveau de confort",
+    "all": "Tous",
+    "amenities": "✨ Équipements",
+    "minimumRating": "⭐ Note minimale",
+    "ratingPlus": "{{rating}}+",
+    "applyFilters": "✓ Appliquer les filtres"
+  },
+  "comfortLevel": {
+    "economy": "Économique",
+    "comfort": "Confort",
+    "premium": "Premium"
+  }
+}

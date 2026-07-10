@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
 import { uploadDriverDocument } from '@companion/shared';
@@ -18,45 +20,24 @@ type DocumentType = 'license' | 'insurance' | 'vehicle_registration' | 'selfie';
 
 interface DocumentItem {
   type: DocumentType;
-  label: string;
-  description: string;
   icon: string;
   uri: string | null;
 }
 
 const DOCUMENTS: DocumentItem[] = [
-  {
-    type: 'license',
-    label: 'Driver License',
-    description: 'Clear photo of your driver\'s license front',
-    icon: '🪪',
-    uri: null,
-  },
-  {
-    type: 'insurance',
-    label: 'Insurance Document',
-    description: 'Valid insurance certificate or policy',
-    icon: '📋',
-    uri: null,
-  },
-  {
-    type: 'vehicle_registration',
-    label: 'Vehicle Registration',
-    description: 'Registration document for your vehicle',
-    icon: '📄',
-    uri: null,
-  },
-  {
-    type: 'selfie',
-    label: 'Selfie with License',
-    description: 'Photo of you holding your license',
-    icon: '🤳',
-    uri: null,
-  },
+  { type: 'license', icon: '🪪', uri: null },
+  { type: 'insurance', icon: '📋', uri: null },
+  { type: 'vehicle_registration', icon: '📄', uri: null },
+  { type: 'selfie', icon: '🤳', uri: null },
 ];
+
+function docLabel(type: DocumentType, t: TFunction) {
+  return t(`docTypes.${type}`, { ns: 'myDocuments' });
+}
 
 export function DocumentUploadScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('documentUpload');
   const driverId = useSessionStore((s) => s.driverId);
   const [documents, setDocuments] = useState<DocumentItem[]>(DOCUMENTS);
   const [isLoading, setIsLoading] = useState(false);
@@ -66,7 +47,7 @@ export function DocumentUploadScreen({ navigation }: any) {
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission Needed', 'We need access to your photos to upload documents.');
+        Alert.alert(t('alerts.permissionTitle'), t('alerts.permissionMessage'));
         return;
       }
 
@@ -83,7 +64,7 @@ export function DocumentUploadScreen({ navigation }: any) {
         setDocuments(newDocuments);
       }
     } catch (err) {
-      Alert.alert('Error', 'Failed to pick image');
+      Alert.alert(t('alerts.errorTitle'), t('alerts.pickImageFallback'));
     }
   };
 
@@ -91,7 +72,7 @@ export function DocumentUploadScreen({ navigation }: any) {
     // Check all documents are selected
     const emptyDoc = documents.find((doc) => !doc.uri);
     if (emptyDoc) {
-      setError(`Please upload ${emptyDoc.label}`);
+      setError(t('errors.missingDocument', { label: docLabel(emptyDoc.type, t) }));
       return;
     }
 
@@ -99,26 +80,43 @@ export function DocumentUploadScreen({ navigation }: any) {
     setError('');
 
     try {
-      if (!driverId) throw new Error('Driver ID not found');
+      if (!driverId) throw new Error(t('errors.missingDriverId'));
 
-      // Upload all documents
-      const uploadPromises = documents.map((doc) => {
-        if (!doc.uri) throw new Error(`Missing ${doc.label}`);
-        return uploadDriverDocument(driverId, doc.type, doc.uri);
+      // Upload all documents - BLOCKING, fail if ANY fail
+      const uploadPromises = documents.map(async (doc) => {
+        const label = docLabel(doc.type, t);
+        if (!doc.uri) throw new Error(t('errors.missingSpecificDocument', { label }));
+
+        const result = await uploadDriverDocument(driverId, doc.type, doc.uri);
+
+        // Check result for errors and throw if upload failed
+        if (result.error) {
+          const errorMsg = result.error instanceof Error
+            ? result.error.message
+            : String(result.error);
+          throw new Error(t('errors.uploadFailedWithReason', { label, reason: errorMsg }));
+        }
+
+        if (!result.data) {
+          throw new Error(t('errors.uploadNoData', { label }));
+        }
+
+        return result.data;
       });
 
-      const results = await Promise.all(uploadPromises);
+      // Wait for ALL uploads to complete - will throw if ANY fail
+      const uploadedDocs = await Promise.all(uploadPromises);
 
-      // Check for errors
-      const failedUpload = results.find((r) => r.error);
-      if (failedUpload) throw failedUpload.error;
+      if (!uploadedDocs || uploadedDocs.length === 0) {
+        throw new Error(t('errors.uploadIncomplete'));
+      }
 
-      // Navigate to pending review
+      // All uploads succeeded - navigate to pending review
       navigation.getParent().navigate('VerificationGate', {
         screen: 'PendingReview',
       });
     } catch (err: any) {
-      setError(err?.message || 'Failed to upload documents. Please try again.');
+      setError(err?.message || t('errors.submitFallback'));
       setIsLoading(false);
     }
   };
@@ -127,9 +125,9 @@ export function DocumentUploadScreen({ navigation }: any) {
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Upload Documents</Text>
+          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{t('title')}</Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            We need to verify your identity and vehicle before you can start driving
+            {t('subtitle')}
           </Text>
         </View>
 
@@ -157,10 +155,10 @@ export function DocumentUploadScreen({ navigation }: any) {
                   <Text style={styles.documentIcon}>{doc.icon}</Text>
                   <View style={styles.documentTextContainer}>
                     <Text style={[styles.documentLabel, { color: theme.colors.textPrimary }]}>
-                      {doc.label}
+                      {docLabel(doc.type, t)}
                     </Text>
                     <Text style={[styles.documentDescription, { color: theme.colors.textSecondary }]}>
-                      {doc.description}
+                      {t(`descriptions.${doc.type}`)}
                     </Text>
                   </View>
                 </View>
@@ -188,7 +186,7 @@ export function DocumentUploadScreen({ navigation }: any) {
                 ]}
               >
                 <Text style={[styles.uploadButtonText, { color: '#1F1F1F' }]}>
-                  {doc.uri ? 'Change Photo' : 'Upload Photo'}
+                  {doc.uri ? t('changePhoto') : t('uploadPhoto')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -212,7 +210,7 @@ export function DocumentUploadScreen({ navigation }: any) {
             <ActivityIndicator color="#1F1F1F" />
           ) : (
             <Text style={[styles.submitButtonText, { color: '#1F1F1F' }]}>
-              Submit for Review
+              {t('submitForReview')}
             </Text>
           )}
         </TouchableOpacity>

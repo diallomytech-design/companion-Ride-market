@@ -1,0 +1,8 @@
+{
+  "title": "Companion Driver est verrouillé",
+  "subtitle": "Déverrouillez avec Face ID, Touch ID ou votre code d'accès pour continuer.",
+  "failedSubtitle": "Échec de l'authentification. Réessayez pour déverrouiller.",
+  "unlockButton": "Déverrouiller",
+  "unlocking": "Déverrouillage…",
+  "cancelLabel": "Annuler"
+}

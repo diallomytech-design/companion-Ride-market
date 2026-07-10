@@ -9,37 +9,42 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useSessionStore } from '@/store/session.store';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { updateUserProfile } from '@companion/shared';
 
 export function ProfileEditScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('profileEdit');
   const session = useSessionStore();
   const [loading, setLoading] = useState(false);
   const [firstName, setFirstName] = useState(session.firstName || '');
   const [lastName, setLastName] = useState(session.lastName || '');
-  const [email, setEmail] = useState(session.email || '');
   const [phone, setPhone] = useState(session.phone || '');
 
   const handleSave = async () => {
-    if (!firstName || !lastName || !email) {
-      Alert.alert('Error', 'Please fill in all fields');
+    if (!firstName || !lastName) {
+      Alert.alert(t('alerts.errorTitle'), t('alerts.missingNameMessage'));
       return;
     }
+    if (!session.userId) return;
 
     setLoading(true);
     try {
-      await session.setSession({
-        firstName,
-        lastName,
-        email,
-        phone,
+      const response = await updateUserProfile(session.userId, {
+        first_name: firstName,
+        last_name: lastName,
+        phone: phone || null,
       });
-      Alert.alert('Success', 'Profile updated successfully');
+      if (response.error) throw response.error;
+
+      session.setSession({ firstName, lastName, phone: phone || null });
+      Alert.alert(t('alerts.successTitle'), t('alerts.successMessage'));
       navigation.goBack();
-    } catch (error) {
-      Alert.alert('Error', 'Failed to update profile');
+    } catch (error: any) {
+      Alert.alert(t('alerts.errorTitle'), error?.message || t('alerts.updateErrorFallback'));
     } finally {
       setLoading(false);
     }
@@ -53,7 +58,7 @@ export function ProfileEditScreen({ navigation }: any) {
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text
@@ -62,7 +67,7 @@ export function ProfileEditScreen({ navigation }: any) {
               { color: theme.colors.textPrimary },
             ]}
           >
-            Edit Profile
+            {t('title')}
           </Text>
         </View>
 
@@ -82,7 +87,7 @@ export function ProfileEditScreen({ navigation }: any) {
                 { color: theme.colors.textPrimary },
               ]}
             >
-              First Name
+              {t('firstName')}
             </Text>
             <TextInput
               style={[
@@ -93,7 +98,7 @@ export function ProfileEditScreen({ navigation }: any) {
                   backgroundColor: theme.colors.surface,
                 },
               ]}
-              placeholder="Enter first name"
+              placeholder={t('firstNamePlaceholder')}
               placeholderTextColor={theme.colors.textHint}
               value={firstName}
               onChangeText={setFirstName}
@@ -108,7 +113,7 @@ export function ProfileEditScreen({ navigation }: any) {
                 { color: theme.colors.textPrimary },
               ]}
             >
-              Last Name
+              {t('lastName')}
             </Text>
             <TextInput
               style={[
@@ -119,7 +124,7 @@ export function ProfileEditScreen({ navigation }: any) {
                   backgroundColor: theme.colors.surface,
                 },
               ]}
-              placeholder="Enter last name"
+              placeholder={t('lastNamePlaceholder')}
               placeholderTextColor={theme.colors.textHint}
               value={lastName}
               onChangeText={setLastName}
@@ -134,7 +139,7 @@ export function ProfileEditScreen({ navigation }: any) {
                 { color: theme.colors.textPrimary },
               ]}
             >
-              Email
+              {t('phone')}
             </Text>
             <TextInput
               style={[
@@ -145,35 +150,7 @@ export function ProfileEditScreen({ navigation }: any) {
                   backgroundColor: theme.colors.surface,
                 },
               ]}
-              placeholder="Enter email"
-              placeholderTextColor={theme.colors.textHint}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              editable={!loading}
-            />
-          </View>
-
-          <View style={styles.formGroup}>
-            <Text
-              style={[
-                styles.label,
-                { color: theme.colors.textPrimary },
-              ]}
-            >
-              Phone
-            </Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  borderColor: theme.colors.border,
-                  color: theme.colors.textPrimary,
-                  backgroundColor: theme.colors.surface,
-                },
-              ]}
-              placeholder="Enter phone number"
+              placeholder={t('phonePlaceholder')}
               placeholderTextColor={theme.colors.textHint}
               value={phone}
               onChangeText={setPhone}
@@ -201,7 +178,7 @@ export function ProfileEditScreen({ navigation }: any) {
                 { color: '#1F1F1F' },
               ]}
             >
-              Save Changes
+              {t('saveChanges')}
             </Text>
           )}
         </TouchableOpacity>

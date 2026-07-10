@@ -1,0 +1,26 @@
+diff --git a/node_modules/@stripe/stripe-react-native/ios/StripeContainerManager.m b/node_modules/@stripe/stripe-react-native/ios/StripeContainerManager.m
+index 252aefa..754a7de 100644
+--- a/node_modules/@stripe/stripe-react-native/ios/StripeContainerManager.m
++++ b/node_modules/@stripe/stripe-react-native/ios/StripeContainerManager.m
+@@ -1,7 +1,7 @@
+ #import <Foundation/Foundation.h>
+ #import <React/RCTBridgeModule.h>
+ #import <React/RCTViewManager.h>
+-#import "React/RCTUIManager.h"
++#import <React/RCTUIManager.h>
+ 
+ @interface RCT_EXTERN_MODULE(StripeContainerManager, RCTViewManager)
+ RCT_EXPORT_VIEW_PROPERTY(keyboardShouldPersistTaps, BOOL)
+diff --git a/node_modules/@stripe/stripe-react-native/stripe-react-native.podspec b/node_modules/@stripe/stripe-react-native/stripe-react-native.podspec
+index 1a5cd78..660a687 100644
+--- a/node_modules/@stripe/stripe-react-native/stripe-react-native.podspec
++++ b/node_modules/@stripe/stripe-react-native/stripe-react-native.podspec
+@@ -14,7 +14,7 @@ Pod::Spec.new do |s|
+   s.license      = package['license']
+   s.authors      = package['author']
+ 
+-  s.platforms    = { ios: '13.0' }
++  s.platforms    = { ios: '15.1' }
+   s.source       = { git: 'https://github.com/stripe/stripe-react-native.git', tag: s.version.to_s }
+ 
+   s.header_dir = 'stripe_react_native'

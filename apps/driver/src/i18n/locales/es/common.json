@@ -1,0 +1,28 @@
+{
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "loading": "Cargando…",
+  "error": "Error",
+  "retry": "Reintentar",
+  "ok": "Aceptar",
+  "back": "Atrás",
+  "confirm": "Confirmar",
+  "continue": "Continuar",
+  "delete": "Eliminar",
+  "yes": "Sí",
+  "no": "No",
+  "done": "Listo",
+  "language": {
+    "title": "Idioma",
+    "subtitle": "Elija el idioma que se usará en toda la aplicación",
+    "en": "Inglés",
+    "fr": "Francés",
+    "es": "Español"
+  },
+  "cancellationModal": {
+    "title": "¿Por qué cancela?",
+    "explainPlaceholder": "Por favor, explique...",
+    "neverMind": "Volver",
+    "confirm": "Confirmar cancelación"
+  }
+}

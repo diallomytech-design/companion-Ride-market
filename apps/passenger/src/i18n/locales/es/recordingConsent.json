@@ -1,0 +1,8 @@
+{
+  "banner": "🎙️ La ley de Pensilvania requiere su consentimiento antes de que el audio de este viaje pueda grabarse por seguridad. Las grabaciones están encriptadas y solo se revisan si se presenta un informe de seguridad.",
+  "allow": "Permitir grabación",
+  "decline": "No grabar",
+  "errors": {
+    "respondFailed": "Error al guardar su respuesta. Inténtelo de nuevo."
+  }
+}

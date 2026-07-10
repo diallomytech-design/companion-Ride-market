@@ -1,0 +1,11 @@
+{
+  "amenities": {
+    "ac": "AC",
+    "charger": "Charger",
+    "musicOk": "Music OK",
+    "luggage": "Luggage",
+    "quietRide": "Quiet ride",
+    "noSmoking": "No smoking",
+    "petsOk": "Pets OK"
+  }
+}

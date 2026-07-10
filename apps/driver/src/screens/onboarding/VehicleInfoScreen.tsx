@@ -13,14 +13,17 @@ import {
   Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useSessionStore } from '../../store/session.store';
 import { createDriverProfile, uploadProfilePicture } from '@companion/shared';
+import { imageToArrayBuffer } from '../../utils/imageToArrayBuffer';
 
 const vehicleTypes = ['sedan', 'suv', 'van', 'truck', 'hybrid', 'electric'];
 
 export function VehicleInfoScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t } = useTranslation('vehicleInfo');
   const userId = useSessionStore((s) => s.userId);
   const setSession = useSessionStore((s) => s.setSession);
 
@@ -35,7 +38,7 @@ export function VehicleInfoScreen({ navigation }: any) {
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert('Permission Needed', 'We need access to your photos to upload your vehicle image.');
+        Alert.alert(t('alerts.permissionTitle'), t('alerts.permissionMessage'));
         return;
       }
 
@@ -50,18 +53,18 @@ export function VehicleInfoScreen({ navigation }: any) {
         setCarImageUri(result.assets[0].uri);
       }
     } catch (err) {
-      Alert.alert('Error', 'Failed to pick image');
+      Alert.alert(t('alerts.errorTitle'), t('alerts.pickImageFallback'));
     }
   };
 
   const handleSubmit = async () => {
     if (!vehicleType || !licensePlate.trim() || !yearsActive.trim()) {
-      setError('Please fill in all required fields');
+      setError(t('errors.missingFields'));
       return;
     }
 
     if (!carImageUri) {
-      setError('Please select a vehicle photo');
+      setError(t('errors.missingPhoto'));
       return;
     }
 
@@ -69,15 +72,22 @@ export function VehicleInfoScreen({ navigation }: any) {
     setError('');
 
     try {
-      if (!userId) throw new Error('User not authenticated');
+      if (!userId) throw new Error(t('errors.notAuthenticated'));
 
       let carImageUrl: string | null = null;
 
-      // Upload car image if selected
+      // Upload car image if selected (optional - don't block on error)
       if (carImageUri) {
-        const result = await uploadProfilePicture(userId, carImageUri);
-        if (result.error) throw result.error;
-        carImageUrl = result.data || null;
+        try {
+          const arrayBuffer = await imageToArrayBuffer(carImageUri);
+          const result = await uploadProfilePicture(userId, arrayBuffer);
+          if (!result.error) {
+            carImageUrl = result.data || null;
+          }
+        } catch (uploadErr) {
+          console.warn('Vehicle photo upload failed, continuing without it', uploadErr);
+          // Continue anyway - photo is not critical
+        }
       }
 
       // Create driver profile
@@ -89,7 +99,7 @@ export function VehicleInfoScreen({ navigation }: any) {
       });
 
       if (response.error) throw response.error;
-      if (!response.data) throw new Error('Failed to create driver profile');
+      if (!response.data) throw new Error(t('errors.profileCreateFailed'));
 
       // Update session with driver info
       setSession({
@@ -102,7 +112,7 @@ export function VehicleInfoScreen({ navigation }: any) {
         screen: 'DocumentUpload',
       });
     } catch (err: any) {
-      setError(err?.message || 'Failed to create profile. Please try again.');
+      setError(err?.message || t('errors.submitFallback'));
       setIsLoading(false);
     }
   };
@@ -114,9 +124,9 @@ export function VehicleInfoScreen({ navigation }: any) {
     >
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Vehicle Information</Text>
+          <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{t('title')}</Text>
           <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-            Tell us about your vehicle
+            {t('subtitle')}
           </Text>
         </View>
 
@@ -128,7 +138,7 @@ export function VehicleInfoScreen({ navigation }: any) {
 
         <View style={styles.formContainer}>
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Vehicle Type</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('vehicleType')}</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -157,7 +167,7 @@ export function VehicleInfoScreen({ navigation }: any) {
                         },
                       ]}
                     >
-                      {type.charAt(0).toUpperCase() + type.slice(1)}
+                      {t(`vehicleTypes.${type}`, { ns: 'editProfile' })}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -166,7 +176,7 @@ export function VehicleInfoScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>License Plate</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('licensePlate')}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -176,7 +186,7 @@ export function VehicleInfoScreen({ navigation }: any) {
                   color: theme.colors.textPrimary,
                 },
               ]}
-              placeholder="ABC 1234"
+              placeholder={t('licensePlatePlaceholder')}
               placeholderTextColor={theme.colors.textSecondary}
               value={licensePlate}
               onChangeText={(text) => setLicensePlate(text.toUpperCase())}
@@ -186,7 +196,7 @@ export function VehicleInfoScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Years Driving</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('yearsDriving')}</Text>
             <TextInput
               style={[
                 styles.input,
@@ -206,7 +216,7 @@ export function VehicleInfoScreen({ navigation }: any) {
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>Vehicle Photo</Text>
+            <Text style={[styles.label, { color: theme.colors.textPrimary }]}>{t('vehiclePhoto')}</Text>
             <TouchableOpacity
               onPress={pickImage}
               disabled={isLoading}
@@ -223,7 +233,7 @@ export function VehicleInfoScreen({ navigation }: any) {
               ) : (
                 <View style={styles.placeholderContent}>
                   <Text style={[styles.placeholderText, { color: theme.colors.textSecondary }]}>
-                    📷 Add vehicle photo
+                    {t('addVehiclePhoto')}
                   </Text>
                 </View>
               )}
@@ -243,7 +253,7 @@ export function VehicleInfoScreen({ navigation }: any) {
             {isLoading ? (
               <ActivityIndicator color="#1F1F1F" />
             ) : (
-              <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>Continue to Documents</Text>
+              <Text style={[styles.buttonText, { color: '#1F1F1F' }]}>{t('continueToDocuments')}</Text>
             )}
           </TouchableOpacity>
         </View>

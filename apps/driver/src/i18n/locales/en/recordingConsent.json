@@ -1,0 +1,10 @@
+{
+  "title": "This trip may be recorded",
+  "body": "For safety, this trip's audio may be recorded. The recording is encrypted and nobody can listen to it unless a safety report is filed. Pennsylvania law requires both you and your passenger to agree before recording can start.",
+  "legalNote": "This applies because your route involves Pennsylvania. If you decline, this trip will not be recorded.",
+  "allow": "Allow Recording",
+  "decline": "Don't Record",
+  "errors": {
+    "respondFailed": "Failed to save your response. Please try again."
+  }
+}

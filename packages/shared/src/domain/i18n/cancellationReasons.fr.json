@@ -1,0 +1,20 @@
+{
+  "cancellationReasons": {
+    "other": "Autre",
+    "passenger": {
+      "changeOfPlans": "Changement de plan",
+      "betterPrice": "A trouvé un meilleur prix ou une autre solution",
+      "departureTime": "L'heure de départ ne me convient plus",
+      "driverUnresponsive": "Le chauffeur ne répondait pas",
+      "bookedByMistake": "Réservé par erreur",
+      "safetyConcern": "Problème de sécurité ou de confort"
+    },
+    "driver": {
+      "vehicleIssue": "Problème de véhicule (panne ou entretien)",
+      "personalEmergency": "Urgence personnelle",
+      "passengerUnresponsive": "Le passager ne répondait pas",
+      "routeConflict": "Conflit d'itinéraire ou d'horaire",
+      "safetyConcern": "Problème de sécurité ou de confort"
+    }
+  }
+}

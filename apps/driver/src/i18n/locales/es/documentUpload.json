@@ -1,0 +1,28 @@
+{
+  "title": "Subir documentos",
+  "subtitle": "Necesitamos verificar su identidad y vehículo antes de que pueda empezar a conducir",
+  "descriptions": {
+    "license": "Foto clara del frente de su licencia de conducir",
+    "insurance": "Certificado o póliza de seguro válida",
+    "vehicle_registration": "Documento de registro de su vehículo",
+    "selfie": "Foto suya sosteniendo su licencia"
+  },
+  "changePhoto": "Cambiar foto",
+  "uploadPhoto": "Subir foto",
+  "submitForReview": "Enviar para revisión",
+  "errors": {
+    "missingDocument": "Suba: {{label}}",
+    "missingDriverId": "No se encontró el ID del conductor",
+    "missingSpecificDocument": "Falta {{label}}",
+    "uploadFailedWithReason": "Error al subir {{label}}: {{reason}}",
+    "uploadNoData": "La subida de {{label}} no devolvió datos",
+    "uploadIncomplete": "La subida de documentos no se completó correctamente",
+    "submitFallback": "Error al subir los documentos. Inténtelo de nuevo."
+  },
+  "alerts": {
+    "permissionTitle": "Permiso necesario",
+    "permissionMessage": "Necesitamos acceso a sus fotos para subir documentos.",
+    "errorTitle": "Error",
+    "pickImageFallback": "Error al seleccionar la imagen"
+  }
+}

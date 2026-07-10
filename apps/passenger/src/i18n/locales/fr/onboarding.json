@@ -1,0 +1,67 @@
+{
+  "welcome": {
+    "subtitle": "Votre plateforme de covoiturage de confiance pour des déplacements durables et abordables",
+    "features": {
+      "verifiedDrivers": { "title": "Chauffeurs vérifiés", "desc": "Chaque chauffeur est vérifié et contrôlé" },
+      "bestPrices": { "title": "Meilleurs prix", "desc": "Économisez jusqu'à 75 % par rapport à un taxi classique" },
+      "safeReliable": { "title": "Sûr et fiable", "desc": "Évaluations réelles et avis sur les chauffeurs" },
+      "ecoFriendly": { "title": "Écoresponsable", "desc": "Réduisez votre empreinte carbone" }
+    }
+  },
+  "profile": {
+    "title": "Complétez votre profil",
+    "subtitle": "Aidez-nous à personnaliser votre expérience",
+    "addPhoto": "Ajouter une photo",
+    "firstName": "Prénom",
+    "firstNamePlaceholder": "Entrez votre prénom",
+    "lastName": "Nom",
+    "lastNamePlaceholder": "Entrez votre nom",
+    "phone": "Numéro de téléphone",
+    "phonePlaceholder": "(555) 123-4567"
+  },
+  "identity": {
+    "title": "Vérifiez votre identité",
+    "subtitle": "Téléversez une photo claire de votre pièce d'identité pour la vérification",
+    "idFront": "📄 Recto de la pièce d'identité",
+    "idBack": "📄 Verso de la pièce d'identité",
+    "tapToUpload": "Appuyez pour téléverser",
+    "infoText": "Votre pièce d'identité est chiffrée et sécurisée. Nous ne la partageons jamais avec des tiers."
+  },
+  "verification": {
+    "title": "Vérification de votre identité",
+    "subtitle": "Cela prend généralement 2 à 3 minutes",
+    "checklist": {
+      "photoUploaded": "Photo téléversée",
+      "idVerified": "Pièce d'identité vérifiée",
+      "backgroundCheck": "Vérification des antécédents"
+    },
+    "infoText": "Votre vérification est presque terminée. Nous vous informerons dès qu'elle sera prête !"
+  },
+  "ready": {
+    "title": "Vous êtes prêt(e) !",
+    "subtitle": "Votre profil est complet et vérifié",
+    "features": {
+      "bookRides": "🚗 Réservez des trajets instantanément",
+      "bestDeals": "💰 Accédez aux meilleures offres",
+      "rateDrivers": "⭐ Évaluez les chauffeurs et les trajets",
+      "messageDrivers": "💬 Envoyez des messages aux chauffeurs"
+    },
+    "promoTitle": "Premier trajet gratuit",
+    "promoText": "Utilisez le code : WELCOME25 pour 25 $ de crédit",
+    "startRiding": "Commencer"
+  },
+  "skipForNow": "Passer pour l'instant",
+  "next": "Suivant",
+  "alerts": {
+    "permissionNeeded": { "title": "Autorisation requise", "message": "L'accès à la photothèque est requis" },
+    "completeProfile": { "title": "Complétez le profil", "message": "Veuillez remplir tous les champs" },
+    "verifyIdentity": { "title": "Vérifiez l'identité", "message": "Veuillez téléverser les deux images de la pièce d'identité" },
+    "error": { "title": "Erreur", "message": "Échec de la finalisation de l'inscription" },
+    "skipOnboarding": {
+      "title": "Ignorer l'inscription ?",
+      "message": "Vous pourrez terminer cela plus tard dans les paramètres",
+      "cancel": "Annuler",
+      "skip": "Ignorer"
+    }
+  }
+}

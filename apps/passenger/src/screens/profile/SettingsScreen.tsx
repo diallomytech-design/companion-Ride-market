@@ -7,19 +7,73 @@ import {
   TouchableOpacity,
   Switch,
   Alert,
+  Modal,
+  TextInput,
+  ActivityIndicator,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import * as LocalAuthentication from 'expo-local-authentication';
 import { useTheme } from '@/theme/ThemeProvider';
 import { ScreenContainer } from '@/components/ScreenContainer';
+import { useSessionStore } from '@/store/session.store';
+import { deleteAccount, supabase } from '@companion/shared';
+import { LanguagePickerModal } from '@/components/LanguagePickerModal';
+
+const LANGUAGE_NAMES: Record<string, string> = { en: 'English (US)', fr: 'Français', es: 'Español' };
 
 export function SettingsScreen({ navigation }: any) {
   const theme = useTheme();
+  const { t, i18n } = useTranslation('settings');
+  const signOut = useSessionStore((s) => s.signOut);
+  const email = useSessionStore((s) => s.email);
+  const appLockEnabled = useSessionStore((s) => s.appLockEnabled);
+  const setAppLockEnabled = useSessionStore((s) => s.setAppLockEnabled);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showReauthModal, setShowReauthModal] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
+  const [reauthError, setReauthError] = useState('');
+  const [showLanguagePicker, setShowLanguagePicker] = useState(false);
+
+  // Security audit finding MOB-03: account deletion used to be a single
+  // confirm-alert tap away with no re-authentication — a momentarily
+  // unlocked, unattended phone was enough to permanently delete the account.
+  // Re-verifies the current password via a real sign-in before deleting.
+  const handleConfirmDelete = async () => {
+    if (!email) {
+      setReauthError(t('reauthModal.errors.cannotVerify'));
+      return;
+    }
+    if (!reauthPassword) {
+      setReauthError(t('reauthModal.errors.enterPassword'));
+      return;
+    }
+
+    setIsDeleting(true);
+    setReauthError('');
+
+    const { error: reauthErr } = await supabase.auth.signInWithPassword({ email, password: reauthPassword });
+    if (reauthErr) {
+      setIsDeleting(false);
+      setReauthError(t('reauthModal.errors.incorrectPassword'));
+      return;
+    }
+
+    const { error } = await deleteAccount();
+    if (error) {
+      setIsDeleting(false);
+      setReauthError((error as any)?.message || t('reauthModal.errors.deleteFailed'));
+      return;
+    }
+
+    setShowReauthModal(false);
+    await signOut();
+  };
 
   const [settings, setSettings] = useState({
     pushNotifications: true,
     emailNotifications: false,
     smsNotifications: true,
     locationTracking: true,
-    biometric: true,
     shareData: true,
     dataUsage: 'optimized',
   });
@@ -29,6 +83,23 @@ export function SettingsScreen({ navigation }: any) {
       ...prev,
       [key]: !prev[key] as any,
     }));
+  };
+
+  // Unlike the other (still-fake) toggles above, app lock is real: it's
+  // persisted via the session store's SecureStore-backed setAppLockEnabled
+  // and actually gates the app (see RootNavigator.tsx + useAppLockGate).
+  const handleToggleAppLock = async (nextValue: boolean) => {
+    if (nextValue) {
+      const [hasHardware, isEnrolled] = await Promise.all([
+        LocalAuthentication.hasHardwareAsync(),
+        LocalAuthentication.isEnrolledAsync(),
+      ]);
+      if (!hasHardware || !isEnrolled) {
+        Alert.alert(t('alerts.noBiometricsTitle'), t('alerts.noBiometricsMessage'));
+        return;
+      }
+    }
+    await setAppLockEnabled(nextValue);
   };
 
   const handleDataUsageChange = (value: string) => {
@@ -66,6 +137,43 @@ export function SettingsScreen({ navigation }: any) {
       <Switch
         value={value}
         onValueChange={() => handleToggle(key)}
+        trackColor={{ false: theme.colors.border, true: theme.colors.lime }}
+        thumbColor={value ? '#1F1F1F' : theme.colors.textHint}
+      />
+    </View>
+  );
+
+  // Same visual row as renderToggleSetting, but for a value/handler passed
+  // directly instead of a key into the (fake) settings object - used only
+  // for app lock, the one real toggle on this screen.
+  const renderStandaloneToggleSetting = (
+    label: string,
+    description: string,
+    value: boolean,
+    onValueChange: (next: boolean) => void,
+    borderBottom = true
+  ) => (
+    <View
+      style={[
+        styles.settingRow,
+        {
+          backgroundColor: theme.colors.surface,
+          borderBottomColor: theme.colors.border,
+          borderBottomWidth: borderBottom ? 1 : 0,
+        },
+      ]}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.settingLabel, { color: theme.colors.textPrimary }]}>
+          {label}
+        </Text>
+        <Text style={[styles.settingDescription, { color: theme.colors.textSecondary }]}>
+          {description}
+        </Text>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onValueChange}
         trackColor={{ false: theme.colors.border, true: theme.colors.lime }}
         thumbColor={value ? '#1F1F1F' : theme.colors.textHint}
       />
@@ -142,34 +250,34 @@ export function SettingsScreen({ navigation }: any) {
         >
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={[styles.backButton, { color: theme.colors.textPrimary }]}>
-              ← Back
+              {t('back')}
             </Text>
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Settings
+            {t('title')}
           </Text>
           <View style={{ width: 50 }} />
         </View>
 
         {/* Notifications Section */}
         <View style={styles.section}>
-          {renderSectionHeader('NOTIFICATIONS')}
+          {renderSectionHeader(t('sections.notifications'))}
           {renderToggleSetting(
             'pushNotifications',
-            '🔔 Push Notifications',
-            'Get trip alerts and updates',
+            t('toggles.push.label'),
+            t('toggles.push.desc'),
             settings.pushNotifications
           )}
           {renderToggleSetting(
             'emailNotifications',
-            '📧 Email Notifications',
-            'Trip summaries and receipts',
+            t('toggles.email.label'),
+            t('toggles.email.desc'),
             settings.emailNotifications
           )}
           {renderToggleSetting(
             'smsNotifications',
-            '💬 SMS Notifications',
-            'Critical updates via text',
+            t('toggles.sms.label'),
+            t('toggles.sms.desc'),
             settings.smsNotifications,
             false
           )}
@@ -177,42 +285,42 @@ export function SettingsScreen({ navigation }: any) {
 
         {/* Privacy & Security Section */}
         <View style={styles.section}>
-          {renderSectionHeader('PRIVACY & SECURITY')}
+          {renderSectionHeader(t('sections.privacySecurity'))}
           {renderToggleSetting(
             'locationTracking',
-            '📍 Location Tracking',
-            'Allow real-time location sharing',
+            t('toggles.locationTracking.label'),
+            t('toggles.locationTracking.desc'),
             settings.locationTracking
           )}
-          {renderToggleSetting(
-            'biometric',
-            '🔐 Biometric Login',
-            'Use fingerprint or face ID',
-            settings.biometric
+          {renderStandaloneToggleSetting(
+            t('toggles.biometric.label'),
+            t('toggles.biometric.desc'),
+            appLockEnabled,
+            handleToggleAppLock
           )}
           {renderMenuOption(
             '🔑',
-            'Change Password',
-            'Update your account password',
-            () => Alert.alert('Change Password', 'Feature coming soon'),
+            t('menu.changePassword.label'),
+            t('menu.changePassword.desc'),
+            () => Alert.alert(t('alerts.changePassword.title'), t('alerts.changePassword.message')),
             true
           )}
           {renderMenuOption(
             '🚫',
-            'Blocked Users',
-            'Manage blocked contacts',
-            () => Alert.alert('Blocked Users', 'No users blocked'),
+            t('menu.blockedUsers.label'),
+            t('menu.blockedUsers.desc'),
+            () => Alert.alert(t('alerts.blockedUsers.title'), t('alerts.blockedUsers.message')),
             false
           )}
         </View>
 
         {/* Ride Preferences Section */}
         <View style={styles.section}>
-          {renderSectionHeader('RIDE PREFERENCES')}
+          {renderSectionHeader(t('sections.ridePreferences'))}
           {renderMenuOption(
             '🎵',
-            'Ride Preferences',
-            'Music, temperature, conversation & more',
+            t('menu.ridePreferences.label'),
+            t('menu.ridePreferences.desc'),
             () => navigation.navigate('RidePreferences'),
             false
           )}
@@ -220,7 +328,7 @@ export function SettingsScreen({ navigation }: any) {
 
         {/* App Preferences Section */}
         <View style={styles.section}>
-          {renderSectionHeader('APP PREFERENCES')}
+          {renderSectionHeader(t('sections.appPreferences'))}
 
           {/* Data Usage */}
           <View
@@ -235,10 +343,10 @@ export function SettingsScreen({ navigation }: any) {
           >
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingLabel, { color: theme.colors.textPrimary }]}>
-                📊 Data Usage
+                {t('dataUsage.label')}
               </Text>
               <Text style={[styles.settingDescription, { color: theme.colors.textSecondary }]}>
-                Optimize app performance
+                {t('dataUsage.desc')}
               </Text>
             </View>
           </View>
@@ -249,35 +357,35 @@ export function SettingsScreen({ navigation }: any) {
               { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.border },
             ]}
           >
-            {['Low', 'Optimized', 'High'].map((option) => (
+            {(['low', 'optimized', 'high'] as const).map((option) => (
               <TouchableOpacity
                 key={option}
                 style={[
                   styles.dataUsageButton,
                   {
                     backgroundColor:
-                      settings.dataUsage === option.toLowerCase()
+                      settings.dataUsage === option
                         ? theme.colors.lime
                         : 'transparent',
                     borderColor: theme.colors.border,
                   },
                 ]}
-                onPress={() => handleDataUsageChange(option.toLowerCase())}
+                onPress={() => handleDataUsageChange(option)}
               >
                 <Text
                   style={[
                     styles.dataUsageButtonText,
                     {
                       color:
-                        settings.dataUsage === option.toLowerCase()
+                        settings.dataUsage === option
                           ? '#1F1F1F'
                           : theme.colors.textSecondary,
                       fontWeight:
-                        settings.dataUsage === option.toLowerCase() ? '700' : '500',
+                        settings.dataUsage === option ? '700' : '500',
                     },
                   ]}
                 >
-                  {option}
+                  {t(`dataUsage.${option}`)}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -285,55 +393,55 @@ export function SettingsScreen({ navigation }: any) {
 
           {renderToggleSetting(
             'shareData',
-            '📈 Share Usage Data',
-            'Help us improve the app',
+            t('toggles.shareData.label'),
+            t('toggles.shareData.desc'),
             settings.shareData
           )}
           {renderMenuOption(
             '🌍',
-            'Language',
-            'English (US)',
-            () => Alert.alert('Language', 'Select your preferred language'),
+            t('menu.language.label'),
+            LANGUAGE_NAMES[i18n.language] ?? LANGUAGE_NAMES.en,
+            () => setShowLanguagePicker(true),
             true
           )}
           {renderMenuOption(
             '💵',
-            'Currency',
-            'USD ($)',
-            () => Alert.alert('Currency', 'Select your preferred currency'),
+            t('menu.currency.label'),
+            t('menu.currency.value'),
+            () => Alert.alert(t('alerts.currency.title'), t('alerts.currency.message')),
             false
           )}
         </View>
 
         {/* Help & Support Section */}
         <View style={styles.section}>
-          {renderSectionHeader('HELP & SUPPORT')}
+          {renderSectionHeader(t('sections.helpSupport'))}
           {renderMenuOption(
             '❓',
-            'Help Center',
-            'FAQs and troubleshooting',
-            () => Alert.alert('Help Center', 'Browse FAQs and support articles'),
+            t('menu.helpCenter.label'),
+            t('menu.helpCenter.desc'),
+            () => Alert.alert(t('alerts.helpCenter.title'), t('alerts.helpCenter.message')),
             true
           )}
           {renderMenuOption(
             '💬',
-            'Contact Support',
-            'Get help from our team',
-            () => Alert.alert('Contact Support', 'Email: support@companion.app'),
+            t('menu.contactSupport.label'),
+            t('menu.contactSupport.desc'),
+            () => Alert.alert(t('alerts.contactSupport.title'), t('alerts.contactSupport.message')),
             true
           )}
           {renderMenuOption(
             '📋',
-            'Terms & Privacy',
-            'Legal documents',
-            () => Alert.alert('Legal', 'View terms and privacy policy'),
+            t('menu.termsPrivacy.label'),
+            t('menu.termsPrivacy.desc'),
+            () => Alert.alert(t('alerts.legal.title'), t('alerts.legal.message')),
             false
           )}
         </View>
 
         {/* About Section */}
         <View style={styles.section}>
-          {renderSectionHeader('ABOUT')}
+          {renderSectionHeader(t('sections.about'))}
           <View
             style={[
               styles.settingRow,
@@ -346,7 +454,7 @@ export function SettingsScreen({ navigation }: any) {
           >
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingLabel, { color: theme.colors.textPrimary }]}>
-                App Version
+                {t('about.appVersion')}
               </Text>
               <Text style={[styles.settingDescription, { color: theme.colors.textSecondary }]}>
                 1.0.0
@@ -363,7 +471,7 @@ export function SettingsScreen({ navigation }: any) {
           >
             <View style={{ flex: 1 }}>
               <Text style={[styles.settingLabel, { color: theme.colors.textPrimary }]}>
-                Build Number
+                {t('about.buildNumber')}
               </Text>
               <Text style={[styles.settingDescription, { color: theme.colors.textSecondary }]}>
                 2024.07.001
@@ -374,18 +482,18 @@ export function SettingsScreen({ navigation }: any) {
 
         {/* Account Actions */}
         <View style={styles.section}>
-          {renderSectionHeader('ACCOUNT')}
+          {renderSectionHeader(t('sections.account'))}
           {renderMenuOption(
             '🗑️',
-            'Clear Cache',
-            'Free up space',
+            t('menu.clearCache.label'),
+            t('menu.clearCache.desc'),
             () => {
-              Alert.alert('Clear Cache', 'Remove cached data?', [
-                { text: 'Cancel', style: 'cancel' },
+              Alert.alert(t('alerts.clearCache.title'), t('alerts.clearCache.message'), [
+                { text: t('alerts.clearCache.cancel'), style: 'cancel' },
                 {
-                  text: 'Clear',
+                  text: t('alerts.clearCache.clear'),
                   style: 'destructive',
-                  onPress: () => Alert.alert('Success', 'Cache cleared'),
+                  onPress: () => Alert.alert(t('alerts.clearCache.successTitle'), t('alerts.clearCache.successMessage')),
                 },
               ]);
             },
@@ -393,18 +501,23 @@ export function SettingsScreen({ navigation }: any) {
           )}
           {renderMenuOption(
             '❌',
-            'Delete Account',
-            'Permanently remove account',
+            isDeleting ? t('menu.deleteAccount.deletingLabel') : t('menu.deleteAccount.label'),
+            t('menu.deleteAccount.desc'),
             () => {
+              if (isDeleting) return;
               Alert.alert(
-                'Delete Account',
-                'This action cannot be undone. All data will be permanently deleted.',
+                t('alerts.deleteAccount.title'),
+                t('alerts.deleteAccount.message'),
                 [
-                  { text: 'Cancel', style: 'cancel' },
+                  { text: t('alerts.deleteAccount.cancel'), style: 'cancel' },
                   {
-                    text: 'Delete',
+                    text: t('alerts.deleteAccount.continue'),
                     style: 'destructive',
-                    onPress: () => Alert.alert('Account deleted'),
+                    onPress: () => {
+                      setReauthPassword('');
+                      setReauthError('');
+                      setShowReauthModal(true);
+                    },
                   },
                 ]
               );
@@ -416,6 +529,51 @@ export function SettingsScreen({ navigation }: any) {
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
+
+      <Modal
+        visible={showReauthModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !isDeleting && setShowReauthModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalCard, { backgroundColor: theme.colors.surface }]}>
+            <Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]}>{t('reauthModal.title')}</Text>
+            <Text style={[styles.modalSubtitle, { color: theme.colors.textSecondary }]}>
+              {t('reauthModal.subtitle')}
+            </Text>
+            <TextInput
+              style={[styles.modalInput, { color: theme.colors.textPrimary, borderColor: theme.colors.border }]}
+              placeholder={t('reauthModal.passwordPlaceholder')}
+              placeholderTextColor={theme.colors.textHint}
+              secureTextEntry
+              autoFocus
+              value={reauthPassword}
+              onChangeText={setReauthPassword}
+              editable={!isDeleting}
+            />
+            {reauthError ? <Text style={styles.modalError}>{reauthError}</Text> : null}
+            <View style={styles.modalButtonRow}>
+              <TouchableOpacity
+                style={[styles.modalButton, { borderColor: theme.colors.border }]}
+                onPress={() => setShowReauthModal(false)}
+                disabled={isDeleting}
+              >
+                <Text style={{ color: theme.colors.textPrimary }}>{t('reauthModal.cancel')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonDanger]}
+                onPress={handleConfirmDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? <ActivityIndicator color="#fff" /> : <Text style={styles.modalButtonDangerText}>{t('reauthModal.deleteAccount')}</Text>}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <LanguagePickerModal visible={showLanguagePicker} onClose={() => setShowLanguagePicker(false)} />
     </ScreenContainer>
   );
 }
@@ -423,6 +581,61 @@ export function SettingsScreen({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  modalCard: {
+    width: '100%',
+    borderRadius: 16,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+  },
+  modalError: {
+    color: '#FF6B6B',
+    fontSize: 13,
+    marginTop: 8,
+  },
+  modalButtonRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 18,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalButtonDanger: {
+    backgroundColor: '#FF6B6B',
+    borderColor: '#FF6B6B',
+  },
+  modalButtonDangerText: {
+    color: '#fff',
+    fontWeight: '700',
   },
   header: {
     flexDirection: 'row',

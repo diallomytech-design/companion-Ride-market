@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   FlatList,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 
 interface MonthlyCalendarProps {
@@ -20,6 +21,7 @@ export function MonthlyCalendar({
   minimumDate = new Date(),
 }: MonthlyCalendarProps) {
   const theme = useTheme();
+  const { i18n } = useTranslation();
   const [displayMonth, setDisplayMonth] = useState(new Date(selectedDate));
 
   const getDaysInMonth = (date: Date) => {
@@ -96,11 +98,15 @@ export function MonthlyCalendar({
   };
 
   const calendarDays = generateCalendarDays();
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const monthNames = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(i18n.language, { month: 'long' });
+    return Array.from({ length: 12 }, (_, month) => formatter.format(new Date(2000, month, 1)));
+  }, [i18n.language]);
+  const dayNames = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(i18n.language, { weekday: 'short' });
+    // 2000-01-02 is a Sunday, so offsetting from it walks Sun..Sat regardless of locale
+    return Array.from({ length: 7 }, (_, day) => formatter.format(new Date(2000, 0, 2 + day)));
+  }, [i18n.language]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.surface }]}>

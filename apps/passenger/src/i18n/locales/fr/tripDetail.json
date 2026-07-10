@@ -1,0 +1,32 @@
+{
+  "notFound": "Trajet introuvable",
+  "back": "← Retour",
+  "headerTitle": "Détails du trajet",
+  "defaultDriverName": "Chauffeur",
+  "timeTBD": "Heure à confirmer",
+  "status": {
+    "ongoing": "🚗 En cours",
+    "confirmed": "📍 Confirmé",
+    "completed": "✓ Terminé",
+    "cancelled": "✕ Annulé",
+    "pending": "⏳ En attente"
+  },
+  "cancellationReasonPrefix": "Motif : {{reason}}",
+  "messageDriver": "💬 Envoyer un message",
+  "routeFrom": "Départ",
+  "routeTo": "Arrivée",
+  "departure": "📅 Départ",
+  "vehicle": "🚗 Véhicule",
+  "plate": "📍 Plaque",
+  "passengersHeader": "👥 Passagers sur ce trajet",
+  "passengersHeaderWithCount": "👥 Passagers sur ce trajet ({{count}})",
+  "defaultPassengerName": "Passager",
+  "you": "Vous",
+  "youBadge": "VOUS",
+  "totalPaid": "Total payé",
+  "leaveTrip": "✕ Quitter le trajet",
+  "alerts": {
+    "errorTitle": "Erreur",
+    "leaveTripErrorFallback": "Échec de la sortie du trajet"
+  }
+}

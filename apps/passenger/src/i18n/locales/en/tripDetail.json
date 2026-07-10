@@ -1,0 +1,32 @@
+{
+  "notFound": "Trip not found",
+  "back": "← Back",
+  "headerTitle": "Trip Details",
+  "defaultDriverName": "Driver",
+  "timeTBD": "Time TBD",
+  "status": {
+    "ongoing": "🚗 Ongoing",
+    "confirmed": "📍 Confirmed",
+    "completed": "✓ Completed",
+    "cancelled": "✕ Cancelled",
+    "pending": "⏳ Pending"
+  },
+  "cancellationReasonPrefix": "Reason: {{reason}}",
+  "messageDriver": "💬 Message Driver",
+  "routeFrom": "From",
+  "routeTo": "To",
+  "departure": "📅 Departure",
+  "vehicle": "🚗 Vehicle",
+  "plate": "📍 Plate",
+  "passengersHeader": "👥 Passengers on this Ride",
+  "passengersHeaderWithCount": "👥 Passengers on this Ride ({{count}})",
+  "defaultPassengerName": "Passenger",
+  "you": "You",
+  "youBadge": "YOU",
+  "totalPaid": "Total Paid",
+  "leaveTrip": "✕ Leave Trip",
+  "alerts": {
+    "errorTitle": "Error",
+    "leaveTripErrorFallback": "Failed to leave trip"
+  }
+}

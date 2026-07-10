@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "cancelRide": "Failed to cancel ride",
+    "loadTripsForRide": "Failed to load trips for ride",
+    "loadDriverTrips": "Failed to load driver trips",
+    "cancelTrip": "Failed to cancel trip",
+    "sendMessage": "Failed to send message.",
+    "loadPayoutStatus": "Failed to load payout status.",
+    "startPayoutOnboarding": "Failed to start payout onboarding.",
+    "cashoutFailed": "Cashout failed.",
+    "acceptOffer": "Failed to accept offer.",
+    "declineOffer": "Failed to decline offer.",
+    "cancelOffer": "Failed to cancel offer.",
+    "startPayment": "Failed to start payment.",
+    "sendRideRequest": "Failed to send ride request.",
+    "validatePromoCode": "Failed to validate promo code.",
+    "fulfillRideRequest": "Failed to fulfill ride request.",
+    "finalizeTripRecording": "Failed to save trip recording.",
+    "fileTripSafetyReport": "Failed to file safety report."
+  }
+}

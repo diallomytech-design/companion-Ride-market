@@ -1,0 +1,69 @@
+{
+  "greeting": {
+    "morning": "Bonjour 👋",
+    "afternoon": "Bon après-midi 👋",
+    "evening": "Bonsoir 👋"
+  },
+  "header": {
+    "tagline": "Chauffeur",
+    "idVerified": "Identité vérifiée",
+    "driverBadge": "Chauffeur",
+    "defaultName": "Chauffeur"
+  },
+  "onlineToggle": {
+    "onlineTitle": "Vous êtes en ligne",
+    "offlineTitle": "Vous êtes hors ligne",
+    "onlineSubtitle": "Prêt à recevoir des demandes de trajet",
+    "offlineSubtitle": "Passez en ligne pour commencer à recevoir des demandes"
+  },
+  "stats": {
+    "performance": "Vos performances",
+    "earned": "Gagné",
+    "trips": "Trajets",
+    "rating": "Note",
+    "acceptance": "Acceptation"
+  },
+  "quickActions": {
+    "postRide": "Publier un trajet",
+    "myRides": "Mes trajets",
+    "offers": "Offres",
+    "trips": "Trajets"
+  },
+  "hotCities": {
+    "title": "Villes en forte demande",
+    "requestCount_one": "{{count}} demande",
+    "requestCount_other": "{{count}} demandes",
+    "empty": "Aucune donnée de demande disponible pour le moment"
+  },
+  "upcomingTrips": {
+    "title": "Trajets à venir",
+    "viewAll": "Tout voir",
+    "empty": "Aucun trajet à venir pour le moment"
+  },
+  "recentActivity": {
+    "title": "Activité récente",
+    "empty": "Aucun trajet terminé pour le moment"
+  },
+  "offerPopup": {
+    "title": "Nouvelle demande de trajet",
+    "moreWaiting": "+{{count}} en attente"
+  },
+  "offerCard": {
+    "seat_one": "{{count}} place",
+    "seat_other": "{{count}} places",
+    "expired": "Expiré",
+    "expiresInMinutes": "Expire dans {{count}} min",
+    "expiresInHours": "Expire dans {{count}} h",
+    "decline": "Refuser",
+    "accept": "Accepter",
+    "totalOffered": "Total proposé",
+    "aboveAskingPrice": "{{amount}} $ au-dessus de votre prix demandé",
+    "belowAskingPrice": "{{amount}} $ en dessous de votre prix demandé"
+  },
+  "alerts": {
+    "offerAcceptedTitle": "Succès",
+    "offerAcceptedMessage": "Offre acceptée ! Un trajet a été créé.",
+    "acceptOfferError": "Échec de l'acceptation de l'offre",
+    "declineOfferError": "Échec du refus de l'offre"
+  }
+}

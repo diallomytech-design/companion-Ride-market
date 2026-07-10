@@ -1,15 +1,15 @@
 import { supabase } from './client';
 import type { Driver } from './types';
 
+// Plain drivers-row select, no joins — every current caller (driver Home,
+// Profile, EditProfile, PostRide screens) only ever reads columns on the
+// `drivers` row itself (rating, total_trips, vehicle_type, etc.); none reads
+// the joined user or reviews rows this used to fetch and discard.
 export const getDriverProfile = async (driverId: string) => {
   try {
     const { data, error } = await supabase
       .from('drivers')
-      .select(`
-        *,
-        user:users(*),
-        reviews:driver_reviews(*)
-      `)
+      .select('*')
       .eq('id', driverId)
       .single();
 
@@ -34,6 +34,29 @@ export const getDriverProfileByUserId = async (userId: string) => {
   } catch (error) {
     console.error('Get driver profile by user ID error:', error);
     return { data: null, error };
+  }
+};
+
+// Combines what would otherwise be two sequential round trips (driver profile,
+// then driver_documents keyed off the resulting driver id) into one — used on
+// the sign-in/session-restore cold-start path where every extra round trip is
+// directly felt as startup latency.
+export const getDriverProfileWithDocuments = async (userId: string) => {
+  try {
+    const { data, error } = await supabase
+      .from('drivers')
+      .select('*, driver_documents(*)')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return { data: null, documents: null, error: null };
+
+    const { driver_documents, ...driver } = data as typeof data & { driver_documents: unknown[] };
+    return { data: driver, documents: driver_documents, error: null };
+  } catch (error) {
+    console.error('Get driver profile with documents error:', error);
+    return { data: null, documents: null, error };
   }
 };
 

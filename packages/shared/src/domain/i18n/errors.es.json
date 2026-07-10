@@ -1,0 +1,21 @@
+{
+  "errors": {
+    "cancelRide": "Error al cancelar el viaje",
+    "loadTripsForRide": "Error al cargar los pasajeros del viaje",
+    "loadDriverTrips": "Error al cargar los viajes del conductor",
+    "cancelTrip": "Error al cancelar el viaje",
+    "sendMessage": "Error al enviar el mensaje.",
+    "loadPayoutStatus": "Error al cargar el estado del pago.",
+    "startPayoutOnboarding": "Error al iniciar el registro de pagos.",
+    "cashoutFailed": "Error en el retiro de fondos.",
+    "acceptOffer": "Error al aceptar la oferta.",
+    "declineOffer": "Error al rechazar la oferta.",
+    "cancelOffer": "Error al cancelar la oferta.",
+    "startPayment": "Error al iniciar el pago.",
+    "sendRideRequest": "Error al enviar la solicitud de viaje.",
+    "validatePromoCode": "Error al validar el código promocional.",
+    "fulfillRideRequest": "Error al completar la solicitud de viaje.",
+    "finalizeTripRecording": "Error al guardar la grabación del viaje.",
+    "fileTripSafetyReport": "Error al presentar el informe de seguridad."
+  }
+}

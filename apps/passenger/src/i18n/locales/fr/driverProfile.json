@@ -1,0 +1,75 @@
+{
+  "back": "← Retour",
+  "title": "Profil du chauffeur",
+  "reviewsSuffix": "({{count}} avis)",
+  "aboutMe": "Chauffeur professionnel avec 4 ans d'expérience. J'aime rencontrer de nouvelles personnes et partager de bonnes conversations. Amateur de musique et de café !",
+  "badges": {
+    "idVerified": { "title": "Identité vérifiée", "subtitle": "Pièce d'identité officielle" },
+    "backgroundChecked": { "title": "Antécédents vérifiés", "subtitle": "A réussi le contrôle de sécurité" },
+    "insuranceVerified": { "title": "Assurance vérifiée", "subtitle": "Couverture complète active" }
+  },
+  "vehicleSection": {
+    "title": "🚗 Informations sur le véhicule",
+    "carModel": "Modèle de voiture",
+    "licensePlate": "Plaque d'immatriculation",
+    "carFeatures": "Équipements de la voiture"
+  },
+  "features": {
+    "wifi": "Wi-Fi",
+    "charger": "Chargeur",
+    "ac": "Climatisation",
+    "music": "Musique"
+  },
+  "statsSection": {
+    "title": "📊 Statistiques du chauffeur",
+    "trips": "Trajets",
+    "yearsActive": "Années d'activité",
+    "acceptanceRate": "Taux d'acceptation",
+    "completionRate": "Taux d'achèvement",
+    "cancellationRate": "Taux d'annulation",
+    "avgResponse": "Réponse moyenne"
+  },
+  "reviewsSection": {
+    "title": "💬 Avis récents",
+    "count_one": "{{count}} avis",
+    "count_other": "{{count}} avis"
+  },
+  "mockReviews": {
+    "review1": { "date": "il y a 2 jours", "text": "Excellent chauffeur ! Très poli et a pris un itinéraire fluide. Voiture propre et bien entretenue." },
+    "review2": { "date": "il y a 1 semaine", "text": "Service excellent. Arrivé en avance et a aidé avec les bagages. Je reprendrais certainement ce chauffeur !" },
+    "review3": { "date": "il y a 2 semaines", "text": "Bon chauffeur, conversation agréable. Petit bémol : aurait pu prendre un itinéraire plus rapide, mais est arrivé à l'heure quand même." }
+  },
+  "actions": {
+    "callDriver": "Appeler le chauffeur",
+    "message": "Message",
+    "reportIssue": "⚠️ Signaler un problème"
+  },
+  "callAlert": {
+    "title": "Appeler le chauffeur",
+    "message": "Souhaitez-vous appeler {{name}} ?",
+    "cancel": "Annuler",
+    "call": "Appeler"
+  },
+  "callingAlert": {
+    "title": "Appel en cours",
+    "message": "Appel de {{phone}}"
+  },
+  "shareMessage": "Découvrez le profil de {{name}} sur Companion Ride ! {{reviews}} avis, note de {{rating}}.",
+  "shareTitle": "Profil de {{name}}",
+  "shareError": {
+    "title": "Erreur",
+    "message": "Impossible de partager le profil"
+  },
+  "reportAlert": {
+    "title": "Signaler le chauffeur",
+    "message": "Veuillez décrire votre préoccupation afin que nous puissions vous aider",
+    "cancel": "Annuler",
+    "unsafeDriving": "Signaler une conduite dangereuse",
+    "inappropriateBehavior": "Signaler un comportement inapproprié",
+    "otherIssue": "Signaler un autre problème"
+  },
+  "reportSubmittedAlert": {
+    "title": "Signalement envoyé",
+    "message": "Merci. Nous prenons la sécurité très au sérieux."
+  }
+}
